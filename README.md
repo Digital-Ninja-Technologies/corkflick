@@ -1,0 +1,48 @@
+# Mineral Cork (working title)
+
+A browser game of Nigerian bottle-cap football. Two teams of drink corks, a crushed paper ball, and a flick of the finger. Play the computer, or a friend on the same device.
+
+## Run it
+
+```sh
+npm install
+npm start
+```
+
+Then open http://localhost:8000. Any static web server works too. Opening `index.html` straight from disk does not, because the browser blocks the textures and sounds.
+
+The game itself has no server and no accounts. Clubs, settings and players' own sounds are kept in the browser.
+
+## What is where
+
+| File | What it does |
+| --- | --- |
+| `index.html` | Page, input, menus, flat 2D drawing |
+| `sim.js` | Physics. No drawing code |
+| `match.js` | Rules, turns, fouls, clock |
+| `ai.js` | Computer opponent |
+| `looks.js` | Clubs, cork brands, pitches, adverts |
+| `sounds.js` | Sound playback and the Sounds page |
+| `view3d.js` | **Built file.** Edit `source/view3d.js`, then run `npm run build` |
+| `sound/`, `voice/`, `tex/` | Street sounds, spoken lines, textures |
+| `source/` | 3D view source, and the scripts that make the sounds, textures and Veritas banner |
+
+If the 3D view cannot start, the game falls back to the flat drawing.
+
+To change an advert, edit `ADS` (painted on the floor) or `BANNERS` (standing beside the pitch) in `looks.js`.
+
+## Still placeholder
+
+- Rule details such as the 30 second turn and next-goal-wins are assumptions, not confirmed rules.
+- Spoken lines were made with the open Kokoro voice model and do not have Nigerian accents.
+- Street sounds are generated in code, not recorded.
+- There is no online play.
+
+## Credits
+
+- [three.js](https://threejs.org), MIT
+- Hand model from [@webxr-input-profiles/assets](https://www.npmjs.com/package/@webxr-input-profiles/assets), MIT
+- Sky lighting from [@pmndrs/assets](https://www.npmjs.com/package/@pmndrs/assets), CC0
+- Banner lettering in Istok Web, SIL Open Font License. Page fonts Barlow and Passion One load from Google Fonts
+
+Drink brands and advertisers are made up, except Veritas. The Veritas name and logo belong to their owner.

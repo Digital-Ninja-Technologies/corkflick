@@ -1,0 +1,15 @@
+{
+  "name": "corkflick",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Browser game of Nigerian bottle-cap football",
+  "scripts": {
+    "build": "esbuild source/view3d.js --bundle --minify --format=iife --global-name=View3D --outfile=view3d.js --loader:.glb=binary --legal-comments=eof",
+    "start": "esbuild --servedir=. --serve=8000"
+  },
+  "devDependencies": {
+    "@pmndrs/assets": "^1.7.0",
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  }
+}
