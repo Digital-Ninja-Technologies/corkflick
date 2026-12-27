@@ -31,7 +31,9 @@
     { id: 'agbalu', name: 'Agbalu', drink: 'Star apple', c1: '#4b2f96', c2: '#f08a3c', c3: '#f08a3c', ink: '#2c1a60', art: 'star' },
     { id: 'bakimo', name: 'Bakimo', drink: 'Malt', c1: '#23201f', c2: '#c79a3a', c3: '#c79a3a', ink: '#23201f', art: 'grain' }
   ];
-  const brandOf = id => BRANDS.find(b => b.id === id), matching = c => (BRANDS.find(b => b.c1 === c) || BRANDS[0]).id;
+  // Won by finishing training. Kept out of the list so nobody is dealt it by accident.
+  const CHAMPION = { id: 'champion', name: 'Champion', drink: 'Street legend', c1: '#d9a521', c2: '#fff0b0', c3: '#2a1512', ink: '#ffd968', art: 'rays' };
+  const brandOf = id => id === 'champion' ? CHAMPION : BRANDS.find(b => b.id === id), matching = c => (BRANDS.find(b => b.c1 === c) || BRANDS[0]).id;
   // what cork number n of a club is stamped with: a brand, or nothing when the club prints its own
   const stamp = (club, n) => club.brand === 'mix' ? BRANDS[(n * 5 + 7) % 12] : brandOf(club.brand);
 
@@ -224,5 +226,5 @@
       inner: '#3a2010', kerb: '#5b3319', goal: ['#e9e4d6', '#c79a3a', '#fff6dc'] }
   ];
 
-  root.Looks = { COLOURS, SHAPES, SIGNS, CAPS, BRANDS, matching, capBrand, HOME, RIVALS, PITCHES, kit, clean, shorten, capFace, capPrint, crest, floorAds, adPanel, BANNERS, crimp, mix, lum, gap };
+  root.Looks = { COLOURS, SHAPES, SIGNS, CAPS, BRANDS, CHAMPION, matching, capBrand, HOME, RIVALS, PITCHES, kit, clean, shorten, capFace, capPrint, crest, floorAds, adPanel, BANNERS, crimp, mix, lum, gap };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
