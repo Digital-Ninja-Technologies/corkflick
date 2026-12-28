@@ -33,28 +33,35 @@
     /* ---------- title ---------- */
     function title() {
       body.classList.add('title'); show('title', true); $('home').inert = true; $('play').focus({ preventScroll: true });
+      const splash = () => { if (!$('title').hidden) { h.words($('tl1'), { slow: true, wait: 150 }); h.words($('tl2'), { slow: true, wait: 620 }); } };
+      if (document.fonts) document.fonts.load('700 20px "Passion One"').then(splash, splash); else splash();
+      const again = setInterval(() => { if ($('title').hidden) clearInterval(again); else if (!document.hidden) root.Flick.hop($(Math.random() < .5 ? 'tl1' : 'tl2'), h.calm); }, 6000);
       const key = e => { if (e.key === 'Tab' || e.ctrlKey || e.metaKey || e.altKey || ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key) || $('title').hidden) return; e.preventDefault(); play(); };
-      const play = () => { removeEventListener('keydown', key); h.wake(); body.classList.remove('title'); show('title', false); $('home').inert = false; if (h.opt.stage === 'new') setup(); else if (h.opt.stage === 'train') train(); else { h.layout(); $('go').focus({ preventScroll: true }); } };
+      const play = () => { removeEventListener('keydown', key); h.wake(); body.classList.remove('title'); show('title', false); $('home').inert = false; if (h.opt.stage === 'new') setup(); else if (h.opt.stage === 'train') train(); else { h.layout(); h.home(); } };
       addEventListener('keydown', key); $('play').onclick = play;
     }
 
     /* ---------- set-up: one question per page ---------- */
-    function setup() { page = 0; show('menu', false); show('setup', true); if (h.opt.stage === 'new' && h.club.name === L.HOME.name) $('sname').value = ''; else $('sname').value = h.club.name; colours(); turn(0); h.layout(); }
+    const ASK = ['Name your team', 'Pick your colour', 'Choose your corks', 'Where do you play?'], LAST = ASK.length - 1;
+    function setup() { page = 0; $('sname').value = h.opt.stage === 'new' && h.club.name === L.HOME.name ? '' : h.club.name; names(); colours(); turn(0); h.layout(); }
     function colours() { h.picks('scol', L.COLOURS, h.club.c1, (l, v) => l.style.setProperty('--c', v), v => { const c = h.club; h.club = { ...c, c1: v, brand: c.brand === L.matching(c.c1) ? L.matching(v) : c.brand }; h.save(); }); }
     function turn(n) {
-      page = n; ['s1p', 's2p', 's3p'].forEach((i, k) => show(i, k === n)); text('sstep', `${n + 1} of 3`); $('sbar').style.setProperty('--at', (n + 1) / 3);
-      text('sh', ['Name your team', 'Pick your corks', 'Pick your pitch'][n]); show('sback', n > 0); text('snext', n < 2 ? 'Next' : 'Start training'); show('sskip', n === 2);
-      if (n === 1) h.corks('scork'); if (n === 2) h.pitches('spitch'); $('home').scrollTop = 0; if (n) $('sh').focus({ preventScroll: true });
+      page = n; ASK.forEach((_, k) => show(`s${k + 1}p`, k === n)); show('sme', n < 2); text('sstep', `${n + 1} of ${ASK.length}`); $('sbar').style.setProperty('--at', (n + 1) / ASK.length);
+      root.Flick.end($('sh')); text('sh', ASK[n]); show('sback', n > 0); text('snext', n < LAST ? 'Next' : 'Start training'); show('sskip', n === LAST);
+      if (n === 2) h.corks('scork'); if (n === 3) h.pitches('spitch'); h.page('setup'); if (n) $('sh').focus({ preventScroll: true });
     }
     const named = () => { const v = $('sname').value.trim() || $('sname').placeholder; h.club = L.clean({ ...h.club, name: v, short: L.shorten(v) }); h.save(); };
     $('sname').placeholder = any().name;
     $('sname').oninput = named;
-    // a neighbourhood team, colours and crest included
-    $('sdice').onclick = () => { let t = any(); while (t.name === $('sname').value) t = any(); $('sname').value = t.name; h.club = L.clean({ ...t, brand: L.matching(t.c1) }); h.save(); colours(); };
+    // neighbourhood teams to start from, colours and crest included
+    function names() {
+      const left = AREAS.filter(t => t.name !== $('sname').placeholder), some = []; while (some.length < 5) some.push(left.splice(Math.random() * left.length | 0, 1)[0]);
+      $('snames').replaceChildren(...some.map(t => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t.name; b.onclick = () => { $('sname').value = t.name; h.club = L.clean({ ...t, brand: L.matching(t.c1) }); h.save(); colours(); }; return b; }));
+    }
     $('sback').onclick = () => turn(page - 1);
-    const leaveSetup = stage => { h.opt.stage = stage; h.save(); show('setup', false); show('menu', true); };
-    $('setup').onsubmit = e => { e.preventDefault(); if (page === 0) named(); if (page < 2) { turn(page + 1); return; } leaveSetup('train'); train(); };
-    $('sskip').onclick = () => { leaveSetup('done'); h.go('home'); $('go').focus({ preventScroll: true }); };
+    const leaveSetup = stage => { h.opt.stage = stage; h.save(); };
+    $('setup').onsubmit = e => { e.preventDefault(); if (page === 0) named(); if (page < LAST) { turn(page + 1); return; } leaveSetup('train'); train(); };
+    $('sskip').onclick = () => { leaveSetup('done'); h.go('home'); };
 
     /* ---------- training ---------- */
     function train() { on = true; body.classList.add('learn'); face($('coach'), { ...h.club, brand: 'kunuwa' }); h.begin(); lesson(0); h.go('match'); $('cv').focus({ preventScroll: true }); }
@@ -78,18 +85,18 @@
       wait = setTimeout(() => { wait = null; if (!on) return; if (!ok) { miss++; lesson(step, true); bar(t); return; } if (step + 1 < LESSONS.length) lesson(step + 1); else prize(); }, 1100 + t.length * 38);
     }
     function stop() { on = false; clearTimeout(wait); wait = null; frozen = false; body.classList.remove('learn'); $('set').classList.remove('call'); }
-    $('cskip').onclick = () => { stop(); if (h.opt.stage !== 'done') { h.opt.stage = 'done'; h.save(); } h.clear(); h.go('home'); $('go').focus({ preventScroll: true }); };
+    $('cskip').onclick = () => { stop(); if (h.opt.stage !== 'done') { h.opt.stage = 'done'; h.save(); } h.clear(); h.go('home'); };
     $('train').onclick = () => { h.wake(); train(); };
 
     /* ---------- the prize, then the first match ---------- */
     function prize() {
       stop(); const first = !h.opt.champ, replay = h.opt.stage === 'done'; h.clear(); h.opt.stage = 'done'; h.opt.champ = true; h.save(); face($('won'), { ...h.club, brand: 'champion' });
       text('ph1', 'Training done'); text('pp', first ? 'You won the Champion cork. Only players who finish training can wear it.' : 'You still have your Champion cork.');
-      const has = h.club.brand === 'champion'; text('wear', replay ? 'Back to home' : has ? 'Play your first match' : 'Wear it in your first match'); show('keep', !has && !replay); back = replay; h.freeze(true); show('prize', true); h.cheer(); $('wear').focus({ preventScroll: true });
+      const has = h.club.brand === 'champion'; text('wear', replay ? 'Back to home' : has ? 'Play your first match' : 'Wear it in your first match'); show('keep', !has && !replay); back = replay; h.freeze(true); show('prize', true); h.words($('ph1')); h.cheer(); $('wear').focus({ preventScroll: true });
     }
     let back = false;
     const kick = () => { show('prize', false); h.freeze(false); h.first(); };
-    $('wear').onclick = () => { if (back) { show('prize', false); h.freeze(false); h.go('home'); $('go').focus({ preventScroll: true }); return; } h.club = { ...h.club, brand: 'champion' }; h.save(); kick(); }; $('keep').onclick = kick;
+    $('wear').onclick = () => { if (back) { show('prize', false); h.freeze(false); h.go('home'); return; } h.club = { ...h.club, brand: 'champion' }; h.save(); kick(); }; $('keep').onclick = kick;
 
     /* ---------- shown on the pitch: what to aim at, and a finger showing the move ---------- */
     function draw(c, now, dt, st) {

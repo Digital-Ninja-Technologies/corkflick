@@ -24,6 +24,7 @@ The game itself has no server and no accounts. Clubs, settings and players' own 
 | `looks.js` | Clubs, neighbourhood and special teams, cork brands, prize corks, pitches, adverts |
 | `sounds.js` | Sound playback and the Sounds page |
 | `onboard.js` | First visit: title, team set-up, training lessons, prize cork and first match |
+| `menu.js` | The word animation: a cork flicks the letters into place |
 | `view3d.js` | **Built file.** Edit `source/view3d.js`, then run `npm run build` |
 | `sound/`, `voice/`, `tex/` | Street sounds, spoken lines, textures |
 | `source/` | 3D view source, and the scripts that make the sounds, textures and Veritas banner |
