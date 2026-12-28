@@ -686,7 +686,7 @@ $('club').addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
    The room decides everything. This phone shows your own flick at once, then takes the room's word for where it ended.
    `m` is always seen from your side: you are team 0. For the player who joined, the physics still runs the room's way
    round (the twin) and is turned to face them, so both phones show exactly the same shot. */
-const ROOMS='';                                                       // address of the match rooms; blank hides the button
+const ROOMS='https://corkflick-rooms.corkflick.workers.dev';               // address of the match rooms; blank hides the button
 const twin=new WeakMap(),FR=Friend,flickW=(w,id,dx,dy,p,F)=>{const c=twin.get(w);Sim.flick(w,id,dx,dy,p,F);if(c){c.fouls=w.fouls;Sim.flick(c,FR.turnId(id,(w.bodies.length-1)/2),-dx,-dy,p,F)}};
 function twinTo(a,b){const c=twin.get(a);if(c)twin.set(b,Sim.clone(c))}
 function stepW(w,F,ev,judge){const c=twin.get(w);if(!c)return Sim.step(w,F,ev,judge);
