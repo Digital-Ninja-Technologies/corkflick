@@ -1028,7 +1028,7 @@ let first=false,kept=null,had=['ai','match'];
 /* Where the browser allows it (Android, mostly), fill the screen and hold it sideways, so the phone's own rotation lock doesn't matter. */
 let asked=false;/* ---------- save your progress: see account.js ---------- */
 /* The game's Google client ID (public, not a secret). While it is blank, nothing about accounts is shown. */
-const GOOGLE='';
+const GOOGLE='125510522689-h3ieeugmnv9mo0s4hmhdglv54mn27f13.apps.googleusercontent.com';
 const wide=()=>{const e=document.documentElement;if(asked||window.claude||!e.requestFullscreen||!matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen.height)>600)return;asked=true;e.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation.lock('landscape')).catch(()=>{})};
 const onb=Onboard({wide,words,home,page:only,opt,save,calm,wake,play,layout,go,hud,callSet(){callSet();banner('')},at,picks,corks,pitches,scale:()=>S,get club(){return club},set club(v){club=v;dress(club)},
   stand(w,rules,turn){extra=rules;force='medium';opt.foe='ai';opt.mode='match';if(gl)gl.touch();fresh();m.world=w;m.turn=turn;ready()},

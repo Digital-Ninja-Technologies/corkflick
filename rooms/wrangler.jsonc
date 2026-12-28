@@ -7,5 +7,5 @@
   "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "PLAYERS", "class_name": "Player" }, { "name": "CUPS", "class_name": "Cup" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }, { "tag": "v2", "new_sqlite_classes": ["Player"] }, { "tag": "v3", "new_sqlite_classes": ["Cup"] }],
   // The Google client ID of the game. Not a secret. Without it nobody can sign in.
-  "vars": { "GOOGLE_ID": "" }
+  "vars": { "GOOGLE_ID": "125510522689-h3ieeugmnv9mo0s4hmhdglv54mn27f13.apps.googleusercontent.com" }
 }
