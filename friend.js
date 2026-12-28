@@ -16,7 +16,7 @@
     return { ...w, bodies: [...B.slice(n, 2 * n), ...B.slice(0, n), B[2 * n]], lastTouch: other(w.lastTouch), by: other(w.by), cover: w.cover == null ? w.cover : turnId(w.cover, n), result: result(w.result) };
   }
   const swap = a => [a[1], a[0]];
-  const match = m => ({ ...m, world: world(m.world), score: swap(m.score), kicks: swap(m.kicks), turn: other(m.turn), first: other(m.first), winner: other(m.winner) });
+  const match = m => ({ ...m, world: world(m.world), score: swap(m.score), kicks: swap(m.kicks), form: m.form ? swap(m.form) : null, turn: other(m.turn), first: other(m.first), winner: other(m.winner) });
   const say = s => { const o = { ...s }; if ('team' in o) o.team = other(o.team); return o; };
 
   /* ---------- the line to the room ---------- */
@@ -35,7 +35,7 @@
     function open() {
       quiet(); if (!room || !wanted) return;
       const w = ws = new WebSocket(`${live}/room/${room.code}/ws?k=${room.key}`); heard = Date.now();
-      w.onopen = () => { w.send(JSON.stringify({ t: 'hello', club: h.club() })); };
+      w.onopen = () => { w.send(JSON.stringify({ t: 'hello', club: h.club(), form: h.form() })); };
       w.onmessage = e => { heard = Date.now(); if (e.data === 'pong') return; let v; try { v = JSON.parse(e.data); } catch (_) { return; } if (v.t === 'state') { tries = 0; if (room.seat !== v.seat) keep({ ...room, seat: v.seat }); } h.hear(v); };
       w.onclose = e => {
         if (ws !== w) return; quiet();

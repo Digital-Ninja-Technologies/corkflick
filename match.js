@@ -25,17 +25,18 @@
   // The ball is set further back than for a match penalty: from the box a flick can't turn it past a keeper who stands still.
   const KICKS = 5, SPOT = 12;
 
-  function newMatch(rules, mode) {
+  // form: the formation of each side, kept for the whole match. A shootout doesn't use it.
+  function newMatch(rules, mode, form) {
     const m = {
-      mode: mode || 'match', rules: { ...RULES, ...rules }, world: S.newWorld((rules && rules.caps) || RULES.caps, (rules && rules.keeper) || RULES.keeper), called: false, penalty: false, score: [0, 0], turn: 0,
+      mode: mode || 'match', rules: { ...RULES, ...rules }, world: S.newWorld((rules && rules.caps) || RULES.caps, (rules && rules.keeper) || RULES.keeper, form), called: false, penalty: false, score: [0, 0], turn: 0,
       half: 1, first: 0, clock: (rules && rules.minutes != null ? rules.minutes : RULES.minutes) * 30,
       turnLeft: null, phase: 'aim', started: false, golden: false, winner: null, flicks: 0,
-      kicks: [[], []], kicker: -1
+      kicks: [[], []], kicker: -1, form: form || null
     };
     if (m.mode === 'pens') nextKick(m, 0);
     return m;
   }
-  const copy = m => ({ ...m, rules: { ...m.rules }, score: m.score.slice(), kicks: (m.kicks || [[], []]).map(k => k.slice()), world: S.clone(m.world) });
+  const copy = m => ({ ...m, rules: { ...m.rules }, score: m.score.slice(), form: m.form ? m.form.slice() : null, kicks: (m.kicks || [[], []]).map(k => k.slice()), world: S.clone(m.world) });
 
   const sync = m => { m.world.fouls = m.mode !== 'practice' && m.rules.fouls === 'on'; };
   const canFlick = (m, id) => m.phase === 'aim' && id >= 0 && id < S.ballOf(m.world) && (m.mode === 'practice' || (m.mode === 'pens' ? id === m.kicker : m.world.bodies[id].team === m.turn));
@@ -49,7 +50,7 @@
     return true;
   }
 
-  function kickOff(m, team) { m.world = S.newWorld(m.rules.caps, m.rules.keeper); m.turn = team; }
+  function kickOff(m, team) { m.world = S.newWorld(m.rules.caps, m.rules.keeper, m.form); m.turn = team; }
   function end(m) { m.phase = 'over'; m.winner = m.score[0] === m.score[1] ? -1 : m.score[0] > m.score[1] ? 0 : 1; }
 
   // Calling "set": the other side may move their keeper, then the caller flicks.

@@ -50,6 +50,10 @@ To change an advert, edit `ADS` (painted on the floor) or `BANNERS` (standing be
 
 Drink brands and advertisers are made up, except Veritas. The Veritas name and logo belong to their owner.
 
+## Formations
+
+Each side picks a formation before a match and keeps it until full time. The line-ups are `FORMATIONS` in `sim.js`, one list for 8 a side and one for 11, and the word under each is `STYLE` in `index.html`. The computer picks one at random and shows it first. Shootouts and training always use the usual line-up.
+
 ## Playing a friend by link
 
 `friend.js` is the game's side and `rooms/` is the match room, which runs on Cloudflare Workers with one Durable Object per match. The room runs the same `sim.js` and `match.js` as the game, so it decides every result.

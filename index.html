@@ -120,11 +120,16 @@ textarea{font:500 17px/1.4 Barlow,system-ui,sans-serif;color:var(--ink);backgrou
 #fkind{display:grid;grid-template-columns:repeat(3,1fr)}#fkind label:has(:checked){background:#51302a}
 #uc{width:min(150px,22vh);height:auto}
 @media(max-width:900px){#teams,#feed{max-width:560px;margin:0 auto}#teams .end,#feed .end{margin:16px 0 0;padding:10px 0;bottom:-24px}}
+/* formations */
+.fm{display:grid!important;grid-template-columns:repeat(3,1fr);margin:0!important}.fm label{align-content:start;padding:7px 4px;line-height:1.2}.fm label:has(:checked){background:#51302a}.fm canvas{width:calc(100% - 8px);height:auto}.fm b{font:400 22px/1 "Passion One",Impact,sans-serif;margin-top:5px}.fm small{font-size:14px;font-weight:500;color:var(--soft)}
+#form p{margin:0 0 14px;color:var(--soft);font-size:16px}#form .end{position:sticky;z-index:1;bottom:-28px;margin:20px -28px -28px;padding:12px 28px 16px;background:var(--wall);border-top:1px solid var(--line);display:flex;gap:10px}#fgo{flex:1;min-height:56px;font:400 26px "Passion One",Impact,sans-serif}#fcan{min-height:56px}
+#next{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px}#next label{display:flex;align-items:center;gap:8px;font-weight:600}
+@media(max-width:900px){#form{max-width:560px;margin:0 auto}#form .end{margin:16px 0 0;padding:10px 0;bottom:-24px}}
 /* playing a friend by link */
 #pal{display:grid;gap:12px}#pal[hidden],#pal [hidden]{display:none}#pal h2{overflow-wrap:anywhere}#pal .field{margin:0}#pal p{margin:0;color:var(--soft);font-size:17px}#pal #pst{color:var(--ink);font-weight:600}#pal ul{margin:0;padding-left:20px;display:grid;gap:6px}
 #pwa{background:var(--ink);color:var(--wall)}#pwa:hover{background:#fff}#pwa,#pgo{min-height:56px;font:400 26px "Passion One",Impact,sans-serif;display:grid;place-items:center;text-decoration:none;border-radius:6px}
 #palr{display:none}.friend #palr{display:block}.friend #fresh,.friend #undo,.friend .own{display:none}
-@media(max-width:900px){#pal{max-width:560px;margin:0 auto}}
+@media(max-width:900px){#pal{max-width:560px;margin:0 auto}#pgo{position:sticky;bottom:-12px;z-index:1;box-shadow:0 0 0 8px var(--wall)}}
 /* first visit: title, set-up, training, prize */
 #title{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:14px;padding:0 max(28px,7vw) 4vh;background:linear-gradient(90deg,#1c0c0af2 0,#1c0c0ab8 34%,#1c0c0a00 68%)}
 #title h1{font-size:clamp(84px,12vw,168px);font-weight:700;line-height:.8;color:var(--ink)}
@@ -170,7 +175,7 @@ textarea{font:500 17px/1.4 Barlow,system-ui,sans-serif;color:var(--ink);backgrou
  <div id="load">Setting up the pitch</div>
  <canvas id="cv" tabindex="0" role="application" aria-label="Pitch. Q and E choose a cap, left and right arrows turn the aim, up and down set power, Enter flicks." aria-describedby="say"></canvas>
  <div id="banner" class="big" aria-hidden="true"></div>
- <div id="over" hidden><canvas id="uc" width="300" height="300" aria-hidden="true" hidden></canvas><h2 id="res"></h2><p id="tip" hidden></p><div class="btns"><button class="go" id="again">Play again</button><button id="uw" hidden>Wear it</button><button id="leave">Home</button></div></div>
+ <div id="over" hidden><canvas id="uc" width="300" height="300" aria-hidden="true" hidden></canvas><h2 id="res"></h2><p id="tip" hidden></p><div id="next" hidden></div><div class="btns"><button class="go" id="again">Play again</button><button id="uw" hidden>Wear it</button><button id="leave">Home</button></div></div>
  <section id="home" aria-label="Home">
   <div id="menu">
    <h1>Mineral Cork</h1>
@@ -202,10 +207,17 @@ textarea{font:500 17px/1.4 Barlow,system-ui,sans-serif;color:var(--ink);backgrou
    <h2 id="t3h">Street teams</h2><div class="picks tl" id="tst" role="radiogroup" aria-labelledby="t3h"></div>
    <div class="end"><button class="go" id="tdone">Done</button></div>
   </div>
+  <form id="form" hidden autocomplete="off">
+   <h2 style="margin-top:0" id="fh" tabindex="-1">Choose your formation</h2>
+   <p id="fp"></p>
+   <div class="picks fm" id="forms" role="radiogroup" aria-labelledby="fh"></div>
+   <div class="end"><button class="go" id="fgo">Kick off</button><button type="button" id="fcan">Back</button></div>
+  </form>
   <form id="pal" hidden autocomplete="off">
    <h2 style="margin-top:0" id="pah" tabindex="-1"></h2>
    <p id="pat"></p>
    <div class="field" id="pnf"><label for="pname">Your team name</label><input type="text" id="pname" maxlength="18"></div>
+   <fieldset class="picks fm" id="pform"><legend>Your formation</legend></fieldset>
    <div class="field" id="plf"><label for="plink">Match link</label><input type="text" id="plink" readonly></div>
    <a class="go" id="pwa" target="_blank" rel="noopener">Send on WhatsApp</a>
    <button class="go" id="pgo"></button>
@@ -279,7 +291,7 @@ const cv=$('cv'),c=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 
 /* ---------- settings ---------- */
-let T={...Sim.TUNE},opt={guide:'full',sound:'on',mode:'match',ball:'paper',voice:'on',foe:'ai',level:'medium',pitch:'street',rival:0,look:'low',hand:'on',street:'on',stage:'new',champ:false,won:''},club=L.clean(),R={...Match.RULES};
+let T={...Sim.TUNE},opt={guide:'full',sound:'on',mode:'match',ball:'paper',voice:'on',foe:'ai',level:'medium',pitch:'street',rival:0,look:'low',hand:'on',street:'on',stage:'new',champ:false,won:'',f8:'2-3-2',f11:'4-4-2',g8:'2-3-2',g11:'4-4-2'},club=L.clean(),R={...Match.RULES};
 const KEY='mineral-cork-p1';
 const merge=(d,s)=>{for(const k in d)if(s&&typeof s[k]===typeof d[k])d[k]=s[k]};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s){merge(T,s.T);merge(R,s.R);merge(opt,s.opt);club=L.clean(s.club)}}catch(e){}
@@ -288,7 +300,11 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({T,R,opt,club}))}cat
 // a lesson or a first match can bend the rules for a while without touching the player's own settings
 let extra=null,force='',halt=false;const RU=()=>({...R,...extra}),level=()=>force||opt.level;
 /* ---------- game state ---------- */
-let m=Match.newMatch(R,opt.mode),stack=[],last=null,rep=null,hold=0,sel=-1,aim=null,tw=null,trail=[],dust=[],acc=0,bannerT=0,note='',ev=[];
+// formations: f8 and f11 are yours, g8 and g11 the second player's on this device, for 8 and 11 a side.
+// The computer picks one when the page opens, so you can answer it; `theirs` keeps it until kick-off.
+let theirs='';const size=()=>RU().caps,slot=t=>(t?'g':'f')+size(),pickOf=t=>Sim.formOr(size(),opt[slot(t)]),anyForm=(n=size())=>{const f=Object.keys(Sim.formsOf(n));return f[Math.random()*f.length|0]};
+const lineUps=()=>opt.mode==='pens'?null:[pickOf(0),opt.mode==='practice'?pickOf(0):opt.foe!=='ai'?pickOf(1):extra?Sim.formOr(size()):theirs||anyForm()];
+let m=Match.newMatch(R,opt.mode,lineUps()),stack=[],last=null,rep=null,hold=0,sel=-1,aim=null,tw=null,trail=[],dust=[],acc=0,bannerT=0,note='',ev=[];
 let view='home',show=null,bot=null,teams=[club,L.RIVALS[0]];           // show = the line-up behind the home screen
 let net=null;                                                            // a match against a friend, see further down
 const FT=()=>net?Sim.TUNE:T;
@@ -507,7 +523,7 @@ let run={rival:-1,easy:true},prize=null;
 const owns=id=>id==='champion'?opt.champ:opt.won.split(',').includes(id);
 function unlock(){const p=rival().prize;if(!p||owns(p)||m.winner!==0||!foe()||m.mode!=='match'||extra||run.easy||run.rival!==opt.rival)return;opt.won=[...opt.won.split(',').filter(Boolean),p].join();prize=L.brandOf(p);save()}
 let safe=Match.copy(m);const ready=()=>{safe=Match.copy(m)};
-function fresh(){m=Match.newMatch(RU(),opt.mode);stack=[];last=null;rep=null;hold=0;sel=-1;aim=null;trail=[];tw=null;note='';bot=null;prize=null;run={rival:opt.rival,easy:level()==='easy'};ready();hud()}
+function fresh(){m=Match.newMatch(RU(),opt.mode,lineUps());theirs='';stack=[];last=null;rep=null;hold=0;sel=-1;aim=null;trail=[];tw=null;note='';bot=null;prize=null;run={rival:opt.rival,easy:level()==='easy'};ready();hud()}
 
 /* ---------- the computer's turn: think, call set if it has a shot, pull back in plain sight, flick ---------- */
 const foe=()=>!net&&opt.foe==='ai'&&m.mode!=='practice';
@@ -570,7 +586,8 @@ function hud(){
   const end=m.phase==='over',won=end&&prize;$('tip').hidden=!(extra||won);$('uc').hidden=$('uw').hidden=!won;
   if(won){const g=$('uc').getContext('2d');g.setTransform(1,0,0,1,150,150);g.clearRect(-150,-150,300,300);L.capBrand(g,156,won);set('tip',`You won the ${won.name} cork.`)}
   else if(net&&end){$('tip').hidden=false;set('tip',net.tip())}
-  else if(extra&&end)set('tip','That was your first match. Longer matches, tougher opponents and more pitches are waiting on the home screen.')}
+  if(end)nextForms();else $('next').hidden=true;
+  if(!won&&!(net&&end)&&extra&&end)set('tip','That was your first match. Longer matches, tougher opponents and more pitches are waiting on the home screen.')}
 
 /* ---------- input ---------- */
 const spot=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
@@ -627,7 +644,7 @@ const RL=[['set','Before a shot at goal',[['need','Must call set'],['off','Just 
 $('rules').innerHTML=RL.map(([k,l,o])=>`<div class="row"><label for="r-${k}">${l}</label><select id="r-${k}">${o.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div>`).join('');
 function fill(){for(const[k]of SL){$('t-'+k).value=T[k];$('o-'+k).textContent=T[k]}for(const[k]of RL)$('r-'+k).value=R[k];for(const k of['level','guide','sound','ball','voice','look','hand','street'])$(k).value=opt[k]}
 for(const[k]of SL)$('t-'+k).oninput=e=>{T[k]=+e.target.value;$('o-'+k).textContent=T[k];save()};
-for(const[k]of RL)$('r-'+k).onchange=e=>{const v=e.target.value;R[k]=typeof Match.RULES[k]==='number'?+v:v;if(net){save();return}m.rules=RU();if(k==='minutes'){m.clock=R.minutes*30;m.golden=false}if(k==='turnSeconds'&&m.phase!=='set')m.turnLeft=null;if(k==='set'&&m.phase==='set'&&m.mode==='match')Match.keeperReady(m);if(k==='caps'||k==='keeper')fresh();save();hud()};
+for(const[k]of RL)$('r-'+k).onchange=e=>{const v=e.target.value;R[k]=typeof Match.RULES[k]==='number'?+v:v;if(net){save();return}m.rules=RU();if(k==='minutes'){m.clock=R.minutes*30;m.golden=false}if(k==='turnSeconds'&&m.phase!=='set')m.turnLeft=null;if(k==='set'&&m.phase==='set'&&m.mode==='match')Match.keeperReady(m);if(k==='caps'||k==='keeper'){theirs='';fresh()}save();hud()};
 for(const k of['level','guide','sound','ball','voice','look','hand','street'])$(k).onchange=e=>{opt[k]=e.target.value;save();if(k==='level'){bot=null;menu()}if(k==='look')layout();if(gl)gl.touch();if(k==='street'||k==='sound')around();if(k==='sound'||k==='voice')wake();if(k==='voice'&&opt.voice==='off')snd.hush()};
 $('reset').onclick=()=>{T={...Sim.TUNE};fill();save()};
 $('copy').onclick=async()=>{const t=JSON.stringify({feel:T,rules:R});try{await navigator.clipboard.writeText(t);set('copied','Copied. Paste it in the chat to keep these settings.')}catch(e){set('copied',t)}};
@@ -658,14 +675,31 @@ $('feedb').hidden=!FEEDBACK.whatsapp;
 $('feedb').onclick=()=>{page('feed',true);picks('fkind',['Problem','Idea','I like it'].map(k=>[k,k]),kind,(l,v)=>l.append(v),v=>{kind=v});$('ftext').focus({preventScroll:true})};
 const noFeed=()=>{page('feed',false);$('feedb').focus({preventScroll:true})};$('fback').onclick=noFeed;
 $('feed').onsubmit=e=>{e.preventDefault();const t=$('ftext').value.trim();if(!t)return;open(`https://wa.me/${FEEDBACK.whatsapp}?text=${encodeURIComponent(`Mineral Cork, ${kind.toLowerCase()}: ${t}\n\n(${theme().name}, ${G()?'3D':'flat'} view, ${innerWidth} by ${innerHeight})`)}`,'_blank','noopener');$('ftext').value='';noFeed()};
+/* formations: a small picture of each, drawn the way the pitch is seen */
+const STYLE={'2-3-2':'Balanced','3-3-1':'Defensive','3-2-2':'Solid','2-4-1':'Midfield','2-2-3':'Attacking','4-4-2':'Balanced','5-3-2':'Defensive','3-5-2':'Midfield','4-3-3':'Attacking','3-4-3':'All out'};
+function plan(f,n,c1){const p=pic(156,132),g=p.getContext('2d'),k=4.1,x=v=>16+v*k,y=v=>66+(v-19)*2.95;g.fillStyle='#1d0d0b';g.fillRect(0,0,156,132);g.strokeStyle='#dcc3ab88';g.lineWidth=2;g.strokeRect(x(0),y(0),30*k,38*2.95);g.strokeRect(x(0),y(9),8*k,20*2.95);g.beginPath();g.arc(x(30),y(19),18,Math.PI/2,Math.PI*1.5);g.stroke();
+  g.lineWidth=2.5;Sim.formsOf(n)[f].forEach(([a,b],i)=>{g.beginPath();g.arc(x(a),y(b),n>8?6.5:7.5,0,TAU);g.fillStyle=i?c1:'#fbf0dc';g.fill();g.strokeStyle='#fbf0dc';g.stroke()});return p}
+function formPicks(id,t,n=size(),on){const key=(t?'g':'f')+n;picks(id,Object.keys(Sim.formsOf(n)).map(f=>[f,`${f}, ${STYLE[f]}`]),Sim.formOr(n,opt[key]),(l,f)=>{const b=document.createElement('b'),s=document.createElement('small');b.textContent=f;s.textContent=STYLE[f];l.append(plan(f,n,teams[t].c1),b,s)},v=>{opt[key]=v;save();if(on)on()})}
+// Nothing about a match you left half way changes until Kick off is pressed.
+let forWho=0,forFoe='ai';const lineUp=()=>{const f=k=>Sim.formOr(R.caps,opt[k+R.caps]);show=Sim.newWorld(R.caps,R.keeper,[f('f'),forFoe==='two'?f('g'):theirs]);if(gl)gl.touch()};
+function formPage(foe){wake();forFoe=foe;theirs=foe==='ai'?anyForm(R.caps):'';page('form',true);formAsk(0)}
+function formAsk(t){forWho=t;const two=forFoe==='two';set('fh',two?`${NAMES[t]}, choose your formation`:'Choose your formation');set('fp',two?'You keep it for the whole match.':`${NAMES[1]} line up ${theirs}. You keep yours for the whole match.`);set('fgo',two&&!t?'Next':'Kick off');
+  formPicks('forms',t,R.caps,lineUp);lineUp();$('home').scrollTop=0;$('fh').focus({preventScroll:true})}
+$('form').onsubmit=e=>{e.preventDefault();if(forFoe==='two'&&!forWho){formAsk(1);return}begin(forFoe,'match')};
+$('fcan').onclick=()=>{if(forWho){formAsk(0);return}theirs='';page('form',false);rest();$(forFoe==='two'?'two':'go').focus({preventScroll:true})};
+$('form').addEventListener('keydown',e=>{if(e.key==='Escape')$('fcan').click()});
+// after full time: the formation for the next match
+function nextForms(){const el=$('next'),off=m.mode!=='match'||!!extra;el.hidden=off;if(off)return;const sides=!net&&opt.foe==='two'?[0,1]:[0],n=net?8:size(),k=sides.join()+n+NAMES.join('|')+!!net;if(el.dataset.k===k){for(const s of el.querySelectorAll('select'))s.value=Sim.formOr(n,opt[s.name]);return}
+  el.dataset.k=k;el.replaceChildren(...sides.map(t=>{const l=document.createElement('label'),s=document.createElement('select');s.name=(t?'g':'f')+n;l.append(sides.length>1?NAMES[t]:'Your formation',s);for(const f of Object.keys(Sim.formsOf(n)))s.add(new Option(`${f} ${STYLE[f]}`,f));s.value=Sim.formOr(n,opt[s.name]);s.onchange=()=>{opt[s.name]=s.value;save();if(net&&net.votes[net.seat])net.again()};return l}))}
 const drawn={};
 function pitches(id='pitches'){if(drawn[id]){for(const r of $(id).querySelectorAll('input'))r.checked=r.value===opt.pitch;return}drawn[id]=true;const S0=theme().id;picks(id,L.PITCHES.map(p=>[p.id,p.name]),S0,(l,v,n)=>{const k=new Image(352,220),t=document.createElement('span'),d=document.createElement('small');k.alt='';k.src='tex/t-'+v+'.webp';t.textContent=n;d.textContent=L.PITCHES.find(p=>p.id===v).place;t.append(d);l.append(k,t)},v=>{opt.pitch=v;save();around();if(gl)gl.setPlace(v).catch(()=>{});layout()})}
+const rest=()=>{show=Sim.newWorld((m.world.bodies.length-1)/2,R.keeper);if(gl)gl.touch()}; // the line-up behind the menu
 function go(v){
-  if(v==='home'){if(net)net.leave();if(ptr)drop();$('panel').hidden=true;aim=null;show=Sim.newWorld((m.world.bodies.length-1)/2,R.keeper)}
-  view=v;around();document.body.classList.toggle('home',v==='home');$('menu').hidden=false;$('club').hidden=$('setup').hidden=$('teams').hidden=$('feed').hidden=$('pal').hidden=true;
+  if(v==='home'){if(net)net.leave();if(ptr)drop();$('panel').hidden=true;aim=null;rest()}
+  view=v;around();document.body.classList.toggle('home',v==='home');$('menu').hidden=false;$('club').hidden=$('setup').hidden=$('teams').hidden=$('feed').hidden=$('form').hidden=$('pal').hidden=true;
   if(v==='home'){menu();setTimeout(pitches,60)}else hud();layout()}
 function begin(foe,mode){wake();if(net)net.leave();if(!first){extra=null;force=''}opt.foe=foe;opt.mode=mode;save();rep=null;hold=0;fresh();go('match');cv.focus({preventScroll:true})}
-$('go').onclick=()=>begin('ai','match');$('two').onclick=()=>begin('two','match');$('prac').onclick=()=>begin('two','practice');$('resume').onclick=()=>{wake();go('match');cv.focus({preventScroll:true})};
+$('go').onclick=()=>formPage('ai');$('two').onclick=()=>formPage('two');$('prac').onclick=()=>begin('two','practice');$('resume').onclick=()=>{wake();go('match');cv.focus({preventScroll:true})};
 $('swap').onclick=()=>{page('teams',true);pickTeam();$('th').focus({preventScroll:true})};$('tdone').onclick=()=>{page('teams',false);$('swap').focus({preventScroll:true})};
 $('pens').onclick=()=>{begin('ai','pens');banner('Penalties')};
 $('uw').onclick=()=>{club={...club,brand:prize.id};save();go('home')};
@@ -694,7 +728,7 @@ function stepW(w,F,ev,judge){const c=twin.get(w);if(!c)return Sim.step(w,F,ev,ju
   w.bodies.forEach((b,i)=>Object.assign(b,v.bodies[i]));for(const k of['lastTouch','by','cover','result'])w[k]=v[k];
   for(const x of e)ev.push({...x,x:P.L-x.x,y:P.W-x.y,a:mineOf(x.a),b:mineOf(x.b)});return go}
 const invite=(q=>ROOMS&&!window.claude&&/^[a-z0-9]{10}$/.test(q||'')?q:'')(new URLSearchParams(location.search).get('play'));
-const pal=ROOMS&&!window.claude?FR({rooms:ROOMS,club:()=>club,hear:v=>net&&net.hear(v),lost(){if(net){net.line=false;if(ptr)drop();if(view==='match')hud();else palWait()}},ended(why){if(net)go('home');palBad(why)}}):null;
+const pal=ROOMS&&!window.claude?FR({rooms:ROOMS,club:()=>club,form:()=>Sim.formOr(8,opt.f8),hear:v=>net&&net.hear(v),lost(){if(net){net.line=false;if(ptr)drop();if(view==='match')hud();else palWait()}},ended(why){if(net)go('home');palBad(why)}}):null;
 function friendly(){
   const before={m:safe,last},box=[];let pull=null,asked=0,mine=false,theirs=false;
   const me={line:false,on:[false,false],clubs:[null,null],votes:[false,false],seat:0,after:null,foe:null,get theirs(){return theirs},
@@ -704,7 +738,7 @@ function friendly(){
     tip(){return !me.line?'No signal. Trying to reconnect.':me.votes[me.seat]?`Waiting for ${NAMES[1]} to say yes.`:me.votes[1-me.seat]?`${NAMES[1]} want to play again.`:!me.on[1-me.seat]?`${NAMES[1]} have left.`:''},
     ask(v){if(!me.here()||!pal.send(v))return false;asked=4;hud();return true},
     keeper(){if(asked>0||m.turn!==1||m.phase!=='set')return;const k=m.world.bodies[0],s=me.seat;me.ask({t:'ready',x:s?P.L-k.x:k.x,y:s?P.W-k.y:k.y})},
-    again(){if(pal.send({t:'again'}))me.votes[me.seat]=true;hud()},
+    again(){if(pal.send({t:'again',form:Sim.formOr(8,opt.f8)}))me.votes[me.seat]=true;hud()},
     flick(id,dx,dy,p){const s=me.seat;me.after=null;mine=me.here()&&pal.send({t:'flick',f:s?{id:FR.turnId(id,nB()/2),dx:-dx,dy:-dy,p}:{id,dx,dy,p}});return mine},
     start(id,dx,dy,p){const c=twin.get(m.world);if(c){c.fouls=m.world.fouls;Sim.flick(c,FR.turnId(id,nB()/2),-dx,-dy,p,FT())}},
     settle(){const a=me.after;me.after=null;mine=false;adopt(a.m);return me.seat?FR.say(a.say):a.say},
@@ -736,10 +770,10 @@ function friendly(){
   function enter(){if(view==='match')return;if(!me.clubs[0]||!me.clubs[1]){palWait();return}document.body.classList.add('friend');go('match');cv.focus({preventScroll:true});if(!m.started){play('whistle',2);banner('Match on!')}}
   return me}
 const palLink=()=>location.origin+location.pathname+'?play='+pal.room.code;
-function palPage(o){if(!$('title').hidden)$('title').hidden=true;$('menu').hidden=$('teams').hidden=$('feed').hidden=$('club').hidden=$('setup').hidden=true;$('pal').hidden=false;$('home').scrollTop=0;
-  set('pah',o.h);set('pat',o.p||'');$('pat').hidden=!o.p;$('pnf').hidden=!o.name;$('plf').hidden=$('pwa').hidden=$('pcopy').hidden=!o.link;$('pgo').hidden=!o.go;set('pgo',o.go||'');$('pgo').disabled=!!o.busy;$('pold').hidden=!o.old;$('phow').hidden=!o.how;set('pst',o.st||'');$('pst').hidden=!o.st;palGo=o.on||null}
+function palPage(o){if(!$('title').hidden)$('title').hidden=true;$('menu').hidden=$('teams').hidden=$('feed').hidden=$('form').hidden=$('club').hidden=$('setup').hidden=true;$('pal').hidden=false;$('home').scrollTop=0;
+  set('pah',o.h);set('pat',o.p||'');$('pat').hidden=!o.p;$('pnf').hidden=!o.name;$('pform').hidden=!o.form;if(o.form){const see=()=>{show=Sim.newWorld(8,'double',[opt.f8]);if(gl)gl.touch()};formPicks('pform',0,8,see);see()}$('plf').hidden=$('pwa').hidden=$('pcopy').hidden=!o.link;$('pgo').hidden=!o.go;set('pgo',o.go||'');$('pgo').disabled=!!o.busy;$('pold').hidden=!o.old;$('phow').hidden=!o.how;set('pst',o.st||'');$('pst').hidden=!o.st;palGo=o.on||null}
 let palGo=null;$('pal').onsubmit=e=>{e.preventDefault();wake();if(palGo)palGo()};
-function palStart(){palPage({h:'Play a friend by link',p:'You each play on your own phone. Make a link and send it to your friend. The match starts when they open it.',go:'Make a match link',old:!!pal.room,on:palMake})}
+function palStart(){palPage({h:'Play a friend by link',p:'You each play on your own phone. Make a link and send it to your friend. The match starts when they open it.',go:'Make a match link',form:true,old:!!pal.room,on:palMake})}
 async function palMake(){palPage({h:'Play a friend by link',go:'Making your link…',busy:true});try{await pal.create();if($('pal').hidden)return;palEnter()}catch(e){if(!$('pal').hidden)palPage({h:'Play a friend by link',st:'We couldn’t make a link. Check your connection, then try again.',go:'Try again',old:!!pal.room,on:palMake})}}
 function palEnter(){if(net)net.leave();net=friendly();palWait();pal.open()}
 function palWait(){if(!net||view==='match')return;const host=pal.room&&pal.room.seat===0;
@@ -750,12 +784,12 @@ async function palInvite(){
   palPage({h:'You are invited to a match',st:'Looking for the match…'});let r;try{r=await pal.look(invite)}catch(e){palPage({h:'You are invited to a match',st:'We couldn’t reach the match. Check your connection, then try again.',go:'Try again',on:palInvite});return}
   if(r.state!=='open'){palBad(r.state);return}
   const host=r.host?L.clean(r.host).name:'Your friend';$('pname').value=club.name===L.HOME.name?'':club.name;$('pname').placeholder='Type a team name';
-  palPage({h:`${host} want to play you`,name:true,how:true,go:'Join the match',on(){const v=$('pname').value.trim();if(!v){set('pst','Type a team name first.');$('pst').hidden=false;$('pname').focus();return}if(v!==club.name){club=L.clean({...club,name:v,short:L.shorten(v)});save();dress(club)}pal.take(invite);palEnter()}});$('pah').focus({preventScroll:true})}
+  palPage({h:`${host} want to play you`,name:true,form:true,how:true,go:'Join the match',on(){const v=$('pname').value.trim();if(!v){set('pst','Type a team name first.');$('pst').hidden=false;$('pname').focus();return}if(v!==club.name){club=L.clean({...club,name:v,short:L.shorten(v)});save();dress(club)}pal.take(invite);palEnter()}});$('pah').focus({preventScroll:true})}
 function palBad(why){if(why==='elsewhere')palPage({h:'This match is open somewhere else',p:'You opened it in another tab or window.',go:'Play here',on:palEnter});
-  else palPage({h:why==='full'?'This match already has two players':'This match has ended',p:why==='full'?'Make your own link and send it to a friend.':'A match link stops working a week after the last flick.',go:'Make a match link',on:palMake})}
+  else palPage({h:why==='full'?'This match already has two players':'This match has ended',p:why==='full'?'Make your own link and send it to a friend.':'A match link stops working a week after the last flick.',go:'Make a match link',form:true,on:palMake})}
 $('mate').hidden=!pal;$('mate').onclick=palStart;$('pold').onclick=()=>{wake();palEnter()};
 $('pcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('plink').value);set('pcopy','Copied')}catch(e){$('plink').focus();$('plink').select()}};$('plink').onfocus=e=>e.target.select();
-$('pback').onclick=()=>{if(net)net.leave();if(location.search)history.replaceState(null,'',location.pathname);page('pal',false);$('mate').focus({preventScroll:true})};
+$('pback').onclick=()=>{if(net)net.leave();if(location.search)history.replaceState(null,'',location.pathname);page('pal',false);rest();$('mate').focus({preventScroll:true})};
 
 /* ---------- first visit: see onboard.js ---------- */
 let first=false,kept=null,had=['ai','match'];

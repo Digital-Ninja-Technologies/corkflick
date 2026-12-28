@@ -69,12 +69,14 @@ export class Room extends DurableObject {
     let v; try { v = JSON.parse(text); } catch (e) { return; }
     if (!v || typeof v !== 'object') return;
     const g = this.game, now = Date.now(), both = () => this.on().every(Boolean);
-    if (v.t === 'hello') { // the first thing a player sends: their club. Answered with the whole match.
-      this.r.clubs[seat] = tidy(v.club); if (both()) g.resume(now);
-      ws.send(JSON.stringify(this.state(seat))); this.peers(null, ws); await this.save(); return;
+    if (v.t === 'hello') { // the first thing a player sends: their club and formation. Answered with the whole match.
+      this.r.clubs[seat] = tidy(v.club); const moved = g.line(seat, v.form); if (both()) g.resume(now);
+      ws.send(JSON.stringify(this.state(seat)));
+      if (moved) for (const w of this.live(ws)) w.send(JSON.stringify(this.state(this.seatOf(w)))); else this.peers(null, ws);
+      await this.save(); return;
     }
     if (v.t === 'again' && g.m.phase === 'over') {
-      this.r.again[seat] = true;
+      this.r.again[seat] = true; g.line(seat, v.form);
       if (this.r.again.every(Boolean)) { this.r.again = [false, false]; g.again(now); if (!both()) g.since = null; this.tell({ t: 'new', m: g.m, games: g.games }); } else this.peers();
       await this.save(); return;
     }

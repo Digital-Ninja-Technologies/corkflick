@@ -26,15 +26,34 @@
     kerbBounce: 0.45 // anything against the kerb
   };
 
-  const FORMATIONS = { // keeper first. 8 is the design document's proposal; 11 is what players remember.
-    8: [[2.6, 19], [10, 11.5], [10, 26.5], [18, 6.5], [18, 19], [18, 31.5], [25, 13.8], [25, 24.2]],
-    11: [[2.6, 19], [10, 5], [9, 14], [9, 24], [10, 33], [18, 5], [17, 14.5], [17, 23.5], [18, 33], [25, 13.8], [25, 24.2]]
+  // Where each side lines up, keeper first, then from the back to the front. The first of each size is the usual one.
+  // 8 a side is the design document's proposal; 11 is what players remember. The shapes themselves are ours.
+  const K0 = [2.6, 19], TWO = [[25, 13.8], [25, 24.2]], WIDE = [[25, 8.5], [23, 19], [25, 29.5]], BACK3 = [[10, 9], [10, 19], [10, 29]], FOUR = [[18, 5], [17, 14.5], [17, 23.5], [18, 33]];
+  const FORMATIONS = {
+    8: {
+      '2-3-2': [K0, [10, 11.5], [10, 26.5], [18, 6.5], [18, 19], [18, 31.5], ...TWO],
+      '3-3-1': [K0, ...BACK3, [18, 8.5], [18, 19], [18, 29.5], [23, 19]],
+      '3-2-2': [K0, ...BACK3, [18, 12.5], [18, 25.5], ...TWO],
+      '2-4-1': [K0, [10, 11.5], [10, 26.5], ...FOUR, [23, 19]],
+      '2-2-3': [K0, [10, 13.5], [10, 24.5], [18, 9], [18, 29], ...WIDE]
+    },
+    11: {
+      '4-4-2': [K0, [10, 5], [9, 14], [9, 24], [10, 33], ...FOUR, ...TWO],
+      '5-3-2': [K0, [11, 4], [9, 11.5], [9, 19], [9, 26.5], [11, 34], [18, 9], [18, 19], [18, 29], ...TWO],
+      '3-5-2': [K0, ...BACK3, [19, 4], [18, 11.5], [17, 19], [18, 26.5], [19, 34], ...TWO],
+      '4-3-3': [K0, [10, 5], [9, 14], [9, 24], [10, 33], [17, 10], [17, 19], [17, 28], ...WIDE],
+      '3-4-3': [K0, ...BACK3, ...FOUR, ...WIDE]
+    }
   };
+  const formsOf = size => FORMATIONS[size] || FORMATIONS[8];
+  // A formation's name if it exists for this size, or the usual one.
+  const formOr = (size, f) => { const F = formsOf(size); return typeof f === 'string' && Object.keys(F).includes(f) ? f : Object.keys(F)[0]; };
 
   // keeper: 'double' = two corks hammered together, so it is heavier; 'same' = like the rest.
-  function newWorld(size, keeper) {
-    const b = [], F = FORMATIONS[size] || FORMATIONS[8];
-    for (let t = 0; t < 2; t++) F.forEach(([x, y], n) =>
+  // forms: the formation of each side, by name.
+  function newWorld(size, keeper, forms) {
+    const b = [], F = formsOf(size);
+    for (let t = 0; t < 2; t++) F[formOr(size, forms && forms[t])].forEach(([x, y], n) =>
       b.push({ team: t, n: n + 1, m: n === 0 && keeper !== 'same' ? 2 : 1, x: t ? PITCH.L - x : x, y: t ? PITCH.W - y : y, vx: 0, vy: 0, a: 0, w: 0, r: CAP_R }));
     b.push({ team: -1, x: PITCH.L / 2, y: PITCH.W / 2, vx: 0, vy: 0, a: 0, w: 0, r: BALL_R });
     return { bodies: b, lastTouch: -1, result: null };
@@ -248,5 +267,5 @@
     a.x = x; a.y = y; return true;
   }
 
-  root.Sim = { PITCH, CAP_R, BALL_R, DT, TUNE, ballOf, moveKeeper, POSTS, NETS, g0, g1, newWorld, clone, step, flick, preview, speedFor, still, placeBall, setPenalty };
+  root.Sim = { PITCH, CAP_R, BALL_R, DT, TUNE, ballOf, moveKeeper, POSTS, NETS, g0, g1, formsOf, formOr, newWorld, clone, step, flick, preview, speedFor, still, placeBall, setPenalty };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
