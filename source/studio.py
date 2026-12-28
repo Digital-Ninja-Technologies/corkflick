@@ -48,7 +48,7 @@ tech = f'<path d="{TECH}" fill="{INK}"/>'
 svg = lambda b: f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W + 1} {H + 1}">{b}</svg>'
 open(OUT + '/studio.svg', 'w').write(svg(''.join(blades + letters) + tech))
 LAYERS = [(f'blade b{j}', b) for j, b in enumerate(blades)] + [('ch', b) for b in letters] + [('tech', tech), ('cork', cork(20, 28, 9))]
-# the intro has a black ground (the owner's choice), so there the lettering is white
+# the intro has the game's dark brown ground (the owner's choice), so there the lettering is white
 moving = '<div class="st-lock">' + ''.join(f'<div class="st-l st-{k}">{svg(b)}</div>' for k, b in LAYERS).replace(INK, '#fff') + '</div>'
 small = lambda b: f'<svg viewBox="0 0 64 64" aria-hidden="true">{b}</svg>'
 page = open(OUT + '/index.html', encoding='utf-8').read()

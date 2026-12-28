@@ -257,7 +257,7 @@ body:not(.bykey) .list .it:focus{outline:0}
 /* before the title: the studio's logo, then the loading screen. Only transform and opacity move, so a busy phone keeps up */
 #boot{position:absolute;inset:0;z-index:50;overflow:hidden;background:var(--wall);transition:opacity .35s;user-select:none;-webkit-user-select:none}#boot.off{opacity:0;pointer-events:none}
 #studio{position:absolute;inset:0;cursor:pointer}#studio[hidden]{display:none}
-.st-half{position:absolute;inset:0;background:#000;display:grid;place-items:center;opacity:1}.st-half+.st-half{visibility:hidden;clip-path:polygon(0 60%,100% 40%,100% 100%,0 100%)}.out .st-half{clip-path:polygon(0 0,100% 0,100% 40%,0 60%);will-change:transform}.out .st-half+.st-half{visibility:visible;clip-path:polygon(0 60%,100% 40%,100% 100%,0 100%)}
+.st-half{position:absolute;inset:0;background:var(--wall);display:grid;place-items:center;opacity:1}.st-half+.st-half{visibility:hidden;clip-path:polygon(0 60%,100% 40%,100% 100%,0 100%)}.out .st-half{clip-path:polygon(0 0,100% 0,100% 40%,0 60%);will-change:transform}.out .st-half+.st-half{visibility:visible;clip-path:polygon(0 60%,100% 40%,100% 100%,0 100%)}
 .st-lock{position:relative;width:min(64cqw,860px,190cqh);aspect-ratio:200/57}.st-l{position:absolute;inset:0;will-change:transform}.st-l svg{display:block;width:100%;height:100%;overflow:visible}
 /* the three blades are thrown in, a flicked cork knocks them and runs along, and the letters jump up behind it */
 .go .st-blade{animation:st-throw .3s cubic-bezier(.15,.8,.3,1) both}.go .b0{animation-delay:.15s}.go .b1{animation-delay:.3s}.go .b2{animation-delay:.45s}
@@ -265,6 +265,7 @@ body:not(.bykey) .list .it:focus{outline:0}
 .go .st-lock{animation:st-hit .3s ease-out .92s}
 .go .st-ch{transform-origin:60% 66%;animation:st-ch .42s cubic-bezier(.2,1.2,.4,1) calc(1.08s + var(--i,0)*.042s) both}
 .go .st-tech{animation:st-tech .4s cubic-bezier(.2,.8,.2,1) 1.72s both}
+.out .st-half::after{content:"";position:absolute;inset:0;background:#ffa501;clip-path:polygon(0 59.3%,100% 39.3%,100% 40%,0 60%)}.out .st-half+.st-half::after{background:#fd3600;clip-path:polygon(0 60%,100% 40%,100% 40.7%,0 60.7%)}
 .out .st-half{transition:transform .55s cubic-bezier(.7,0,.8,.4)}.out .st-half:first-child{transform:translate(-14%,-66%)}.out .st-half+.st-half{transform:translate(14%,66%)}
 @keyframes st-throw{0%{transform:translate(-190%,38%) rotate(-24deg)}100%{transform:none}}
 @keyframes st-cork{0%{transform:translateX(-90%) rotate(0)}100%{transform:translateX(150%) rotate(1500deg)}}
