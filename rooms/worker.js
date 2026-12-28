@@ -3,9 +3,12 @@
 
    POST /new            makes a room, answers { code }
    GET  /room/CODE      who is waiting there: { state: 'open' | 'full' | 'gone', host }
-   GET  /room/CODE/ws   the live connection. ?k= is the player's own secret, kept in their browser */
+   GET  /room/CODE/ws   the live connection. ?k= is the player's own secret, kept in their browser
+   /me                  saved progress for signed-in players, see player.js */
 import { DurableObject } from 'cloudflare:workers';
 import { Game } from './game.js';
+import { me, Player } from './player.js';
+export { Player };
 
 const KEEP = 7 * 24 * 3600e3, SITES = ['https://corkflick.vercel.app'];
 const allowed = (o, env) => SITES.includes(o) || (env.EXTRA_SITES || '').split(',').includes(o) && o;
@@ -17,9 +20,10 @@ export default {
     const url = new URL(req.url), site = req.headers.get('origin') || '';
     if (!allowed(site, env)) return new Response('Corkflick match rooms', { status: url.pathname === '/' ? 200 : 403 });
     const head = { 'access-control-allow-origin': site, vary: 'origin' }, json = v => Response.json(v, { headers: head });
-    if (req.method === 'OPTIONS') return new Response(null, { headers: { ...head, 'access-control-allow-methods': 'GET, POST', 'access-control-max-age': '86400' } });
+    if (req.method === 'OPTIONS') return new Response(null, { headers: { ...head, 'access-control-allow-methods': 'GET, POST, PUT, DELETE', 'access-control-allow-headers': 'authorization, content-type', 'access-control-max-age': '86400' } });
     const room = c => env.ROOMS.get(env.ROOMS.idFromName(c));
     if (url.pathname === '/new' && req.method === 'POST') { const c = code(); await room(c).open(); return json({ code: c }); }
+    if (/^\/me(\/|$)/.test(url.pathname)) return me(req, env, url.pathname, json, status => new Response(null, { status, headers: head }));
     const [, c, ws] = url.pathname.match(/^\/room\/([a-z0-9]{10})(\/ws)?$/) || [];
     if (!c) return new Response('Not found', { status: 404, headers: head });
     if (!ws) return json(await room(c).look());

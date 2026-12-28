@@ -25,9 +25,13 @@ The game itself has no server and no accounts. Clubs, settings and players' own 
 | `sounds.js` | Sound playback and the Sounds page |
 | `onboard.js` | First visit: title, team set-up, training lessons, prize cork and first match |
 | `menu.js` | The word animation: a cork flicks the letters into place |
+| `account.js` | Optional Google sign-in that saves the team and corks online |
+| `privacy.html` | What the save keeps, and how to delete it |
 | `view3d.js` | **Built file.** Edit `source/view3d.js`, then run `npm run build` |
 | `sound/`, `voice/`, `tex/` | Street sounds, spoken lines, textures |
 | `source/` | 3D view source, and the scripts that make the sounds, textures and Veritas banner |
+
+Saving with Google needs a client ID from the Google console. Put the same one in `GOOGLE` in `index.html` and `GOOGLE_ID` on the match room (`rooms/wrangler.jsonc`), then deploy both. While it is blank, nothing about accounts shows. `rooms/player.js` keeps the saves.
 
 The feedback button opens WhatsApp. Its number is `FEEDBACK` in `index.html`; leave it blank to hide the button.
 
@@ -40,7 +44,6 @@ To change an advert, edit `ADS` (painted on the floor) or `BANNERS` (standing be
 - Rule details such as the 30 second turn and next-goal-wins are assumptions, not confirmed rules.
 - Spoken lines were made with the open Kokoro voice model and do not have Nigerian accents.
 - Street sounds are generated in code, not recorded.
-- There is no online play.
 
 ## Credits
 

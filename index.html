@@ -136,7 +136,7 @@ textarea{font:500 17px/1.4 Barlow,system-ui,sans-serif;color:var(--ink);backgrou
 #scork,#spitch{margin:0!important}
 #scork{display:grid;grid-template-columns:repeat(4,1fr)}#scork label{align-content:start;padding:6px 0 7px;font-size:14px;line-height:1.3}#scork canvas{width:calc(100% - 14px);height:auto;margin-bottom:3px}
 #spitch{display:grid;grid-template-columns:1fr 1fr}#spitch label{place-items:stretch;overflow:hidden;align-content:start;font-size:15px}#spitch img{width:100%;height:auto;aspect-ratio:16/10;display:block;object-fit:cover}#spitch span{padding:6px 10px 8px;line-height:1.25}#spitch small{display:block;font-size:14px;font-weight:500;color:var(--soft)}
-#sback{min-height:56px}#sskip{flex:1 0 100%;background:none}
+#sback{min-height:56px}#sskip,#sin{flex:1 0 100%;background:none}
 .locked canvas{filter:grayscale(1) brightness(.55)}.locked{cursor:default!important}.lk{display:none}
 #coachbar{display:none;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 14px;padding:10px max(16px,2cqw);min-height:96px}
 .learn #coachbar{display:grid}.learn header,.learn #undo,.learn #replay,.learn #quit,.learn #open{display:none}
@@ -179,7 +179,12 @@ textarea{font:500 17px/1.4 Barlow,system-ui,sans-serif;color:var(--ink);backgrou
  #home .end{margin:18px 0 0;padding:10px 0;bottom:-24px}.it{min-height:58px;padding-left:4px;border-bottom:1px solid var(--line);border-radius:0}.it.main b{font-size:50px}.it b{font-size:28px}.list .it:last-child{border:0}
  #home #setup h2{font-size:42px;margin:12px 0 14px}#sme canvas{width:96px;height:96px}#kick .team canvas{width:60px;height:60px}#kick .team{gap:4px}#kick .vs{margin-bottom:12px}#kick .ch{min-height:48px;margin-bottom:8px}#kick .picks{margin-top:10px}
 }
+@container (max-width:900px) and (orientation:portrait){#acct{align-items:safe end;padding:20px;background:linear-gradient(0deg,#1c0c0afa 0,#1c0c0aeb 62%,#1c0c0a40)}#acct h2{font-size:48px}}
 @media(hover:hover){@container (max-width:900px) and (orientation:portrait){.it{padding-left:54px}}}
+/* save your progress */
+#acct{position:absolute;inset:0;z-index:3;display:flex;align-items:safe center;overflow-y:auto;padding:24px max(28px,7cqw);background:linear-gradient(90deg,#1c0c0afa 0,#1c0c0aeb 48%,#1c0c0a40 86%)}
+#acct>div{width:min(470px,100%);display:grid;gap:12px}#acct h2{font-size:60px;font-weight:700;line-height:.92;outline:0}#acct p{margin:0;font-size:18px}#acct p:empty{display:none}#amsg{font-weight:600}#acct #alegal{font-size:15px;color:var(--soft)}#alegal a{color:inherit}
+#agoogle{min-height:44px;width:320px;max-width:100%;color-scheme:light}#acct .btns{margin:0}#acct :is(#aold,#anew,#acopy,#alater.go){min-height:54px;font:400 24px "Passion One",Impact,sans-serif}
 /* a phone held sideways: wide and short. The buttons stand beside the pitch so that it can use the full height. */
 .short body:not(.home){display:grid;grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 176px}
 .short :is(header,#coachbar,#kicks){grid-column:1/-1}.short :is(header,#coachbar){grid-row:1}.short #kicks{grid-row:2}.short main{grid-row:3;grid-column:1}.short.short footer{grid-row:3;grid-column:2}
@@ -192,6 +197,7 @@ textarea{font:500 17px/1.4 Barlow,system-ui,sans-serif;color:var(--ink);backgrou
  #over{gap:10px;overflow-y:auto;align-content:safe center}#over h2{font-size:38px}#over .btns{margin:4px 0}#prize{gap:8px;padding:10px;align-content:safe center;overflow-y:auto}#prize h2{font-size:42px}#prize .btns{margin:4px 0}#won{width:26cqh}
  #panel{padding:12px}.top{top:-12px;margin:-12px -12px 6px;padding:6px 12px}
  main{--hw:54cqw}#home{padding:10px 18px 12px}.home main::after{width:70px}
+ #acct{padding:10px 28px}#acct>div{gap:8px;width:min(430px,62cqw)}#acct h2{font-size:min(42px,6cqw)}#acct p{font-size:16px;line-height:1.3}#acct #alegal{font-size:14px}
  #title{gap:10px;padding-bottom:0}#title h1{font-size:min(13cqw,25cqh)}#title p{font-size:18px}#play{min-height:54px;font-size:28px;margin-top:6px}
  #menu h1{font-size:min(44px,12cqh);line-height:1;margin-bottom:6px}.list{grid-template-columns:1fr 1fr;gap:2px 12px}
  .it{min-height:56px;padding:7px 6px;align-content:start}.it b{font-size:min(25px,3.2cqw)}.it small{font-size:15px;line-height:1.2}#menu .it.main{grid-column:1/-1;padding-block:6px}#menu .it.main b{font-size:46px}#menu #resume:not([hidden]),#menu #resume:not([hidden])+#kicko{grid-column:auto}#menu #resume:not([hidden]) b,#menu #resume:not([hidden])+#kicko b{font-size:27px;line-height:1}
@@ -203,7 +209,7 @@ textarea{font:500 17px/1.4 Barlow,system-ui,sans-serif;color:var(--ink);backgrou
  #form p{margin-bottom:8px;font-size:15px}.fm{grid-template-columns:repeat(5,1fr);gap:6px}.fm label{padding:4px 2px 6px}.fm b{font-size:19px;margin-top:3px}.fm small{font-size:13px}
  #brands{grid-template-columns:repeat(6,1fr)}#pitches,#spitch{grid-template-columns:repeat(3,1fr)}#pitches label,#spitch label{font-size:14px}#pitches span,#spitch span{padding:4px 7px 6px}
  #home #setup h2{font-size:32px;margin:4px 0 6px}.stepn{margin-bottom:3px;font-size:14px}#sme{float:left;margin:2px 16px 0 0}#home #sme canvas{width:84px;height:84px}#s1p,#s2p{overflow:hidden;padding:4px}#s1p .field{margin-bottom:8px}#setup p{margin-bottom:6px}#setup :is(.sw,#scork) label{min-width:0}#setup .sw label{min-height:46px}#setup .sw{margin:0}#setup .end{clear:both}
- #scork{grid-template-columns:repeat(7,1fr);gap:6px}#scork label{font-size:12px;padding:3px 0 4px}#scork canvas{width:calc(100% - 8px)}#home .end #sskip{flex:1;font-size:15px;line-height:1.15}
+ #scork{grid-template-columns:repeat(7,1fr);gap:6px}#scork label{font-size:12px;padding:3px 0 4px}#scork canvas{width:calc(100% - 8px)}#home .end :is(#sskip,#sin){flex:1;font-size:15px;line-height:1.15}
  #snames{gap:6px}#snames button:nth-child(5){display:none}#snames button{min-height:44px;padding:0 10px;font-size:15px}
  #pal{gap:8px}#pal .bk{float:none;justify-self:start;margin-bottom:-8px}#pal h2[tabindex]{white-space:normal;line-height:1.05}#pal p{font-size:16px}
 }
@@ -264,6 +270,7 @@ textarea{font:500 17px/1.4 Barlow,system-ui,sans-serif;color:var(--ink);backgrou
    <div class="list">
     <button class="it" id="edit"><b>Name and crest</b><small>Colours, badge and your own cork</small></button>
     <button class="it" id="corkb"><b>Corks</b><small id="csub"></small></button>
+    <button class="it" id="acb" hidden><b id="acbt">Save your progress</b><small id="asub"></small></button>
    </div>
   </div>
   <div id="more" hidden>
@@ -327,7 +334,7 @@ textarea{font:500 17px/1.4 Barlow,system-ui,sans-serif;color:var(--ink);backgrou
    <div id="s2p" hidden><fieldset class="picks sw" id="scol" aria-label="Team colour"></fieldset></div>
    <div id="s3p" hidden><div class="picks" id="scork" role="radiogroup" aria-labelledby="sh"></div></div>
    <div id="s4p" hidden><div class="picks" id="spitch" role="radiogroup" aria-labelledby="sh"></div></div>
-   <div class="end"><button type="button" id="sback">Back</button><button class="go" id="snext"></button><button type="button" id="sskip">I can play already, skip training</button></div>
+   <div class="end"><button type="button" id="sback">Back</button><button class="go" id="snext"></button><button type="button" id="sin" hidden>I have a saved team</button><button type="button" id="sskip">I can play already, skip training</button></div>
   </form>
   <form id="club" hidden autocomplete="off">
    <button type="button" class="bk" data-back>Back</button><h2 tabindex="-1">Name and crest</h2>
@@ -344,6 +351,11 @@ textarea{font:500 17px/1.4 Barlow,system-ui,sans-serif;color:var(--ink);backgrou
  </section>
  <section id="title" hidden aria-label="Title"><h1><span id="tl1">Mineral</span><br><span id="tl2">Cork</span></h1><p>Street football with bottle corks. Flick, score, shout.</p><button class="go" id="play">Play</button><span class="key">or press any key</span></section>
  <section id="prize" hidden aria-label="Prize"><canvas id="won" width="440" height="440" aria-hidden="true"></canvas><h2 id="ph1"></h2><p id="pp" role="status"></p><div class="btns"><button class="go" id="wear"></button><button id="keep">Keep my own corks</button></div></section>
+ <section id="acct" hidden role="dialog" aria-modal="true" aria-labelledby="ah"><div><h2 id="ah" tabindex="-1"></h2><p id="at"></p>
+  <div id="agoogle"></div><button class="go" id="acopy" hidden>Copy the game’s link</button><button id="aretry" hidden>Try again</button>
+  <button class="go" id="aold" hidden></button><button id="anew" hidden></button><p id="amsg" role="status"></p>
+  <div class="btns"><button id="alater"></button><button id="aout" hidden>Sign out</button><button id="adel" hidden></button></div>
+  <p id="alegal">We never keep your email address or photo. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p></div></section>
  <aside id="panel" hidden aria-label="Settings">
   <div class="top"><h2 id="ptitle">Settings</h2><button id="close">Done</button></div>
   <div id="mixer"></div>
@@ -369,7 +381,7 @@ textarea{font:500 17px/1.4 Barlow,system-ui,sans-serif;color:var(--ink);backgrou
  </aside>
 </main>
 <footer><div id="say" role="status"></div><button id="set">Call set</button><button id="undo" disabled>Undo</button><button id="replay" disabled>Replay</button><button id="quit">Home</button><button id="open">Settings</button></footer>
-<script src="sim.js"></script><script src="match.js"></script><script src="ai.js"></script><script src="looks.js"></script><script src="sounds.js"></script><script src="menu.js"></script><script src="onboard.js"></script><script src="friend.js"></script>
+<script src="sim.js"></script><script src="match.js"></script><script src="ai.js"></script><script src="looks.js"></script><script src="sounds.js"></script><script src="menu.js"></script><script src="onboard.js"></script><script src="friend.js"></script><script src="account.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),P=Sim.PITCH,TAU=Math.PI*2,NAMES=['Orange','Blue'],L=Looks;
@@ -381,7 +393,7 @@ let T={...Sim.TUNE},opt={guide:'full',sound:'on',mode:'match',ball:'paper',voice
 const KEY='mineral-cork-p1';
 const merge=(d,s)=>{for(const k in d)if(s&&typeof s[k]===typeof d[k])d[k]=s[k]};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s){merge(T,s.T);merge(R,s.R);merge(opt,s.opt);club=L.clean(s.club)}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({T,R,opt,club}))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({T,R,opt,club}))}catch(e){}if(acct)acct.changed()};let acct=null;
 
 // a lesson or a first match can bend the rules for a while without touching the player's own settings
 let extra=null,force='',halt=false;const RU=()=>({...R,...extra}),level=()=>force||opt.level;
@@ -745,7 +757,7 @@ function menu(){
   dress(club);picks('levels',[['easy','Easy'],['medium','Medium'],['hard','Hard']],opt.level,(l,v,n)=>l.append(n),v=>{opt.level=v;$('level').value=v;save()});
   corks();
   $('resume').hidden=!m.started||m.phase==='over';set('rsub',`The score is ${m.score[0]}–${m.score[1]}`);
-  const b=L.brandOf(club.brand);set('ksub',`${NAMES[1]}, ${opt.level}`);set('o1',NAMES[1]);set('msub',club.name);set('csub',b?b.name:club.brand==='mix'?'Mixed bag of brands':'Your own cork');for(const e of document.querySelectorAll('.pn'))e.textContent=theme().name;for(const k of document.querySelectorAll('.mark'))cork(k)}
+  const b=L.brandOf(club.brand);set('ksub',`${NAMES[1]}, ${opt.level}`);set('o1',NAMES[1]);set('msub',club.name);set('csub',b?b.name:club.brand==='mix'?'Mixed bag of brands':'Your own cork');if(acct){set('acbt',acct.on?'Your progress is saved':'Save your progress');set('asub',acct.on?(acct.name?`Signed in as ${acct.name}`:'Signed in with Google'):'Free, with your Google account')}for(const e of document.querySelectorAll('.pn'))e.textContent=theme().name;for(const k of document.querySelectorAll('.mark'))cork(k)}
 /* Getting about: one screen at a time, and Back always goes to the one before. */
 const PAGES=['menu','kick','modes','mine','more','corkp','pitchp','teams','form','club','feed','pal','setup'];let way=[['menu']];
 const cork=k=>{const g=k.getContext('2d'),z=k.width/2;g.setTransform(1,0,0,1,z,z);g.clearRect(-z,-z,2*z,2*z);const b=L.brandOf(club.brand);b?L.capBrand(g,z*.96,b):L.capFace(g,z*.96,{...club,brand:'club'},7,1)};
@@ -760,7 +772,7 @@ for(const l of document.querySelectorAll('.list')){const k=mk(80,80);k.className
 for(const e of document.querySelectorAll('[data-back]'))e.onclick=goBack;
 $('kicko').onclick=()=>{wake();visit('kick','kicko','go')};$('playm').onclick=()=>visit('modes','playm');$('minem').onclick=()=>visit('mine','minem');$('morem').onclick=()=>visit('more','morem');
 $('corkb').onclick=()=>visit('corkp','corkb');for(const i of['pitchb','pitchc'])$(i).onclick=()=>{pitches();visit('pitchp',i)};
-addEventListener('keydown',e=>{if(view!=='home'||!$('title').hidden||!$('panel').hidden||!$('prize').hidden)return;const on=$(way[way.length-1][0]);
+addEventListener('keydown',e=>{if(view!=='home'||!$('title').hidden||!$('panel').hidden||!$('prize').hidden||!$('acct').hidden)return;const on=$(way[way.length-1][0]);
   if(e.key==='Escape'){const b=on.querySelector('.bk');if(b){e.preventDefault();b.click()}return}
   if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;const all=[...on.querySelectorAll('.list .it:not([hidden]),.list~.ch')];if(!all.length)return;
   e.preventDefault();const i=all.indexOf(document.activeElement),n=all.length;all[i<0?0:(i+(e.key==='ArrowDown'?1:n-1))%n].focus()});
@@ -798,8 +810,8 @@ function pitches(id='pitches'){if(drawn[id]){for(const r of $(id).querySelectorA
 const rest=()=>{show=Sim.newWorld((m.world.bodies.length-1)/2,R.keeper);if(gl)gl.touch()}; // the line-up behind the menu
 function go(v){
   if(v==='home'){if(net)net.leave();if(ptr)drop();$('panel').hidden=true;aim=null;rest()}
-  view=v;around();document.body.classList.toggle('home',v==='home');
-  if(v==='home'){home();setTimeout(pitches,60)}else hud();layout()}
+  const was=view;view=v;around();document.body.classList.toggle('home',v==='home');
+  if(v==='home'){const over=was==='match'&&m.phase==='over'&&!onb.on,won=over&&!!prize;home();if(over&&acct)acct.offer(won,()=>home());setTimeout(pitches,60)}else hud();layout()}
 function begin(foe,mode){wake();if(net)net.leave();if(!first){extra=null;force=''}opt.foe=foe;opt.mode=mode;save();rep=null;hold=0;fresh();go('match');cv.focus({preventScroll:true})}
 $('go').onclick=()=>formPage('ai');$('two').onclick=()=>formPage('two');$('prac').onclick=()=>begin('two','practice');$('resume').onclick=()=>{wake();go('match');cv.focus({preventScroll:true})};
 $('swap').onclick=()=>{pickTeam();visit('teams','swap')};
@@ -890,16 +902,26 @@ $('mate').hidden=!pal;$('mate').onclick=palStart;$('pold').onclick=()=>{wake();p
 $('pcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('plink').value);set('pcopy','Copied')}catch(e){$('plink').focus();$('plink').select()}};$('plink').onfocus=e=>e.target.select();
 $('pback').onclick=()=>{if(net)net.leave();if(location.search)history.replaceState(null,'',location.pathname);goBack();rest()};
 
+const KEPT=['won','champ','rival','level','pitch','f8','f11','g8','g11'];
 /* ---------- first visit: see onboard.js ---------- */
 let first=false,kept=null,had=['ai','match'];
 /* Where the browser allows it (Android, mostly), fill the screen and hold it sideways, so the phone's own rotation lock doesn't matter. */
-let asked=false;const wide=()=>{const e=document.documentElement;if(asked||window.claude||!e.requestFullscreen||!matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen.height)>600)return;asked=true;e.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation.lock('landscape')).catch(()=>{})};
+let asked=false;/* ---------- save your progress: see account.js ---------- */
+/* The game's Google client ID (public, not a secret). While it is blank, nothing about accounts is shown. */
+const GOOGLE='';
+const wide=()=>{const e=document.documentElement;if(asked||window.claude||!e.requestFullscreen||!matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen.height)>600)return;asked=true;e.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation.lock('landscape')).catch(()=>{})};
 const onb=Onboard({wide,words,home,page:only,opt,save,calm,wake,play,layout,go,hud,callSet(){callSet();banner('')},at,picks,corks,pitches,scale:()=>S,get club(){return club},set club(v){club=v;dress(club)},
   stand(w,rules,turn){extra=rules;force='medium';opt.foe='ai';opt.mode='match';if(gl)gl.touch();fresh();m.world=w;m.turn=turn;ready()},
   // a match left half way is put back when training ends
   begin(){kept=m.started&&m.phase!=='over'&&!extra?{m:safe,foe:opt.foe,mode:opt.mode}:null;had=[opt.foe,opt.mode]},
   clear(){extra=null;force='';[opt.foe,opt.mode]=had;if(kept&&kept.m){if(gl)gl.touch();m=kept.m;m.rules=RU();kept=null;ready()}else fresh()},freeze(v){halt=v},cheer(){play('goal',0);banner('')},
   first(){first=true;extra={goals:1,minutes:3,draw:'draw',caps:8};force='easy';begin('ai','match');first=false;banner('First goal wins')}});
+
+if(GOOGLE&&ROOMS&&!window.claude){acct=Account({rooms:ROOMS,google:GOOGLE,words,get:()=>({club:{...club},...Object.fromEntries(KEPT.map(k=>[k,opt[k]]))}),fresh:()=>club.name===L.HOME.name||opt.stage==='new',
+  put(s){club=L.clean(s.club);merge(opt,Object.fromEntries(KEPT.map(k=>[k,s[k]])));if(!L.RIVALS[opt.rival])opt.rival=0;save();$('level').value=opt.level;dress(club);if(gl)gl.setPlace(theme().id).catch(()=>{});layout();if(view==='home')menu()},
+  changed(){if(view==='home')menu()},
+  // the phone's sign-in window can't open over a full screen
+  cover(on){$('home').inert=on;$('home').style.visibility=on?'hidden':'';if(on){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}else{asked=false;wide()}}});$('acb').hidden=$('sin').hidden=false;$('sin').onclick=()=>acct.open(()=>{if(acct.on&&club.name!==L.HOME.name){opt.stage='done';save();go('home')}else $('sname').focus({preventScroll:true})});$('acb').onclick=()=>acct.open(()=>$('acb').focus({preventScroll:true}));acct.pull()}
 
 /* ---------- start ---------- */
 const hot=window.claude&&window.claude.hot;

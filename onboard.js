@@ -47,7 +47,7 @@
     function colours() { h.picks('scol', L.COLOURS, h.club.c1, (l, v) => l.style.setProperty('--c', v), v => { const c = h.club; h.club = { ...c, c1: v, brand: c.brand === L.matching(c.c1) ? L.matching(v) : c.brand }; h.save(); }); }
     function turn(n) {
       page = n; ASK.forEach((_, k) => show(`s${k + 1}p`, k === n)); show('sme', n < 2); text('sstep', `${n + 1} of ${ASK.length}`); $('sbar').style.setProperty('--at', (n + 1) / ASK.length);
-      root.Flick.end($('sh')); text('sh', ASK[n]); show('sback', n > 0); text('snext', n < LAST ? 'Next' : 'Start training'); show('sskip', n === LAST);
+      root.Flick.end($('sh')); text('sh', ASK[n]); show('sback', n > 0); text('snext', n < LAST ? 'Next' : 'Start training'); show('sskip', n === LAST); $('sin').style.display = n ? 'none' : '';
       if (n === 2) h.corks('scork'); if (n === 3) h.pitches('spitch'); h.page('setup'); if (n) $('sh').focus({ preventScroll: true });
     }
     const named = () => { const v = $('sname').value.trim() || $('sname').placeholder; h.club = L.clean({ ...h.club, name: v, short: L.shorten(v) }); h.save(); };
