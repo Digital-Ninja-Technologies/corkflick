@@ -8,6 +8,7 @@
 
   function end(el) { const r = running.get(el); if (!r) return; running.delete(el); clearTimeout(r.t); if (r.box.parentNode === el) { r.box.remove(); el.textContent = r.text; } if (r.label) el.removeAttribute('aria-label'); }
 
+  // Sizes come from the layout, not the screen, so they hold when the page is turned sideways.
   // Split into words (which never break) of single letters. Lines made with <br> are left to the caller.
   function split(el) {
     end(el); const text = el.textContent, box = document.createElement('span'), letters = [], label = !el.hasAttribute('aria-label') && !el.closest('[aria-hidden]');
@@ -19,8 +20,8 @@
   /* flick(el, {cork, slow, wait}): cork is a function that paints a cork on a canvas. */
   function flick(el, o = {}) {
     if (!el || o.calm || !el.offsetWidth || !el.textContent.trim() || !el.animate) return 0;
-    const { r, letters } = split(el), size = parseFloat(getComputedStyle(el).fontSize), box = r.box.getBoundingClientRect(), lines = [];
-    for (const i of letters) { const b = i.getBoundingClientRect(), y = b.top - box.top; let l = lines.find(l => Math.abs(l.y - y) < size * .4); if (!l) lines.push(l = { y, h: b.height, x0: 1e9, x1: -1e9, all: [] }); const x = b.left - box.left; l.x0 = Math.min(l.x0, x); l.x1 = Math.max(l.x1, x + b.width); l.all.push([i, x + b.width / 2]); }
+    const { r, letters } = split(el), size = parseFloat(getComputedStyle(el).fontSize), lines = [];
+    for (const i of letters) { const y = i.offsetTop, x = i.offsetLeft, wd = i.offsetWidth; let l = lines.find(l => Math.abs(l.y - y) < size * .4); if (!l) lines.push(l = { y, h: i.offsetHeight, x0: 1e9, x1: -1e9, all: [] }); l.x0 = Math.min(l.x0, x); l.x1 = Math.max(l.x1, x + wd); l.all.push([i, x + wd / 2]); }
     let at = o.wait || 0, last = 0; const pace = o.slow ? 1.5 : 1;
     for (const l of lines) {
       const w = l.x1 - l.x0, run = Math.min(620, 210 + w * .75) * pace, big = size * wide / 10;
