@@ -27,6 +27,7 @@ The game itself has no server and no accounts. Clubs, settings and players' own 
 | `menu.js` | The word animation: a cork flicks the letters into place |
 | `cup.js` | Tournament rules: draw, groups, tables, knockout rounds |
 | `tournament.js` | Draws the tournament page |
+| `logo.js`, `logo.svg`, `icon.svg`, `icon.png`, `share.jpg` | The logo and how it moves, the browser icon and the link preview. The drawing is made by `source/logo.py` |
 | `account.js` | Optional Google sign-in that saves the team and corks online |
 | `privacy.html` | What the save keeps, and how to delete it |
 | `view3d.js` | **Built file.** Edit `source/view3d.js`, then run `npm run build` |
@@ -54,7 +55,7 @@ To change an advert, edit `ADS` (painted on the floor) or `BANNERS` (standing be
 - [three.js](https://threejs.org), MIT
 - Hand model from [@webxr-input-profiles/assets](https://www.npmjs.com/package/@webxr-input-profiles/assets), MIT
 - Sky lighting from [@pmndrs/assets](https://www.npmjs.com/package/@pmndrs/assets), CC0
-- Banner lettering in Istok Web, SIL Open Font License. Page fonts Barlow and Passion One load from Google Fonts
+- Banner lettering in Istok Web, SIL Open Font License. Page fonts Barlow and Passion One load from Google Fonts. The logo's letters are drawn from Passion One, SIL Open Font License
 
 Drink brands and advertisers are made up, except Veritas. The Veritas name and logo belong to their owner.
 

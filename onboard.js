@@ -33,9 +33,8 @@
     /* ---------- title ---------- */
     function title() {
       body.classList.add('title'); show('title', true); $('home').inert = true; $('play').focus({ preventScroll: true });
-      const splash = () => { if (!$('title').hidden) { h.words($('tl1'), { slow: true, wait: 150 }); h.words($('tl2'), { slow: true, wait: 620 }); } };
-      if (document.fonts) document.fonts.load('700 20px "Passion One"').then(splash, splash); else splash();
-      const again = setInterval(() => { if ($('title').hidden) clearInterval(again); else if (!document.hidden) root.Flick.hop($(Math.random() < .5 ? 'tl1' : 'tl2'), h.calm); }, 6000);
+      root.Logo.play($('logo'), h.calm);
+      const again = setInterval(() => { if ($('title').hidden) clearInterval(again); else if (!document.hidden) root.Logo.hop($('logo'), h.calm); }, 6000);
       const key = e => { if (e.key === 'Tab' || e.ctrlKey || e.metaKey || e.altKey || ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key) || $('title').hidden) return; e.preventDefault(); play(); };
       const play = () => { removeEventListener('keydown', key); h.wake(); h.wide(); body.classList.remove('title'); show('title', false); $('home').inert = false; if (h.opt.stage === 'new') setup(); else if (h.opt.stage === 'train') train(); else { h.layout(); h.home(); } };
       addEventListener('keydown', key); $('play').onclick = play;

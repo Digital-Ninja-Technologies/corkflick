@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Counters Ball</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon.png">
+<meta name="description" content="Street football with bottle corks. Flick, score, shout.">
+<meta property="og:title" content="Counters Ball"><meta property="og:description" content="Street football with bottle corks. Flick, score, shout.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://corkflick.vercel.app/"><meta property="og:image" content="https://corkflick.vercel.app/share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="A playable test of Counters Ball, a football game played by flicking bottle caps at a crushed paper ball, seen in 3D in Nigerian settings such as a Lagos compound and a village square. New players name a team, train in five short lessons and win a cork. Play the computer or a friend on one device, or a penalty shootout: press a cork, pull back, let go. Separate menus lead to each part of the game, with words flicked into place by a cork. Pick corks, name a club, choose from five pitches and beat special teams to win their corks. A player calls set before a shot so the other side can place their keeper. A voice calls goals and fouls. Lagos street sounds play, and all can be edited.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>
@@ -132,7 +137,7 @@ textarea{font:500 17px/1.4 Barlow,system-ui,sans-serif;color:var(--ink);backgrou
 @container (max-width:900px) and (orientation:portrait){#pgo{position:sticky;bottom:-12px;z-index:1;box-shadow:0 0 0 8px var(--wall)}}
 /* first visit: title, set-up, training, prize */
 #title{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:14px;padding:0 max(28px,7cqw) 4cqh;background:linear-gradient(90deg,#1c0c0af2 0,#1c0c0ab8 34%,#1c0c0a00 68%)}
-#title h1{font-size:clamp(84px,12cqw,168px);font-weight:700;line-height:.8;color:var(--ink)}
+#logo{width:clamp(380px,48cqw,720px);max-width:100%;filter:drop-shadow(0 10px 18px #0006)}#logo svg{display:block;width:100%;overflow:visible}#logo .l{transform-box:fill-box;transform-origin:center}#mlogo{display:block;width:min(100%,360px);aspect-ratio:1476/569}
 #title p{margin:0;font-size:21px;max-width:19em}
 #play{min-height:64px;min-width:220px;font:400 32px "Passion One",Impact,sans-serif;margin-top:14px}
 #title .key{font-size:16px;color:var(--soft)}@media(hover:none){#title .key{display:none}}
@@ -215,8 +220,8 @@ button.call{background:#ffd23f;color:var(--wall);border-color:#ffd23f;animation:
  #panel{padding:12px}.top{top:-12px;margin:-12px -12px 6px;padding:6px 12px}
  main{--hw:54cqw}#home{padding:10px 18px 12px}.home main::after{width:70px}
  #acct{padding:10px 28px}#acct>div{gap:8px;width:min(430px,62cqw)}#acct h2{font-size:min(42px,6cqw)}#acct p{font-size:16px;line-height:1.3}#acct #alegal{font-size:14px}
- #title{gap:10px;padding-bottom:0}#title h1{font-size:min(13cqw,25cqh)}#title p{font-size:18px}#play{min-height:54px;font-size:28px;margin-top:6px}
- #menu h1{font-size:min(44px,12cqh);line-height:1;margin-bottom:6px}.list{grid-template-columns:1fr 1fr;gap:2px 12px}
+ #title{gap:10px;padding-bottom:0}#logo{width:min(56cqw,105cqh)}#title p{font-size:18px}#play{min-height:54px;font-size:28px;margin-top:6px}
+ #menu h1{margin-bottom:9px}#mlogo{width:min(136px,38cqh)}.list{grid-template-columns:1fr 1fr;gap:2px 12px}
  .it{min-height:56px;padding:7px 6px;align-content:start}.it b{font-size:min(25px,3.2cqw)}.it small{font-size:15px;line-height:1.2}#menu .it.main{grid-column:1/-1;padding-block:6px}#menu .it.main b{font-size:46px}#menu #resume:not([hidden]),#menu #resume:not([hidden])+#kicko{grid-column:auto}#menu #resume:not([hidden]) b,#menu #resume:not([hidden])+#kicko b{font-size:27px;line-height:1}
  #culink{grid-template-columns:1fr auto;gap:8px;margin-bottom:12px}#culink .field{grid-column:1/-1}#cuwa{min-height:48px;font-size:22px}.now .go b{font-size:26px}#cup .now h3{font-size:28px}.now .cup1{width:72px;height:72px}#cup #cubox{clear:both}
  .bk{float:left;margin-right:6px}#home h2[tabindex]{font-size:min(32px,4.1cqw);line-height:44px;margin:0 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#home h2:not([tabindex]){margin-top:14px}
@@ -255,7 +260,7 @@ button.call{background:#ffd23f;color:var(--wall);border-color:#ffd23f;animation:
  <div id="over" hidden><canvas id="uc" width="300" height="300" aria-hidden="true" hidden></canvas><h2 id="res"></h2><p id="tip" hidden></p><div id="next" hidden></div><div class="btns"><button class="go" id="again">Play again</button><button id="uw" hidden>Wear it</button><button id="leave">Home</button></div></div>
  <section id="home" aria-label="Home">
   <div id="menu">
-   <h1>Counters Ball</h1>
+   <h1><img id="mlogo" alt="Counters Ball"></h1>
    <div class="list">
     <button class="it main" id="resume" hidden><b>Back to your match</b><small id="rsub"></small></button>
     <button class="it main" id="kicko"><b>Kick off</b><small id="ksub"></small></button>
@@ -378,7 +383,7 @@ button.call{background:#ffd23f;color:var(--wall);border-color:#ffd23f;animation:
   </form>
  </section>
  <div id="air" role="group" aria-label="Music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v10.6A3.6 3.6 0 1 0 11 18V8.2l8-1.7v5.1A3.6 3.6 0 1 0 21 15V2z"/></svg><b id="airt"></b><button id="airp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d=""/></svg></button><button id="airn" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l10 8-10 8zM16.4 4H19v16h-2.6z"/></svg></button></div>
- <section id="title" hidden aria-label="Title"><h1><span id="tl1">Counters</span><br><span id="tl2">Ball</span></h1><p>Street football with bottle corks. Flick, score, shout.</p><button class="go" id="play">Play</button><span class="key">or press any key</span></section>
+ <section id="title" hidden aria-label="Title"><div id="logo"></div><p>Street football with bottle corks. Flick, score, shout.</p><button class="go" id="play">Play</button><span class="key">or press any key</span></section>
  <section id="prize" hidden aria-label="Prize"><canvas id="won" width="440" height="440" aria-hidden="true"></canvas><h2 id="ph1"></h2><p id="pp" role="status"></p><div class="btns"><button class="go" id="wear"></button><button id="keep">Keep my own corks</button></div></section>
  <section id="acct" hidden role="dialog" aria-modal="true" aria-labelledby="ah"><div><h2 id="ah" tabindex="-1"></h2><p id="at"></p>
   <div id="agoogle"></div><button class="go" id="acopy" hidden>Copy the game’s link</button><button id="aretry" hidden>Try again</button>
@@ -418,10 +423,11 @@ button.call{background:#ffd23f;color:var(--wall);border-color:#ffd23f;animation:
   <h2>Keyboard</h2><p>Click the pitch first. Q and E choose a cap, left and right turn the aim (hold Shift for fine steps), up and down set power, Enter flicks, Esc cancels. S calls set; then the arrows move the keeper and Enter is Ready. P pauses.</p>
  </aside>
 </main>
-<script src="sim.js"></script><script src="match.js"></script><script src="ai.js"></script><script src="looks.js"></script><script src="sounds.js"></script><script src="menu.js"></script><script src="onboard.js"></script><script src="friend.js"></script><script src="cup.js"></script><script src="tournament.js"></script><script src="account.js"></script>
+<script src="sim.js"></script><script src="match.js"></script><script src="ai.js"></script><script src="looks.js"></script><script src="sounds.js"></script><script src="menu.js"></script><script src="logo.js"></script><script src="onboard.js"></script><script src="friend.js"></script><script src="cup.js"></script><script src="tournament.js"></script><script src="account.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),P=Sim.PITCH,TAU=Math.PI*2,NAMES=['Orange','Blue'],L=Looks;
+Logo.draw($('logo'));Logo.still($('mlogo'));
 const cv=$('cv'),c=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 
@@ -821,7 +827,7 @@ function menu(){
 const PAGES=['menu','kick','modes','mine','more','corkp','pitchp','teams','form','club','feed','pal','cup','setup'];let way=[['menu']];
 const cork=k=>{const g=k.getContext('2d'),z=k.width/2;g.setTransform(1,0,0,1,z,z);g.clearRect(-z,-z,2*z,2*z);const b=L.brandOf(club.brand);b?L.capBrand(g,z*.96,b):L.capFace(g,z*.96,{...club,brand:'club'},7,1)};
 const words=(el,o)=>{if(!el||calm)return 0;play('flick',.25);return Flick.flick(el,{calm,cork,...o})};
-function only(id){for(const p of PAGES)$(p).hidden=p!==id;$('home').scrollTop=0;if(view==='home'&&$('title').hidden)words($(id).querySelector('h1,h2'));const l=$(id).querySelector('.list');if(l)point(l,l.querySelector('.it:not([hidden])'))}
+function only(id){for(const p of PAGES)$(p).hidden=p!==id;$('home').scrollTop=0;if(view==='home'&&$('title').hidden)words($(id).querySelector('h1:not(:has(img)),h2'));const l=$(id).querySelector('.list');if(l)point(l,l.querySelector('.it:not([hidden])'))}
 function visit(id,from,focus){way.push([id,from]);only(id);const e=$(focus)||$(id).querySelector('.it:not([hidden]),h2');if(e)e.focus({preventScroll:true})}
 function goBack(){const[,from]=way.length>1?way.pop():[];const id=way[way.length-1][0];only(id);menu();const e=$(from);if(e&&e.offsetParent)e.focus({preventScroll:true})}
 function home(){way=[['menu']];only('menu');menu();const e=$('menu').querySelector('.it:not([hidden])');e.focus({preventScroll:true})}
