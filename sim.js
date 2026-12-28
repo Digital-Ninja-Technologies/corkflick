@@ -222,8 +222,8 @@
   }
 
   // Ball at the edge of the box, one kicker behind it, keeper on the line, everyone else moved back.
-  function setPenalty(w, team) {
-    const P = PITCH, B = w.bodies, gx = team ? 0 : P.L, s = team ? 1 : -1, mid = P.W / 2, bx = gx + s * P.boxL, zone = P.boxL + 8;
+  function setPenalty(w, team, dist) {
+    const P = PITCH, B = w.bodies, gx = team ? 0 : P.L, s = team ? 1 : -1, mid = P.W / 2, from = dist || P.boxL, bx = gx + s * from, zone = from + 8;
     const k = B.findIndex(b => b.team === 1 - team), own = B.findIndex(b => b.team === team);
     let kick = -1, best = 1e9;
     B.forEach((b, i) => { const d = (b.x - bx) * (b.x - bx) + (b.y - mid) * (b.y - mid); if (b.team === team && i !== own && d < best) { best = d; kick = i; } });

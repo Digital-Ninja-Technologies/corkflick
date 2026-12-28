@@ -31,9 +31,16 @@
     { id: 'agbalu', name: 'Agbalu', drink: 'Star apple', c1: '#4b2f96', c2: '#f08a3c', c3: '#f08a3c', ink: '#2c1a60', art: 'star' },
     { id: 'bakimo', name: 'Bakimo', drink: 'Malt', c1: '#23201f', c2: '#c79a3a', c3: '#c79a3a', ink: '#23201f', art: 'grain' }
   ];
-  // Won by finishing training. Kept out of the list so nobody is dealt it by accident.
+  // Prize corks. Kept out of BRANDS so nobody is dealt one by accident. Champion comes from training; each of
+  // the others comes from beating the special team that wears it. Looks only: a prize cork flicks like any other.
   const CHAMPION = { id: 'champion', name: 'Champion', drink: 'Street legend', c1: '#d9a521', c2: '#fff0b0', c3: '#2a1512', ink: '#ffd968', art: 'rays' };
-  const brandOf = id => id === 'champion' ? CHAMPION : BRANDS.find(b => b.id === id), matching = c => (BRANDS.find(b => b.c1 === c) || BRANDS[0]).id;
+  const PRIZES = [CHAMPION,
+    { id: 'goslow', name: 'Go-Slow', drink: 'Lagos traffic', c1: '#e5a50a', c2: '#23201f', c3: '#23201f', ink: '#ffd23f', art: 'checks' },
+    { id: 'uplight', name: 'Up Light', drink: 'Power is back', c1: '#171a3a', c2: '#ffe14d', c3: '#ffe14d', ink: '#171a3a', art: 'bulbs' },
+    { id: 'harmattan', name: 'Harmattan', drink: 'Dust season', c1: '#c9a06a', c2: '#f6e3bd', c3: '#6b3c1c', ink: '#f6e3bd', art: 'swirl' },
+    { id: 'owambe', name: 'Owambe', drink: 'Party cloth', c1: '#8a1f6d', c2: '#f2c94c', c3: '#f2c94c', ink: '#5a1048', art: 'coral' }
+  ];
+  const brandOf = id => BRANDS.find(b => b.id === id) || PRIZES.find(b => b.id === id), matching = c => (BRANDS.find(b => b.c1 === c) || BRANDS[0]).id;
   // what cork number n of a club is stamped with: a brand, or nothing when the club prints its own
   const stamp = (club, n) => club.brand === 'mix' ? BRANDS[(n * 5 + 7) % 12] : brandOf(club.brand);
 
@@ -45,13 +52,34 @@
     { name: 'Compound Kings', short: 'Kings', c1: '#7a1730', c2: '#e5a50a', shape: 'banner', sign: 'crown', cap: 'stripe', alt: '#6db7e8' },
     { name: 'Danfo Boys', short: 'Danfo', c1: '#e5a50a', c2: '#23201f', shape: 'diamond', sign: 'bolt', cap: 'stripe', alt: '#23201f' },
     { name: 'Mama Put FC', short: 'Mama', c1: '#c8201f', c2: '#f3e6c8', shape: 'shield', sign: 'star', cap: 'dots', alt: '#4b2f96' },
-    { name: 'Keke Riders', short: 'Keke', c1: '#0f7f86', c2: '#f3e6c8', shape: 'round', sign: 'sun', cap: 'rays', alt: '#d8437f' }
+    { name: 'Keke Riders', short: 'Keke', c1: '#0f7f86', c2: '#f3e6c8', shape: 'round', sign: 'sun', cap: 'rays', alt: '#d8437f' },
+    // Named after real neighbourhoods; the clubs themselves are made up. Colours and crests only, so every match stays fair.
+    { name: 'Ojuelegba Riders', short: 'Ojueleg', area: 'Ojuelegba, Lagos', c1: '#23201f', c2: '#e5a50a', shape: 'diamond', sign: 'bolt', cap: 'halves', alt: '#e5a50a' },
+    { name: 'Surulere Aces', short: 'Suruler', area: 'Surulere, Lagos', c1: '#c8201f', c2: '#f3e6c8', shape: 'shield', sign: 'star', cap: 'quarters', alt: '#f3e6c8' },
+    { name: 'Mushin Menders', short: 'Mushin', area: 'Mushin, Lagos', c1: '#4b2f96', c2: '#e5a50a', shape: 'banner', sign: 'crown', cap: 'dots', alt: '#e5a50a' },
+    { name: 'Yaba Coders', short: 'Yaba', area: 'Yaba, Lagos', c1: '#0f7f86', c2: '#e5a50a', shape: 'round', sign: 'bolt', cap: 'quarters', alt: '#d8437f' },
+    { name: 'Ajegunle Drummers', short: 'Ajegunl', area: 'Ajegunle, Lagos', c1: '#1f8a4c', c2: '#f3e6c8', shape: 'round', sign: 'sun', cap: 'rays', alt: '#f0641c' },
+    { name: 'Festac Lanterns', short: 'Festac', area: 'Festac Town, Lagos', c1: '#7a1730', c2: '#f3e6c8', shape: 'banner', sign: 'sun', cap: 'halves', alt: '#6db7e8' },
+    { name: 'Ikeja Flyers', short: 'Ikeja', area: 'Ikeja, Lagos', c1: '#6db7e8', c2: '#1d4fc4', shape: 'shield', sign: 'star', cap: 'stripe', alt: '#7a1730' },
+    { name: 'Agege Bakers', short: 'Agege', area: 'Agege, Lagos', c1: '#f3e6c8', c2: '#c8201f', shape: 'round', sign: 'crown', cap: 'dots', alt: '#1f8a4c' },
+    { name: 'Bariga Boatmen', short: 'Bariga', area: 'Bariga, Lagos', c1: '#1d4fc4', c2: '#6db7e8', shape: 'shield', sign: 'tree', cap: 'stripe', alt: '#f3e6c8' },
+    { name: 'Garki Traders', short: 'Garki', area: 'Garki, Abuja', c1: '#1f8a4c', c2: '#23201f', shape: 'diamond', sign: 'cork', cap: 'quarters', alt: '#e5a50a' },
+    { name: 'Bodija Scholars', short: 'Bodija', area: 'Bodija, Ibadan', c1: '#d8437f', c2: '#4b2f96', shape: 'shield', sign: 'star', cap: 'rays', alt: '#0f7f86' },
+    { name: 'Diobu Welders', short: 'Diobu', area: 'Diobu, Port Harcourt', c1: '#23201f', c2: '#c8201f', shape: 'banner', sign: 'bolt', cap: 'stripe', alt: '#f0641c' },
+    { name: 'Ogbete Miners', short: 'Ogbete', area: 'Ogbete, Enugu', c1: '#e5a50a', c2: '#7a1730', shape: 'diamond', sign: 'sun', cap: 'halves', alt: '#4b2f96' },
+    { name: 'Sabon Gari Dyers', short: 'Sabon', area: 'Sabon Gari, Kano', c1: '#1d4fc4', c2: '#f3e6c8', shape: 'round', sign: 'star', cap: 'rays', alt: '#e5a50a' },
+    // Special teams. Beat one on Medium or Hard to win the cork it wears.
+    { name: 'Go-Slow United', short: 'Go-Slow', prize: 'goslow', c1: '#e5a50a', c2: '#23201f', shape: 'banner', sign: 'cork', cap: 'stripe', alt: '#23201f' },
+    { name: 'Up Light FC', short: 'UpLight', prize: 'uplight', c1: '#23201f', c2: '#e5a50a', shape: 'round', sign: 'bolt', cap: 'rays', alt: '#6db7e8' },
+    { name: 'Harmattan XI', short: 'Dust XI', prize: 'harmattan', c1: '#f3e6c8', c2: '#7a1730', shape: 'shield', sign: 'sun', cap: 'dots', alt: '#1d4fc4' },
+    { name: 'Owambe All Stars', short: 'Owambe', prize: 'owambe', c1: '#d8437f', c2: '#e5a50a', shape: 'diamond', sign: 'crown', cap: 'quarters', alt: '#1f8a4c' }
   ];
   function kit(home, r) {
     const like = gap(home.c1, r.c1) < 170, o = like ? { ...r, c1: r.alt, c2: gap(r.alt, r.c2) < 200 ? r.c1 : r.c2 } : { ...r };
     // the other side opens a mineral whose corks nobody could mistake for yours
     const mine = brandOf(home.brand), far = c => gap(c, home.c1) >= 170 && (!mine || gap(c, mine.c1) >= 170), c = [o.c1, r.c1, r.alt, ...BRANDS.map(b => b.c1)].find(far);
-    o.brand = matching(c || o.c1); return o;
+    const p = r.prize && brandOf(r.prize); // a special team wears its own cork unless it looks like yours
+    o.brand = p && far(p.c1) && home.brand !== p.id ? p.id : matching(c || o.c1); return o;
   }
   const shorten = n => n.split(' ')[0].slice(0, 7);
   // keep only what we know, so an old or broken save can never stop the game
@@ -69,6 +97,10 @@
   // A brand's print, for a flat top of radius F inside a cork of radius R. With a number, the name curves
   // over the paper number; without one, it runs straight across, as on a fresh cork.
   const ART = {
+    checks(g, F, R) { const s = F * .3; for (let i = -4; i < 4; i++) for (let j = -4; j < 4; j++) if ((i + j) % 2) g.fillRect(i * s, j * s, s, s); },
+    bulbs(g, F) { for (let i = 0; i < 10; i++) { g.save(); g.rotate(i / 10 * TAU); g.beginPath(); g.arc(0, -F * .8, F * .1, 0, TAU); g.fill(); g.fillRect(-F * .045, -F * .72, F * .09, F * .12); g.restore(); } g.strokeStyle = g.fillStyle; g.lineWidth = F * .03; g.beginPath(); g.arc(0, 0, F * .6, 0, TAU); g.stroke(); },
+    swirl(g, F) { g.strokeStyle = g.fillStyle; g.lineWidth = F * .08; g.lineCap = 'round'; for (let i = 0; i < 6; i++) { g.save(); g.rotate(i / 6 * TAU); g.beginPath(); g.moveTo(F * .3, 0); g.bezierCurveTo(F * .5, F * .5, F * .8, F * .35, F * .92, F * .1); g.stroke(); g.restore(); } },
+    coral(g, F) { for (const [d, n, r] of [[.88, 20, .075], [.68, 14, .07]]) for (let i = 0; i < n; i++) { const a = i / n * TAU; g.beginPath(); g.arc(Math.cos(a) * F * d, Math.sin(a) * F * d, F * r, 0, TAU); g.fill(); } },
     slice(g, F) { for (let i = 0; i < 9; i++) { g.save(); g.rotate((i + .5) / 9 * TAU); g.beginPath(); g.moveTo(0, -F * .12); g.lineTo(F * .27, -F * .82); g.quadraticCurveTo(0, -F * .98, -F * .27, -F * .82); g.fill(); g.restore(); } },
     sash(g, F, R) { g.save(); g.rotate(-.6); g.fillRect(-R, F * .2, 2 * R, F * .3); g.fillRect(-R, F * .6, 2 * R, F * .09); g.restore(); },
     petals(g, F) { for (let i = 0; i < 5; i++) { g.save(); g.rotate((i + .5) / 5 * TAU); g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(F * .75, -F * .35, F * .45, -F * 1.15, 0, -F * .9); g.bezierCurveTo(-F * .45, -F * 1.15, -F * .75, -F * .35, 0, 0); g.fill(); g.restore(); } },
@@ -226,5 +258,5 @@
       inner: '#3a2010', kerb: '#5b3319', goal: ['#e9e4d6', '#c79a3a', '#fff6dc'] }
   ];
 
-  root.Looks = { COLOURS, SHAPES, SIGNS, CAPS, BRANDS, CHAMPION, matching, capBrand, HOME, RIVALS, PITCHES, kit, clean, shorten, capFace, capPrint, crest, floorAds, adPanel, BANNERS, crimp, mix, lum, gap };
+  root.Looks = { COLOURS, SHAPES, SIGNS, CAPS, BRANDS, CHAMPION, PRIZES, brandOf, matching, capBrand, HOME, RIVALS, PITCHES, kit, clean, shorten, capFace, capPrint, crest, floorAds, adPanel, BANNERS, crimp, mix, lum, gap };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

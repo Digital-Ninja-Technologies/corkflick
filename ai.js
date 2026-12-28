@@ -43,10 +43,11 @@
 
   // Thinking is split into small slices so the picture never stutters: call work(ms) until it returns true.
   function think(m, level, T, rnd) {
+    if (m.mode === 'pens') return penalty(m, level, T, rnd);
     const lv = LEVELS[level] || LEVELS.medium, me = m.turn, B = m.world.bodies, ball = B[S.ballOf(m.world)], list = [], gx = me ? 0 : P.L;
     rnd = rnd || Math.random; M.sync(m);
     const add = (b, id, tx, ty, p) => { const dx = tx - b.x, dy = ty - b.y, d = Math.sqrt(dx * dx + dy * dy); if (d > .01) list.push({ id, dx: dx / d, dy: dy / d, p }); };
-    const ids = []; B.forEach((b, i) => { if (b.team === me) ids.push(i); });
+    const ids = []; B.forEach((b, i) => { if (M.canFlick(m, i)) ids.push(i); });
     // nearer caps get more of the tries
     ids.sort((a, b) => Math.hypot(B[a].x - ball.x, B[a].y - ball.y) - Math.hypot(B[b].x - ball.x, B[b].y - ball.y));
     for (let i = 0; i < lv.tries; i++) {
@@ -79,9 +80,31 @@
     };
   }
 
+  // In a shootout it picks a spot in the goal before the keeper moves, and never looks at where the keeper went.
+  // That leaves the person in goal a real guess to make.
+  function penalty(m, level, T, rnd) {
+    const lv = LEVELS[level] || LEVELS.medium, me = m.turn, B = m.world.bodies, ball = B[S.ballOf(m.world)], b = B[m.kicker], gx = me ? 0 : P.L, r = b.r + ball.r, k = B.findIndex(c => c.team === 1 - me);
+    rnd = rnd || Math.random; M.sync(m);
+    const spot = P.W / 2 + (rnd() < .2 ? 0 : (rnd() < .5 ? -1 : 1) * 3.4); let best = null, n = 0, done = null;
+    const step = () => {
+      if (n++ < 60) {
+        const vx = gx - ball.x, vy = (rnd() - .5) * 16, v = Math.sqrt(vx * vx + vy * vy), dx = ball.x - vx / v * r - b.x, dy = ball.y - vy / v * r - b.y, d = Math.sqrt(dx * dx + dy * dy), p = .6 + .35 * rnd(), w = S.clone(m.world);
+        w.bodies[k].x = P.L / 2; w.bodies[k].y = -3; // an empty goal
+        if (!S.flick(w, m.kicker, dx / d, dy / d, p, T)) return;
+        const o = w.bodies[S.ballOf(w)]; let y = null, i = 0; while (S.step(w, T, null, 'restart') && ++i < 6000) if (y === null && Math.abs(gx - o.x) < 1) y = o.y;
+        if (w.result && w.result.type === 'goal' && y !== null && (!best || Math.abs(y - spot) < best.e)) best = { e: Math.abs(y - spot), dx: dx / d, dy: dy / d, p };
+        return;
+      }
+      if (!best) best = { dx: gx > b.x ? 1 : -1, dy: 0, p: .7 };
+      const a = (rnd() + rnd() - 1) * lv.aim, co = 1 - a * a / 2;
+      done = { id: m.kicker, dx: best.dx * co - best.dy * a, dy: best.dy * co + best.dx * a, p: Math.min(1, best.p + (rnd() + rnd() - 1) * lv.power), shoot: false };
+    };
+    return { work(ms) { const t0 = Date.now(); while (!done && Date.now() - t0 < ms) step(); return !!done; }, get move() { return done; } };
+  }
+
   // Where to stand when the other side calls set: on the line from the ball to the goal.
   function keeperSpot(m, level, rnd) {
-    const lv = LEVELS[level] || LEVELS.medium, t = 1 - m.turn, w = m.world, ball = w.bodies[S.ballOf(w)], gx = t ? P.L : 0, out = m.penalty ? 0 : 2.6;
+    const lv = LEVELS[level] || LEVELS.medium, t = 1 - m.turn, w = m.world, ball = w.bodies[S.ballOf(w)], gx = t ? P.L : 0, out = m.mode === 'pens' ? .8 : m.penalty ? 0 : 2.6;
     const x = gx + (t ? -1 : 1) * out, d = Math.abs(ball.x - gx) || 1, f = Math.min(1, out / d);
     return { x, y: P.W / 2 + (ball.y - P.W / 2) * f + ((rnd || Math.random)() - .5) * 2 * lv.keeper };
   }

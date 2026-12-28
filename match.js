@@ -21,17 +21,24 @@
     draw: 'golden'       // 'golden' = next goal wins, 'draw' = draw stands
   };
 
+  // Penalty shootout (mode 'pens'): five kicks each, then one each until somebody is ahead.
+  // The ball is set further back than for a match penalty: from the box a flick can't turn it past a keeper who stands still.
+  const KICKS = 5, SPOT = 12;
+
   function newMatch(rules, mode) {
-    return {
+    const m = {
       mode: mode || 'match', rules: { ...RULES, ...rules }, world: S.newWorld((rules && rules.caps) || RULES.caps, (rules && rules.keeper) || RULES.keeper), called: false, penalty: false, score: [0, 0], turn: 0,
       half: 1, first: 0, clock: (rules && rules.minutes != null ? rules.minutes : RULES.minutes) * 30,
-      turnLeft: null, phase: 'aim', started: false, golden: false, winner: null, flicks: 0
+      turnLeft: null, phase: 'aim', started: false, golden: false, winner: null, flicks: 0,
+      kicks: [[], []], kicker: -1
     };
+    if (m.mode === 'pens') nextKick(m, 0);
+    return m;
   }
-  const copy = m => ({ ...m, rules: { ...m.rules }, score: m.score.slice(), world: S.clone(m.world) });
+  const copy = m => ({ ...m, rules: { ...m.rules }, score: m.score.slice(), kicks: (m.kicks || [[], []]).map(k => k.slice()), world: S.clone(m.world) });
 
-  const sync = m => { m.world.fouls = m.mode === 'match' && m.rules.fouls === 'on'; };
-  const canFlick = (m, id) => m.phase === 'aim' && id >= 0 && id < S.ballOf(m.world) && (m.mode === 'practice' || m.world.bodies[id].team === m.turn);
+  const sync = m => { m.world.fouls = m.mode !== 'practice' && m.rules.fouls === 'on'; };
+  const canFlick = (m, id) => m.phase === 'aim' && id >= 0 && id < S.ballOf(m.world) && (m.mode === 'practice' || (m.mode === 'pens' ? id === m.kicker : m.world.bodies[id].team === m.turn));
 
   function flick(m, id, dx, dy, pull, T) {
     if (!canFlick(m, id)) return false;
@@ -49,6 +56,26 @@
   const canCall = m => m.mode === 'match' && m.phase === 'aim' && !m.called && m.rules.set === 'need';
   function callSet(m) { if (!canCall(m)) return false; m.phase = 'set'; m.called = true; m.turnLeft = m.rules.setSeconds; return true; }
   function keeperReady(m) { if (m.phase === 'set') { m.phase = 'aim'; m.turnLeft = null; } }
+  // Line up a penalty for `team`. The other side places their keeper on the goal line first.
+  function nextKick(m, team) {
+    kickOff(m, team); const w = m.world; S.setPenalty(w, team, SPOT);
+    const ball = w.bodies[S.ballOf(w)]; let best = 1e9;
+    w.bodies.forEach((b, i) => { const d = Math.hypot(b.x - ball.x, b.y - ball.y); if (b.team === team && d < best) { best = d; m.kicker = i; } });
+    m.penalty = m.called = true; m.phase = 'set'; m.turnLeft = m.rules.setSeconds;
+  }
+  // One side has won when the other can't catch up in the kicks it has left; after five each, when a pair of kicks splits them.
+  function decided(k) {
+    const n = k.map(a => a.length), g = k.map(a => a.filter(Boolean).length);
+    if (n[0] >= KICKS && n[1] >= KICKS) return n[0] === n[1] && g[0] !== g[1];
+    return g[0] > g[1] + KICKS - n[1] || g[1] > g[0] + KICKS - n[0];
+  }
+  function kicked(m, goal) {
+    const me = m.turn; m.kicks[me].push(goal); if (goal) m.score[me]++;
+    if (decided(m.kicks)) { m.called = m.penalty = false; m.turnLeft = null; end(m); } else nextKick(m, 1 - me);
+    return { type: goal ? 'scored' : 'missed', team: me };
+  }
+  const sudden = m => m.mode === 'pens' && Math.min(m.kicks[0].length, m.kicks[1].length) >= KICKS;
+
   // Own goals always count.
   const counts = (m, scorer) => m.mode !== 'match' || m.rules.set !== 'need' || m.called || scorer !== m.turn;
 
@@ -61,6 +88,7 @@
 
   // Called once everything has settled. Returns what happened, for the message line.
   function settle(m) {
+    if (m.mode === 'pens') { const r = m.world.result; return { ...kicked(m, !!r && r.type === 'goal' && r.scorer === m.turn), foul: r && (r.type === 'cover' || r.type === 'flip') ? r.type : '' }; }
     const w = m.world, r = w.result, me = m.turn, valid = !r || r.type !== 'goal' || counts(m, r.scorer); m.called = false; m.penalty = false; S.still(w); w.result = null; m.phase = 'aim';
     let say = { type: 'turn' };
     if (!valid) {
@@ -93,8 +121,8 @@
 
   // Real time passing. Returns 'late' when a turn runs out, or a period change.
   function tick(m, dt) {
-    if (m.mode !== 'match' || !m.started || m.phase === 'over') return null;
-    if (m.rules.minutes && !m.golden && (m.phase === 'aim' || m.rules.clock === 'always')) {
+    if (m.mode === 'practice' || m.mode === 'match' && !m.started || m.phase === 'over') return null;
+    if (m.mode === 'match' && m.rules.minutes && !m.golden && (m.phase === 'aim' || m.rules.clock === 'always')) {
       m.clock = Math.max(0, m.clock - dt);
       if (m.clock === 0 && m.phase === 'aim' && !m.penalty) return period(m);
     }
@@ -102,10 +130,11 @@
     if (m.phase === 'aim' && m.rules.turnSeconds) {
       if (m.turnLeft == null) m.turnLeft = m.rules.turnSeconds;
       m.turnLeft -= dt;
+      if (m.turnLeft <= 0 && m.mode === 'pens') { kicked(m, false); return 'late'; }
       if (m.turnLeft <= 0) { m.turn = 1 - m.turn; m.turnLeft = null; m.called = m.penalty = false; return 'late'; }
     }
     return null;
   }
 
-  root.Match = { RULES, newMatch, copy, sync, canFlick, flick, canCall, callSet, keeperReady, counts, settle, tick };
+  root.Match = { RULES, KICKS, decided, sudden, newMatch, copy, sync, canFlick, flick, canCall, callSet, keeperReady, counts, settle, tick };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

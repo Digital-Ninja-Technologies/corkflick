@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Mineral Cork flick test</title>
-<meta name="claude:search" content="A playable test of Mineral Cork, a football game played by flicking bottle caps at a crushed paper ball, seen in 3D in Nigerian settings such as a Lagos compound and a village square. New players name a team, train in five short lessons and win a cork. Play the computer or a friend on one device: press a cork, pull back, let go. Pick corks from twelve made-up mineral brands, name a club and choose one of five pitches. A player calls set before a shot so the other side can place their keeper. A voice calls goals and fouls. Lagos street sounds play around you, and every sound can be edited.">
+<meta name="claude:search" content="A playable test of Mineral Cork, a football game played by flicking bottle caps at a crushed paper ball, seen in 3D in Nigerian settings such as a Lagos compound and a village square. New players name a team, train in five short lessons and win a cork. Play the computer or a friend on one device, or a penalty shootout: press a cork, pull back, let go. Pick corks, name a club, choose from five pitches and beat special teams to win their corks. A player calls set before a shot so the other side can place their keeper. A voice calls goals and fouls. Lagos street sounds play, and all can be edited.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600&family=Passion+One:wght@400;700&display=swap">
 <style>
@@ -107,6 +107,19 @@ input[type=text]{font:500 17px Barlow,system-ui,sans-serif;color:var(--ink);back
 @media(max-height:480px){header{padding-block:2px}.side .score{font-size:30px}.mid .big{font-size:22px}.mid span{display:none}footer{padding-block:4px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
+/* penalty shootout: one dot a kick */
+#kicks{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:0 max(16px,2vw) 10px}#kicks div{display:flex;gap:7px}#kicks div:last-child{flex-direction:row-reverse}
+#kicks i{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}#kicks .in{background:#ffd23f;border-color:#ffd23f}#kicks .no{border-color:var(--soft)}#kicks .no::before{content:"";width:10px;height:3px;background:var(--soft);transform:rotate(-45deg)}#kicks .now{border-color:var(--ink);border-style:dashed}
+.home #kicks,.learn #kicks,.home #over{display:none}
+/* choosing a team to play against, and feedback */
+.pair:has([hidden]){grid-template-columns:1fr}
+.tl{display:grid!important;grid-template-columns:1fr 1fr;margin:0!important}.tl label{grid-template-columns:44px 1fr;place-items:center start;gap:10px;padding:8px 10px;line-height:1.2}.tl canvas{width:44px;height:44px}.tl small{display:block;font-size:14px;font-weight:500;color:var(--soft);margin-top:2px}
+#teams>p,#lockh,#feed p{margin:0 0 10px;color:var(--soft);font-size:15px}#lockh{margin:10px 0 0}
+#teams .end,#feed .end{position:sticky;z-index:1;bottom:-28px;margin:20px -28px -28px;padding:12px 28px 16px;background:var(--wall);border-top:1px solid var(--line);display:flex;gap:10px}#tdone,#fsend{flex:1;min-height:56px;font:400 26px "Passion One",Impact,sans-serif}
+textarea{font:500 17px/1.4 Barlow,system-ui,sans-serif;color:var(--ink);background:#1d0d0b;border:1px solid var(--line);border-radius:6px;width:100%;min-height:130px;padding:10px 12px;resize:vertical}
+#fkind{display:grid;grid-template-columns:repeat(3,1fr)}#fkind label:has(:checked){background:#51302a}
+#uc{width:min(150px,22vh);height:auto}
+@media(max-width:900px){#teams,#feed{max-width:560px;margin:0 auto}#teams .end,#feed .end{margin:16px 0 0;padding:10px 0;bottom:-24px}}
 /* first visit: title, set-up, training, prize */
 #title{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:14px;padding:0 max(28px,7vw) 4vh;background:linear-gradient(90deg,#1c0c0af2 0,#1c0c0ab8 34%,#1c0c0a00 68%)}
 #title h1{font-size:clamp(84px,12vw,168px);font-weight:700;line-height:.8;color:var(--ink)}
@@ -140,6 +153,7 @@ input[type=text]{font:500 17px Barlow,system-ui,sans-serif;color:var(--ink);back
  <div class="mid"><div class="big" id="clock">2:30</div><span id="sub">First half</span></div>
  <div class="side" id="s1"><canvas id="k1" width="96" height="96" aria-hidden="true"></canvas><span class="nm f" id="f1"></span><span class="nm s" id="h1" aria-hidden="true"></span><span class="score" id="n1">0</span></div>
 </header>
+<div id="kicks" hidden><div id="p0" role="img"></div><div id="p1" role="img"></div></div>
 <section id="coachbar" aria-label="Training">
  <canvas id="coach" width="140" height="140" aria-hidden="true"></canvas>
  <div class="cw"><h2><span id="cname2"></span><small id="cstep"></small></h2><p id="csay" role="status"></p></div>
@@ -151,7 +165,7 @@ input[type=text]{font:500 17px Barlow,system-ui,sans-serif;color:var(--ink);back
  <div id="load">Setting up the pitch</div>
  <canvas id="cv" tabindex="0" role="application" aria-label="Pitch. Q and E choose a cap, left and right arrows turn the aim, up and down set power, Enter flicks." aria-describedby="say"></canvas>
  <div id="banner" class="big" aria-hidden="true"></div>
- <div id="over" hidden><h2 id="res"></h2><p id="tip" hidden></p><div class="btns"><button class="go" id="again">Play again</button><button id="leave">Home</button></div></div>
+ <div id="over" hidden><canvas id="uc" width="300" height="300" aria-hidden="true" hidden></canvas><h2 id="res"></h2><p id="tip" hidden></p><div class="btns"><button class="go" id="again">Play again</button><button id="uw" hidden>Wear it</button><button id="leave">Home</button></div></div>
  <section id="home" aria-label="Home">
   <div id="menu">
    <h1>Mineral Cork</h1>
@@ -163,14 +177,32 @@ input[type=text]{font:500 17px Barlow,system-ui,sans-serif;color:var(--ink);back
     <button id="resume" hidden>Back to your match</button>
     <button class="go" id="go">Play the computer</button>
     <fieldset class="picks" id="levels" aria-label="Computer level"></fieldset>
+    <button id="pens">Penalty shootout</button>
     <div class="pair"><button id="two">Two players</button><button id="prac">Practice</button></div>
     <div class="pair"><button id="train">Training</button><button id="sounds">Sounds</button></div>
+    <button id="feedb" hidden>Send feedback</button>
    </div>
    <h2 id="bh">Your corks</h2>
    <div class="picks" id="brands" role="radiogroup" aria-labelledby="bh"></div>
+   <p id="lockh"></p>
    <h2 id="ph">Pitch</h2>
    <div class="picks" id="pitches" role="radiogroup" aria-labelledby="ph"></div>
   </div>
+  <div id="teams" hidden>
+   <h2 style="margin-top:0" id="th" tabindex="-1">Pick your opponent</h2>
+   <p>Teams differ only in colours and corks. The level you choose sets how well they play.</p>
+   <h2 id="t1h">Special teams</h2><p>Win a full match on Medium or Hard to take their cork.</p><div class="picks tl" id="tsp" role="radiogroup" aria-labelledby="t1h"></div>
+   <h2 id="t2h">Neighbourhood teams</h2><div class="picks tl" id="tar" role="radiogroup" aria-labelledby="t2h"></div>
+   <h2 id="t3h">Street teams</h2><div class="picks tl" id="tst" role="radiogroup" aria-labelledby="t3h"></div>
+   <div class="end"><button class="go" id="tdone">Done</button></div>
+  </div>
+  <form id="feed" hidden autocomplete="off">
+   <h2 style="margin-top:0">Send feedback</h2>
+   <fieldset class="picks" id="fkind"><legend>What is it?</legend></fieldset>
+   <div class="field"><label for="ftext">Tell us</label><textarea id="ftext" maxlength="800" required></textarea></div>
+   <p>This opens WhatsApp with your message ready. You can read it before you send it.</p>
+   <div class="end"><button class="go" id="fsend">Open WhatsApp</button><button type="button" id="fback">Cancel</button></div>
+  </form>
   <form id="setup" hidden autocomplete="off">
    <span class="stepn" id="sstep"></span><div class="prog" id="sbar"></div>
    <h2 id="sh" tabindex="-1"></h2>
@@ -227,7 +259,7 @@ const cv=$('cv'),c=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 
 /* ---------- settings ---------- */
-let T={...Sim.TUNE},opt={guide:'full',sound:'on',mode:'match',ball:'paper',voice:'on',foe:'ai',level:'medium',pitch:'street',rival:0,look:'low',hand:'on',street:'on',stage:'new',champ:false},club=L.clean(),R={...Match.RULES};
+let T={...Sim.TUNE},opt={guide:'full',sound:'on',mode:'match',ball:'paper',voice:'on',foe:'ai',level:'medium',pitch:'street',rival:0,look:'low',hand:'on',street:'on',stage:'new',champ:false,won:''},club=L.clean(),R={...Match.RULES};
 const KEY='mineral-cork-p1';
 const merge=(d,s)=>{for(const k in d)if(s&&typeof s[k]===typeof d[k])d[k]=s[k]};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s){merge(T,s.T);merge(R,s.R);merge(opt,s.opt);club=L.clean(s.club)}}catch(e){}
@@ -398,10 +430,12 @@ function draw(now){
   if(ready&&!(g3&&aim&&aim.p>0)){const pulse=calm?0:Math.sin(now/330)*.09;for(let i=0;i<nB();i++)if(may(i)){const[x,y]=pos[i];disc(x,y,2.05+(i===sel?.15:pulse));c.strokeStyle=i===sel?'#fff':'rgba(255,255,255,.8)';c.lineWidth=i===sel?3.5:2;c.stroke()}}
   if(m.phase==='set'&&!rep&&view==='match'){const t=1-m.turn,y0=(P.W-P.boxW)/2,k=B[keeper()];const d0=m.penalty?1.6:P.boxL,xa=t?P.L-d0:0;c.fillStyle='rgba(255,226,122,.3)';c.beginPath();for(const[x,y]of[[xa,y0],[xa+d0,y0],[xa+d0,P.W-y0],[xa,P.W-y0]])c.lineTo(...at(x,y));c.fill();disc(k.x,k.y,2.3);c.strokeStyle='#fff';c.lineWidth=3.5;c.stroke()}
   // aim, on the ground under the caps
+  // a shootout never shows where the ball will go, or every kick would be a goal
+  const guide=m.mode==='pens'&&opt.guide==='full'?'short':opt.guide;
   if(aim&&aim.p>0){const b=B[aim.id],{dx,dy,p}=aim,v=aim.view;
-    if(opt.guide!=='off'&&v){let ex=v.x,ey=v.y;const far=Math.hypot(ex-b.x,ey-b.y);if(opt.guide==='short'&&far>7){ex=b.x+dx*7;ey=b.y+dy*7}
-      const ink=v.foul&&opt.guide==='full'?'#ff3b30':'#fff';c.setLineDash([S*.9,S*.6]);c.strokeStyle=ink;c.lineWidth=S*.32;path([b.x+dx*1.6,b.y+dy*1.6],[ex,ey]);c.setLineDash([]);
-      if(opt.guide==='full'){disc(ex,ey,b.r);c.lineWidth=v.foul?4:2;c.strokeStyle=ink;c.stroke();}}
+    if(guide!=='off'&&v){let ex=v.x,ey=v.y;const far=Math.hypot(ex-b.x,ey-b.y);if(guide==='short'&&far>7){ex=b.x+dx*7;ey=b.y+dy*7}
+      const ink=v.foul&&guide==='full'?'#ff3b30':'#fff';c.setLineDash([S*.9,S*.6]);c.strokeStyle=ink;c.lineWidth=S*.32;path([b.x+dx*1.6,b.y+dy*1.6],[ex,ey]);c.setLineDash([]);
+      if(guide==='full'){disc(ex,ey,b.r);c.lineWidth=v.foul?4:2;c.strokeStyle=ink;c.stroke();}}
     // the pull itself, and how strong it is
     if(!hand){c.strokeStyle='rgba(42,21,18,.75)';c.lineWidth=S*.5;path([b.x-dx*1.6,b.y-dy*1.6],[b.x-dx*(1.6+p*7),b.y-dy*(1.6+p*7)])}
     if(g3){const a0=tall?Math.PI:-Math.PI/2;c.lineWidth=S*.5;c.strokeStyle='rgba(42,21,18,.7)';disc(b.x,b.y,2.6);c.stroke();c.strokeStyle='#ffd23f';disc(b.x,b.y,2.6,a0,a0+TAU*p);c.stroke()}else{const[px,py]=at(b.x,b.y),r=S*2.75;c.lineWidth=S*.6;c.strokeStyle='rgba(42,21,18,.7)';c.beginPath();c.ellipse(px,py,r,r*K,0,0,TAU);c.stroke();
@@ -409,7 +443,7 @@ function draw(now){
   // far things first
   if(!g3)[...B.map((b,i)=>[at(...pos[i])[1],()=>b.team<0?(w.cover==null||Math.hypot(b.x-B[w.cover].x,b.y-B[w.cover].y)>1.2)&&ballDraw(b,...pos[i]):cap(b,...pos[i])]),...WALLS.map(q=>[wallY(q),()=>wall(q)])].sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());
   // where the first thing hit will go, on top so caps never hide it
-  const o=aim&&aim.p>0&&opt.guide==='full'&&aim.view&&aim.view.other;
+  const o=aim&&aim.p>0&&guide==='full'&&aim.view&&aim.view.other;
   if(o&&!aim.view.foul){const v=Math.hypot(o.vx,o.vy)||1,k=(o.r+.3)/v;arrow(o.x+o.vx*k,o.y+o.vy*k,o.vx,o.vy,1.8+v/T.power*6,'#ffe27a')}
   for(const d of dust){c.fillStyle=`rgba(236,222,196,${d.k*.5})`;const[px,py]=at(d.x,d.y,d.z);c.beginPath();c.arc(px,py,S*d.r*(1.6-d.k),0,TAU);c.fill()}
   if(view==='match'&&!rep&&!tw)onb.draw(c,now,fdt,{world:w,phase:m.phase,turn:m.turn,aim:aim&&aim.p>0,grab});
@@ -430,7 +464,7 @@ function handle(list){let n=0;for(const e of list){
   else if(e.v>5&&n++<4){play(e.kind,e.v);if(e.v>25&&e.kind!=='net')puff(e.x,e.y,Math.min(6,e.v/18),7)}}}
 const hurl=(b,dx,dy,p,id)=>{const d=Math.hypot(dx,dy)||1;flk={t:0,src:{x:b.x,y:b.y,dx:dx/d,dy:dy/d,p,band:teams[b.team].c1}};if(gl)gl.flicked(id,p)};
 function shoot(id,dx,dy,p){
-  const pre=Match.copy(m);if(!Match.flick(m,id,dx,dy,p,T))return;
+  run.easy=run.easy||level()==='easy';const pre=Match.copy(m);if(!Match.flick(m,id,dx,dy,p,T))return;
   stack.push(pre);if(stack.length>60)stack.shift();last={pre:pre.world,id,dx,dy,p,T:{...T},b:m.rules.boundary};
   sel=-1;aim=null;trail=[];acc=0;note='';const b=pre.world.bodies[id];hurl(b,dx,dy,p,id);play('flick',Sim.speedFor(p,T));puff(b.x-dx*1.4,b.y-dy*1.4,2+p*6,6);hud()}
 function finish(){
@@ -438,17 +472,21 @@ function finish(){
   const from=m.world.bodies.map(b=>[b.x,b.y]),s=Match.settle(m),n=NAMES[m.turn],now=m.world.bodies;
   if(now.some((b,i)=>Math.hypot(b.x-from[i][0],b.y-from[i][1])>.05)&&!calm)tw={from,t:0};
   if(s.type==='penalty'||s.type==='freekick'||s.type==='corner')speak(s.type,true);if(m.phase==='over'&&s.period!=='over')result();
-  if(s.type==='penalty')banner('Penalty');
-  note={penalty:`Penalty to ${NAMES[s.team]}.`,freekick:`Free kick to ${NAMES[s.team]}.`,noset:`${NAMES[s.team]} didn't call set, so no goal.`,goal:s.own?`Own goal. ${NAMES[s.team]} score.`:`${NAMES[s.team]} score!`,side:`Ball out. ${n} play it from the line.`,corner:`${n} corner.`,goalkick:`${n} restart from their box.`}[s.type]||'';
+  if(s.type==='penalty')banner('Penalty');if(s.type==='missed'&&!s.foul)banner('No goal');
+  note={penalty:`Penalty to ${NAMES[s.team]}.`,freekick:`Free kick to ${NAMES[s.team]}.`,noset:`${NAMES[s.team]} didn't call set, so no goal.`,goal:s.own?`Own goal. ${NAMES[s.team]} score.`:`${NAMES[s.team]} score!`,side:`Ball out. ${n} play it from the line.`,corner:`${n} corner.`,goalkick:`${n} restart from their box.`,scored:`${NAMES[s.team]} score!`,missed:`${NAMES[s.team]} miss.`}[s.type]||'';
   said(s.period);sel=-1;trail=trail.slice(-1);ready();hud();if(onb.on)onb.after()}
-function result(){speak(m.winner<0?'draw':opt.foe==='ai'?['you-win','computer-wins'][m.winner]:NAMES[0]==='Orange'&&NAMES[1]==='Blue'?TEAM[m.winner]+'-wins':'full-time',true);}
+function result(){unlock();$('banner').classList.remove('on');speak(m.winner<0?'draw':opt.foe==='ai'?['you-win','computer-wins'][m.winner]:NAMES[0]==='Orange'&&NAMES[1]==='Blue'?TEAM[m.winner]+'-wins':'full-time',true);}
 function said(p){if(p==='ready')return;if(p==='over'){play('whistle',2);result()}if(p==='half'||p==='golden'||p==='late')speak(p,true);if(p==='half'){play('whistle',2);banner('Half-time');note=`Second half. ${NAMES[1]} kick off.`}else if(p==='golden'){play('whistle',2);banner('Next goal wins');note='Level at full time. Next goal wins.'}else if(p==='late')note=`Time up. ${NAMES[m.turn]} to flick.`}
 function banner(t){$('banner').textContent=t;$('banner').style.fontSize=t.length>6?'clamp(44px,9vw,96px)':'';$('banner').classList.add('on');bannerT=1.5}
+// beating a special team in a full match, on Medium or Hard throughout, wins its cork
+let run={rival:-1,easy:true},prize=null;
+const owns=id=>id==='champion'?opt.champ:opt.won.split(',').includes(id);
+function unlock(){const p=rival().prize;if(!p||owns(p)||m.winner!==0||!foe()||m.mode!=='match'||extra||run.easy||run.rival!==opt.rival)return;opt.won=[...opt.won.split(',').filter(Boolean),p].join();prize=L.brandOf(p);save()}
 let safe=Match.copy(m);const ready=()=>{safe=Match.copy(m)};
-function fresh(){m=Match.newMatch(RU(),opt.mode);stack=[];last=null;rep=null;hold=0;sel=-1;aim=null;trail=[];tw=null;note='';bot=null;ready();hud()}
+function fresh(){m=Match.newMatch(RU(),opt.mode);stack=[];last=null;rep=null;hold=0;sel=-1;aim=null;trail=[];tw=null;note='';bot=null;prize=null;run={rival:opt.rival,easy:level()==='easy'};ready();hud()}
 
 /* ---------- the computer's turn: think, call set if it has a shot, pull back in plain sight, flick ---------- */
-const foe=()=>opt.foe==='ai'&&m.mode==='match';
+const foe=()=>opt.foe==='ai'&&m.mode!=='practice';
 const botTurn=()=>foe()&&(m.phase==='aim'?m.turn===1:m.phase==='set'&&m.turn===0);
 function callSet(){if(!Match.callSet(m))return false;m.started=true;sel=-1;aim=null;speak('set-'+TEAM[m.turn]);banner(foe()&&m.turn===1?'Set! Move your keeper':'Set!');hud();return true}
 function drive(dt){
@@ -473,7 +511,7 @@ function advance(dt){
   const run=(w,TT,rate,judge)=>{acc+=dt*rate;let go=true;ev=[];while(acc>=Sim.DT&&go){acc-=Sim.DT;go=Sim.step(w,TT,ev,judge)}handle(ev);beat();return go};
   if(rep){if(rep.wait>0){rep.wait-=dt;if(rep.wait<=0&&!rep.done)hurl(last.pre.bodies[last.id],last.dx,last.dy,last.p,last.id);if(rep.wait<=0&&rep.done){rep=null;trail=[];hud()}}else if(!run(rep.world,rep.T,.4,false)){rep.done=true;rep.wait=.7}}
   else if(m.phase==='moving'){if(hold>0){if((hold-=dt)<=0)finish()}else if(!run(m.world,T,1,m.rules.boundary)){const r=m.world.result;hold=r?(r.type==='goal'?1:r.type==='out'?.35:1.1):.08}}
-  if(view==='match'&&$('panel').hidden&&!document.hidden&&!rep){drive(dt);const r=Match.tick(m,dt);if(r){sel=-1;bot=null;drop();said(r);if(r!=='late'&&r!=='ready'){tw=null;stack=[];last=null;}ready();hud()}else clock()}
+  if(view==='match'&&$('panel').hidden&&!document.hidden&&!rep){drive(dt);const r=Match.tick(m,dt);if(r){sel=-1;bot=null;drop();said(r);if(m.mode==='pens'&&m.phase==='over')result();if(r!=='late'&&r!=='ready'){tw=null;stack=[];last=null;}ready();hud()}else clock()}
   {let v=0;const w=world();if(rep?!rep.done&&rep.wait<=0:m.phase==='moving')for(let i=0;i<nB();i++)v+=Math.hypot(w.bodies[i].vx,w.bodies[i].vy);snd.slide(v/T.power)}
   if(view==='match')roll(world().bodies[nB()]);
 }
@@ -485,24 +523,28 @@ function frame(t){const dt=Math.min(.05,(t-was)/1000||0);was=t;fdt=dt;flk.t+=dt;
 /* ---------- words on screen ---------- */
 const set=(i,t)=>{if($(i).textContent!==t)$(i).textContent=t};
 function clock(){
-  const practice=m.mode==='practice',s=Math.ceil(m.clock);
-  set('clock',practice?'Practice':m.golden?'Next goal':m.rules.minutes?`${s/60|0}:${String(s%60).padStart(2,'0')}`:`First to ${m.rules.goals||'?'}`);
-  const tl=m.turnLeft;set('sub',m.phase==='set'?`Keeper, ${Math.ceil(tl)}s`:practice?'Flick any cap':tl!=null&&tl<=10&&m.phase==='aim'?`Flick within ${Math.ceil(tl)}s`:m.golden?'wins':m.rules.minutes?(m.half===1?'First half':'Second half'):'no clock')}
+  const practice=m.mode==='practice',pens=m.mode==='pens',s=Math.ceil(m.clock);
+  set('clock',practice?'Practice':pens?(Match.sudden(m)?'Sudden death':`Kick ${Math.min(Match.KICKS,m.kicks[m.turn].length+(m.phase!=='over'))} of ${Match.KICKS}`):m.golden?'Next goal':m.rules.minutes?`${s/60|0}:${String(s%60).padStart(2,'0')}`:`First to ${m.rules.goals||'?'}`);
+  const tl=m.turnLeft;set('sub',m.phase==='set'?`Keeper, ${Math.ceil(tl)}s`:practice?'Flick any cap':tl!=null&&tl<=10&&m.phase==='aim'?`Flick within ${Math.ceil(tl)}s`:pens?'Penalties':m.golden?'wins':m.rules.minutes?(m.half===1?'First half':'Second half'):'no clock')}
+function dots(){const on=m.mode==='pens';$('kicks').hidden=!on;if(!on)return;const N=Match.KICKS,k0=Math.max(0,Math.max(...m.kicks.map(k=>k.length+(m.phase!=='over'&&k===m.kicks[m.turn])))-N);
+  m.kicks.forEach((k,t)=>{const el=$('p'+t);el.setAttribute('aria-label',`${NAMES[t]}: ${k.map(g=>g?'scored':'missed').join(', ')||'no kicks yet'}`);el.replaceChildren(...Array.from({length:N},(_,i)=>{const e=document.createElement('i'),g=k[i+k0];e.className=g===true?'in':g===false?'no':m.phase!=='over'&&t===m.turn&&i+k0===k.length?'now':'';return e}))})}
 function hud(){
   for(const i of[0,1]){set('n'+i,String(m.score[i]));$('s'+i).classList.toggle('on',m.mode==='practice'||m.phase==='over'||m.turn===i)}
-  clock();
+  clock();dots();
   const n=NAMES[m.turn];let t;
-  if(rep)t='Replay, slowed down';else if(botTurn())t=m.phase==='set'?`${NAMES[1]} are placing their keeper.`:m.called?`Set! ${n} to shoot.`:/score|kick|corner|Penalty|line|box|goal/.test(note)&&!aim?note:`${n} are choosing a flick.`;else if(m.phase==='over')t='Match over';else if(m.phase==='set')t=`${NAMES[1-m.turn]}: drag your keeper in the yellow box, then press Ready.`;else if(aim&&aim.p>0&&aim.view&&aim.view.foul&&opt.guide==='full')t=aim.view.foul==='cover'?'Too hard: the cork will cover the ball. Foul!':'Too hard: that cork will flip over. Foul!';else if(aim)t=aim.p>0?`Power ${Math.round(aim.p*100)}%. Let go to flick.`:'Pull back to aim. Let go here to cancel.';
-  else if(m.phase==='moving')t=note||' ';else if(m.called)t=m.penalty?`Penalty. ${n} to shoot.`:`Set! ${n} to shoot.`;else if(sel>=0)t='Pull back from anywhere on the pitch.';
+  if(rep)t='Replay, slowed down';else if(botTurn())t=m.phase==='set'?`${NAMES[1]} are placing their keeper.`:m.called?`Set! ${n} to shoot.`:/score|kick|corner|Penalty|line|box|goal/.test(note)&&!aim?note:`${n} are choosing a flick.`;else if(m.phase==='over')t='Match over';else if(m.phase==='set'&&m.mode==='pens')t='They have picked their spot. Drag your keeper where you expect the ball, then press Ready.';else if(m.phase==='set')t=`${NAMES[1-m.turn]}: drag your keeper in the yellow box, then press Ready.`;else if(aim&&aim.p>0&&aim.view&&aim.view.foul&&opt.guide==='full')t=aim.view.foul==='cover'?'Too hard: the cork will cover the ball. Foul!':'Too hard: that cork will flip over. Foul!';else if(aim)t=aim.p>0?`Power ${Math.round(aim.p*100)}%. Let go to flick.`:'Pull back to aim. Let go here to cancel.';
+  else if(m.phase==='moving')t=note||' ';else if(m.called)t=m.mode==='pens'?`${n} to shoot. Pull back and find the gap.`:m.penalty?`Penalty. ${n} to shoot.`:`Set! ${n} to shoot.`;else if(sel>=0)t='Pull back from anywhere on the pitch.';
   else if(m.mode==='practice')t=note||'Press any cap, pull back, let go.';
   else if(!m.flicks)t=`${n} to flick. Press a cork, pull back, let go.`;else t=note&&note.includes(n)&&!/score/.test(note)?note:`${note} ${n} to flick.`.trim();
   if(m.phase==='aim'&&!aim&&!rep&&sel<0&&Match.canCall(m)){const x=m.world.bodies[nB()].x;if(m.turn?x<P.L*.42:x>P.L*.58)t=`${n} to flick. Shooting? Call set first.`}
   if(onb.on&&!aim)t=' ';
   set('say',t);
-  $('set').hidden=m.mode==='practice'||m.rules.set!=='need';$('set').disabled=!(m.phase==='set'||Match.canCall(m))||!!rep||botTurn()||onb.frozen;set('set',m.phase==='set'?'Ready':'Call set');$('set').classList.toggle('go',m.phase==='set');
+  $('set').hidden=m.mode==='practice'||(m.mode==='pens'?m.phase!=='set':m.rules.set!=='need');$('undo').hidden=m.mode==='pens';$('set').disabled=!(m.phase==='set'||Match.canCall(m))||!!rep||botTurn()||onb.frozen;set('set',m.phase==='set'?'Ready':'Call set');$('set').classList.toggle('go',m.phase==='set');
   $('undo').disabled=!canUndo();$('replay').disabled=!last||!!rep||m.phase==='moving';
   $('over').hidden=m.phase!=='over'||!!rep;if(m.phase==='over')set('res',m.winner<0?`Draw, ${m.score[0]}–${m.score[1]}`:`${NAMES[m.winner]} win ${Math.max(...m.score)}⁠–⁠${Math.min(...m.score)}`);
-  $('tip').hidden=!extra;if(extra&&m.phase==='over')set('tip','That was your first match. Longer matches, tougher opponents and more pitches are waiting on the home screen.')}
+  const end=m.phase==='over',won=end&&prize;$('tip').hidden=!(extra||won);$('uc').hidden=$('uw').hidden=!won;
+  if(won){const g=$('uc').getContext('2d');g.setTransform(1,0,0,1,150,150);g.clearRect(-150,-150,300,300);L.capBrand(g,156,won);set('tip',`You won the ${won.name} cork.`)}
+  else if(extra&&end)set('tip','That was your first match. Longer matches, tougher opponents and more pitches are waiting on the home screen.')}
 
 /* ---------- input ---------- */
 const spot=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
@@ -540,7 +582,7 @@ cv.addEventListener('keydown',e=>{
   e.preventDefault();const d=dirBack(Math.cos(ka),Math.sin(ka)*K);setAim(d[0],d[1],kp)});
 
 /* ---------- buttons and panel ---------- */
-const canUndo=()=>stack.some(mine);
+const canUndo=()=>m.mode!=='pens'&&stack.some(mine);
 const mine=p=>!foe()||p.turn===0;                             // against the computer, go back to your own last flick
 $('undo').onclick=()=>{if(!canUndo())return;let p;do p=stack.pop();while(!mine(p));bot=null;m=p;m.rules=RU();last=null;rep=null;hold=0;tw=null;sel=-1;aim=null;trail=[];note='Flick undone.';ready();hud()};
 $('replay').onclick=()=>{if(!last)return;wake();const w=Sim.clone(last.pre);Sim.flick(w,last.id,last.dx,last.dy,last.p,last.T);rep={world:w,id:last.id,T:last.T,wait:.35};{const b=last.pre.bodies[last.id],d=Math.hypot(last.dx,last.dy)||1;flk={t:9,src:{x:b.x,y:b.y,dx:last.dx/d,dy:last.dy/d,p:last.p,band:teams[b.team].c1}}}trail=[];acc=0;aim=null;hud();
@@ -559,7 +601,7 @@ const RL=[['set','Before a shot at goal',[['need','Must call set'],['off','Just 
 $('rules').innerHTML=RL.map(([k,l,o])=>`<div class="row"><label for="r-${k}">${l}</label><select id="r-${k}">${o.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div>`).join('');
 function fill(){for(const[k]of SL){$('t-'+k).value=T[k];$('o-'+k).textContent=T[k]}for(const[k]of RL)$('r-'+k).value=R[k];for(const k of['level','guide','sound','ball','voice','look','hand','street'])$(k).value=opt[k]}
 for(const[k]of SL)$('t-'+k).oninput=e=>{T[k]=+e.target.value;$('o-'+k).textContent=T[k];save()};
-for(const[k]of RL)$('r-'+k).onchange=e=>{const v=e.target.value;R[k]=typeof Match.RULES[k]==='number'?+v:v;m.rules=RU();if(k==='minutes'){m.clock=R.minutes*30;m.golden=false}if(k==='turnSeconds'&&m.phase!=='set')m.turnLeft=null;if(k==='set'&&m.phase==='set')Match.keeperReady(m);if(k==='caps'||k==='keeper')fresh();save();hud()};
+for(const[k]of RL)$('r-'+k).onchange=e=>{const v=e.target.value;R[k]=typeof Match.RULES[k]==='number'?+v:v;m.rules=RU();if(k==='minutes'){m.clock=R.minutes*30;m.golden=false}if(k==='turnSeconds'&&m.phase!=='set')m.turnLeft=null;if(k==='set'&&m.phase==='set'&&m.mode==='match')Match.keeperReady(m);if(k==='caps'||k==='keeper')fresh();save();hud()};
 for(const k of['level','guide','sound','ball','voice','look','hand','street'])$(k).onchange=e=>{opt[k]=e.target.value;save();if(k==='level'){bot=null;menu()}if(k==='look')layout();if(gl)gl.touch();if(k==='street'||k==='sound')around();if(k==='sound'||k==='voice')wake();if(k==='voice'&&opt.voice==='off')snd.hush()};
 $('reset').onclick=()=>{T={...Sim.TUNE};fill();save()};
 $('copy').onclick=async()=>{const t=JSON.stringify({feel:T,rules:R});try{await navigator.clipboard.writeText(t);set('copied','Copied. Paste it in the chat to keep these settings.')}catch(e){set('copied',t)}};
@@ -575,18 +617,32 @@ function menu(){
   corks();
   $('resume').hidden=!m.started||m.phase==='over';$('resume').textContent=`Back to your match, ${m.score[0]}–${m.score[1]}`}
 // minerals to open: one brand for the whole team, a mixed bag, or the club's own print
-function corks(id='brands'){picks(id,[...L.BRANDS.map(b=>[b.id,`${b.name} ${b.drink}`]),...(id==='brands'?[['champion',opt.champ?'Champion cork':'Champion cork, finish training to win it']]:[]),['mix','Mixed bag of brands'],['club','Your club’s own cork']],club.brand,(l,v)=>{
-  const p=pic(132),g=p.getContext('2d'),t=document.createElement('span'),b=v==='champion'?L.CHAMPION:L.BRANDS.find(b=>b.id===v);if(v==='champion'&&!opt.champ){l.classList.add('locked');l.querySelector('input').disabled=true}t.textContent=b?b.name:v==='mix'?'Mixed':'My club';
-  if(b){g.translate(66,66);L.capBrand(g,69,b)}else if(v==='club'){g.translate(66,66);L.capFace(g,69,{...club,brand:v},7,1)}else[[40,42,1],[92,42,8],[66,90,6]].forEach(([x,y,i])=>{g.save();g.translate(x,y);L.capBrand(g,42,L.BRANDS[i]);g.restore()});l.append(p,t)},v=>{club={...club,brand:v};save();dress(club)})}
+function corks(id='brands'){picks(id,[...L.BRANDS.map(b=>[b.id,`${b.name} ${b.drink}`]),...(id==='brands'?L.PRIZES.map(p=>[p.id,`${p.name} cork${owns(p.id)?'':', locked'}`]):[]),['mix','Mixed bag of brands'],['club','Your club’s own cork']],club.brand,(l,v)=>{
+  const p=pic(132),g=p.getContext('2d'),t=document.createElement('span'),b=L.brandOf(v);if(L.PRIZES.includes(b)&&!owns(v)){l.classList.add('locked');l.querySelector('input').disabled=true}t.textContent=b?b.name:v==='mix'?'Mixed':'My club';
+  if(b){g.translate(66,66);L.capBrand(g,69,b)}else if(v==='club'){g.translate(66,66);L.capFace(g,69,{...club,brand:v},7,1)}else[[40,42,1],[92,42,8],[66,90,6]].forEach(([x,y,i])=>{g.save();g.translate(x,y);L.capBrand(g,42,L.BRANDS[i]);g.restore()});l.append(p,t)},v=>{club={...club,brand:v};save();dress(club)});
+  if(id==='brands'){const left=L.PRIZES.filter(p=>!owns(p.id)),sp=left.filter(p=>p.id!=='champion');$('lockh').hidden=!left.length;set('lockh','Grey corks are prizes. '+[opt.champ?'':'Finish training to win Champion.',sp.length?'Beat a special team on Medium or Hard to win theirs.':''].filter(Boolean).join(' '))}}
+// who to play against
+function pickTeam(){const list=f=>L.RIVALS.map((t,i)=>[i,t.name]).filter(([i])=>f(L.RIVALS[i])),row=(l,i)=>{const t=L.RIVALS[i],p=pic(120),d=document.createElement('span'),k=document.createElement('small');L.crest(p,t);d.textContent=t.name;k.textContent=t.prize?(owns(t.prize)?'Beaten. You have their cork.':`Wins the ${L.brandOf(t.prize).name} cork`):t.area||'';if(k.textContent)d.append(k);l.append(p,d)},
+    on=i=>{opt.rival=i;save();dress(club);for(const e of $('teams').querySelectorAll('input'))e.checked=+e.value===i};
+  for(const[id,f]of[['tsp',t=>t.prize],['tar',t=>t.area],['tst',t=>!t.prize&&!t.area]])picks(id,list(f),opt.rival,row,on)}
+const page=(id,on)=>{$('menu').hidden=on;$(id).hidden=!on;$('home').scrollTop=0;if(!on)menu()};
+/* Feedback goes to WhatsApp. The button stays hidden until there is a number: full international form, digits only. */
+const FEEDBACK={whatsapp:'2349054196672'};let kind='Problem';
+$('feedb').hidden=!FEEDBACK.whatsapp;
+$('feedb').onclick=()=>{page('feed',true);picks('fkind',['Problem','Idea','I like it'].map(k=>[k,k]),kind,(l,v)=>l.append(v),v=>{kind=v});$('ftext').focus({preventScroll:true})};
+const noFeed=()=>{page('feed',false);$('feedb').focus({preventScroll:true})};$('fback').onclick=noFeed;
+$('feed').onsubmit=e=>{e.preventDefault();const t=$('ftext').value.trim();if(!t)return;open(`https://wa.me/${FEEDBACK.whatsapp}?text=${encodeURIComponent(`Mineral Cork, ${kind.toLowerCase()}: ${t}\n\n(${theme().name}, ${G()?'3D':'flat'} view, ${innerWidth} by ${innerHeight})`)}`,'_blank','noopener');$('ftext').value='';noFeed()};
 const drawn={};
 function pitches(id='pitches'){if(drawn[id]){for(const r of $(id).querySelectorAll('input'))r.checked=r.value===opt.pitch;return}drawn[id]=true;const S0=theme().id;picks(id,L.PITCHES.map(p=>[p.id,p.name]),S0,(l,v,n)=>{const k=new Image(352,220),t=document.createElement('span'),d=document.createElement('small');k.alt='';k.src='tex/t-'+v+'.webp';t.textContent=n;d.textContent=L.PITCHES.find(p=>p.id===v).place;t.append(d);l.append(k,t)},v=>{opt.pitch=v;save();around();if(gl)gl.setPlace(v).catch(()=>{});layout()})}
 function go(v){
   if(v==='home'){if(ptr)drop();$('panel').hidden=true;aim=null;show=Sim.newWorld((m.world.bodies.length-1)/2,R.keeper)}
-  view=v;around();document.body.classList.toggle('home',v==='home');$('menu').hidden=false;$('club').hidden=$('setup').hidden=true;
+  view=v;around();document.body.classList.toggle('home',v==='home');$('menu').hidden=false;$('club').hidden=$('setup').hidden=$('teams').hidden=$('feed').hidden=true;
   if(v==='home'){menu();setTimeout(pitches,60)}else hud();layout()}
 function begin(foe,mode){wake();if(!first){extra=null;force=''}opt.foe=foe;opt.mode=mode;save();rep=null;hold=0;fresh();go('match');cv.focus({preventScroll:true})}
 $('go').onclick=()=>begin('ai','match');$('two').onclick=()=>begin('two','match');$('prac').onclick=()=>begin('two','practice');$('resume').onclick=()=>{wake();go('match');cv.focus({preventScroll:true})};
-$('swap').onclick=()=>{opt.rival=(L.RIVALS.indexOf(rival())+1)%L.RIVALS.length;save();dress(club)};
+$('swap').onclick=()=>{page('teams',true);pickTeam();$('th').focus({preventScroll:true})};$('tdone').onclick=()=>{page('teams',false);$('swap').focus({preventScroll:true})};
+$('pens').onclick=()=>{begin('ai','pens');banner('Penalties')};
+$('uw').onclick=()=>{club={...club,brand:prize.id};save();go('home')};
 let draft=null,ownShort=false;
 function editor(){dress(draft);const C=L.COLOURS;
   const each=(id,list,body)=>picks(id,list,id==='cap'&&draft.brand!=='club'?null:draft[id],body,v=>{if(id==='c1'&&draft.brand===L.matching(draft.c1))draft.brand=L.matching(v);if(id==='cap')draft.brand='club';draft[id]=v;editor();const r=$(id).querySelector('input:checked');if(r)r.focus()});

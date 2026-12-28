@@ -19,14 +19,16 @@ The game itself has no server and no accounts. Clubs, settings and players' own 
 | --- | --- |
 | `index.html` | Page, input, menus, flat 2D drawing |
 | `sim.js` | Physics. No drawing code |
-| `match.js` | Rules, turns, fouls, clock |
+| `match.js` | Rules, turns, fouls, clock, penalty shootout |
 | `ai.js` | Computer opponent |
-| `looks.js` | Clubs, cork brands, pitches, adverts |
+| `looks.js` | Clubs, neighbourhood and special teams, cork brands, prize corks, pitches, adverts |
 | `sounds.js` | Sound playback and the Sounds page |
 | `onboard.js` | First visit: title, team set-up, training lessons, prize cork and first match |
 | `view3d.js` | **Built file.** Edit `source/view3d.js`, then run `npm run build` |
 | `sound/`, `voice/`, `tex/` | Street sounds, spoken lines, textures |
 | `source/` | 3D view source, and the scripts that make the sounds, textures and Veritas banner |
+
+The feedback button opens WhatsApp. Its number is `FEEDBACK` in `index.html`; leave it blank to hide the button.
 
 If the 3D view cannot start, the game falls back to the flat drawing.
 

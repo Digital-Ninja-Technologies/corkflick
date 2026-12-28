@@ -3,7 +3,6 @@
 (function (root) {
   'use strict';
   const S = root.Sim, P = S.PITCH, TAU = Math.PI * 2, BALL = 16;
-  const NAMES = ['Mushin Stars', 'Surulere Sharks', 'Ojuelegba FC', 'Yaba Flickers', 'Ikeja Aces', 'Oshodi Movers', 'Bariga Boys', 'Festac Lions', 'Ajegunle Kings', 'Agege Rovers'];
 
   /* Each lesson: where the corks stand, who may move, what to say, and how it is judged.
      easy = the kinder layout used after two misses. */
@@ -26,7 +25,7 @@
   ];
 
   root.Onboard = function (h) {
-    const $ = i => document.getElementById(i), L = root.Looks, body = document.body;
+    const $ = i => document.getElementById(i), L = root.Looks, AREAS = L.RIVALS.filter(t => t.area), any = () => AREAS[Math.random() * AREAS.length | 0], body = document.body;
     let on = false, step = 0, miss = 0, called = false, frozen = false, wait = null, idle = 0, seen = null, page = 0;
     const show = (i, v) => { $(i).hidden = !v; }, text = (i, t) => { $(i).textContent = t; };
     const face = (cv, club) => { const g = cv.getContext('2d'), z = cv.width / 2; g.setTransform(1, 0, 0, 1, z, z); g.clearRect(-z, -z, 2 * z, 2 * z); L.capFace(g, z * .96, club, 7, 1); };
@@ -48,9 +47,10 @@
       if (n === 1) h.corks('scork'); if (n === 2) h.pitches('spitch'); $('home').scrollTop = 0; if (n) $('sh').focus({ preventScroll: true });
     }
     const named = () => { const v = $('sname').value.trim() || $('sname').placeholder; h.club = L.clean({ ...h.club, name: v, short: L.shorten(v) }); h.save(); };
-    $('sname').placeholder = NAMES[Math.random() * NAMES.length | 0];
+    $('sname').placeholder = any().name;
     $('sname').oninput = named;
-    $('sdice').onclick = () => { const now = $('sname').value; let v = now; while (v === now) v = NAMES[Math.random() * NAMES.length | 0]; $('sname').value = v; named(); };
+    // a neighbourhood team, colours and crest included
+    $('sdice').onclick = () => { let t = any(); while (t.name === $('sname').value) t = any(); $('sname').value = t.name; h.club = L.clean({ ...t, brand: L.matching(t.c1) }); h.save(); colours(); };
     $('sback').onclick = () => turn(page - 1);
     const leaveSetup = stage => { h.opt.stage = stage; h.save(); show('setup', false); show('menu', true); };
     $('setup').onsubmit = e => { e.preventDefault(); if (page === 0) named(); if (page < 2) { turn(page + 1); return; } leaveSetup('train'); train(); };
