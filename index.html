@@ -128,7 +128,7 @@ textarea{font:500 17px/1.4 Barlow,system-ui,sans-serif;color:var(--ink);backgrou
 /* playing a friend by link */
 #pal{display:grid;gap:12px}#pal[hidden],#pal [hidden]{display:none}#pal h2{overflow-wrap:anywhere}#pal .field{margin:0}#pal p{margin:0;color:var(--soft);font-size:17px}#pal #pst{color:var(--ink);font-weight:600}#pal ul{margin:0;padding-left:20px;display:grid;gap:6px}
 #pwa{background:var(--ink);color:var(--wall)}#pwa:hover{background:#fff}#pwa,#pgo{min-height:56px;font:400 26px "Passion One",Impact,sans-serif;display:grid;place-items:center;text-decoration:none;border-radius:6px}
-#palr{display:none}.friend #palr{display:block}.friend #fresh,.friend #undo,.friend .own{display:none}
+#palr{display:none}.friend #palr{display:block}.friend #fresh,.friend .own{display:none}
 @container (max-width:900px) and (orientation:portrait){#pgo{position:sticky;bottom:-12px;z-index:1;box-shadow:0 0 0 8px var(--wall)}}
 /* first visit: title, set-up, training, prize */
 #title{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:14px;padding:0 max(28px,7cqw) 4cqh;background:linear-gradient(90deg,#1c0c0af2 0,#1c0c0ab8 34%,#1c0c0a00 68%)}
@@ -194,7 +194,7 @@ button.call{background:#ffd23f;color:var(--wall);border-color:#ffd23f;animation:
 /* a phone held sideways: wide and short */
 @container (max-height:500px) and (orientation:landscape){
  header{padding:2px 60px;min-height:46px}#pausb{width:40px;height:40px;right:10px}#pausb::after{content:"";position:absolute;inset:-4px}#say{bottom:6px;font-size:15px;padding:4px 14px;max-width:calc(100% - 210px)}#set{width:78px;height:78px;right:10px;bottom:10px;font-size:20px;padding:0 14px}#set.l{right:auto;left:10px}
- #pause{padding:8px 24px}#pause>div{width:min(520px,100%)}#pause h2{font-size:34px}#pause p{margin:0 0 4px;font-size:15px}#pause .it{min-height:0;padding-block:5px}#pause .it b{font-size:23px}#pause .it.main{grid-column:1/-1}#pause .it.main b{font-size:34px}#pause .it small{font-size:14px;line-height:1.15}#pause .list{gap:0 12px}
+ #pause{padding:8px 24px}#pause>div{width:min(520px,100%)}#pause h2{font-size:34px}#pause p{margin:0 0 4px;font-size:15px}#pause .it{min-height:0;padding-block:5px}#pause .it b{font-size:23px}#pause .it.main b{font-size:34px}#pause .it small{font-size:14px;line-height:1.15}#pause .list{gap:0 12px}
  .side{font-size:20px;gap:8px}.side canvas{width:26px;height:26px}.side .score{font-size:30px}.mid{display:flex;align-items:baseline;gap:10px;justify-content:center}.mid .big{font-size:24px}
  #kicks{padding:0 14px 4px}#kicks i{width:16px;height:16px}
  #coachbar{padding:5px 14px;min-height:0;gap:0 12px}#coach{width:46px;height:46px}#coachbar h2{font-size:20px}#csay{font-size:16px;margin:0}#coachbar .prog{height:4px;margin-top:4px}
@@ -365,7 +365,6 @@ button.call{background:#ffd23f;color:var(--wall);border-color:#ffd23f;animation:
  <section id="pause" hidden role="dialog" aria-label="Paused"><div><h2 id="pzh" tabindex="-1">Paused</h2><p id="pzs"></p>
   <div class="list">
    <button class="it main" id="cont"><b>Resume</b><small></small></button>
-   <button class="it" id="undo"><b>Undo flick</b><small>Take back your last flick</small></button>
    <button class="it" id="replay"><b>Replay</b><small>Watch the last flick again, slowly</small></button>
    <button class="it" id="psnd"><b>Sounds</b><small>Street, voices and effects</small></button>
    <button class="it" id="open"><b>Settings</b><small>View, aim guide and match rules</small></button>
@@ -416,7 +415,7 @@ let extra=null,force='',halt=false;const RU=()=>({...R,...extra}),level=()=>forc
 // The computer picks one when the page opens, so you can answer it; `theirs` keeps it until kick-off.
 let theirs='';const size=()=>RU().caps,slot=t=>(t?'g':'f')+size(),pickOf=t=>Sim.formOr(size(),opt[slot(t)]),anyForm=(n=size())=>{const f=Object.keys(Sim.formsOf(n));return f[Math.random()*f.length|0]};
 const lineUps=()=>opt.mode==='pens'?null:[pickOf(0),opt.mode==='practice'?pickOf(0):opt.foe!=='ai'?pickOf(1):extra?Sim.formOr(size()):theirs||anyForm()];
-let m=Match.newMatch(R,opt.mode,lineUps()),stack=[],last=null,rep=null,hold=0,sel=-1,aim=null,tw=null,trail=[],dust=[],acc=0,bannerT=0,note='',ev=[];
+let m=Match.newMatch(R,opt.mode,lineUps()),last=null,rep=null,hold=0,sel=-1,aim=null,tw=null,trail=[],dust=[],acc=0,bannerT=0,note='',ev=[];
 let view='home',show=null,bot=null,teams=[club,L.RIVALS[0]];           // show = the line-up behind the home screen
 let net=null;                                                            // a match against a friend, see further down
 const FT=()=>net?Sim.TUNE:T;
@@ -617,7 +616,7 @@ const hurl=(b,dx,dy,p,id)=>{const d=Math.hypot(dx,dy)||1;flk={t:0,src:{x:b.x,y:b
 function shoot(id,dx,dy,p){
   const F=FT(),theirs=net&&net.theirs;if(net&&!theirs&&!net.flick(id,dx,dy,p))return;
   run.easy=run.easy||level()==='easy';const pre=Match.copy(m);twinTo(m.world,pre.world);if(!Match.flick(m,id,dx,dy,p,F))return;if(net)net.start(id,dx,dy,p);
-  if(!net)stack.push(pre);if(stack.length>60)stack.shift();last={pre:pre.world,id,dx,dy,p,T:{...F},b:m.rules.boundary};
+  last={pre:pre.world,id,dx,dy,p,T:{...F},b:m.rules.boundary};
   sel=-1;aim=null;trail=[];acc=0;note='';const b=pre.world.bodies[id];hurl(b,dx,dy,p,id);play('flick',Sim.speedFor(p,F));puff(b.x-dx*1.4,b.y-dy*1.4,2+p*6,6);hud()}
 function finish(){
   if(net&&!net.after){hold=.1;return}                            // the room hasn't answered yet
@@ -636,7 +635,7 @@ let run={rival:-1,easy:true},prize=null;
 const owns=id=>id==='champion'?opt.champ:opt.won.split(',').includes(id);
 function unlock(){const p=rival().prize;if(!p||owns(p)||m.winner!==0||!foe()||m.mode!=='match'||extra||run.easy||run.rival!==opt.rival)return;opt.won=[...opt.won.split(',').filter(Boolean),p].join();prize=L.brandOf(p);save()}
 let safe=Match.copy(m);const ready=()=>{safe=Match.copy(m)};
-function fresh(){m=Match.newMatch(RU(),opt.mode,lineUps());theirs='';stack=[];last=null;rep=null;hold=0;sel=-1;aim=null;trail=[];tw=null;note='';bot=null;prize=null;run={rival:opt.rival,easy:level()==='easy'};ready();hud()}
+function fresh(){m=Match.newMatch(RU(),opt.mode,lineUps());theirs='';last=null;rep=null;hold=0;sel=-1;aim=null;trail=[];tw=null;note='';bot=null;prize=null;run={rival:opt.rival,easy:level()==='easy'};ready();hud()}
 
 /* ---------- the computer's turn: think, call set if it has a shot, pull back in plain sight, flick ---------- */
 const foe=()=>!net&&opt.foe==='ai'&&m.mode!=='practice';
@@ -668,7 +667,7 @@ function advance(dt){
   if(rep){if(rep.wait>0){rep.wait-=dt;if(rep.wait<=0&&!rep.done)hurl(last.pre.bodies[last.id],last.dx,last.dy,last.p,last.id);if(rep.wait<=0&&rep.done){rep=null;trail=[];hud()}}else if(!run(rep.world,rep.T,.4,false)){rep.done=true;rep.wait=.7}}
   else if(m.phase==='moving'){if(hold>0){if((hold-=dt)<=0)finish()}else if(!run(m.world,FT(),1,m.rules.boundary)){const r=m.world.result;hold=r?(r.type==='goal'?1:r.type==='out'?.35:1.1):.08}}
   if(net){net.tick(dt);if(net&&view==='match')clock()}
-  else if(view==='match'&&!document.hidden&&!rep){drive(dt);const r=Match.tick(m,dt);if(r){sel=-1;bot=null;drop();said(r);if(m.mode==='pens'&&m.phase==='over')result();if(r!=='late'&&r!=='ready'){tw=null;stack=[];last=null;}ready();hud()}else clock()}
+  else if(view==='match'&&!document.hidden&&!rep){drive(dt);const r=Match.tick(m,dt);if(r){sel=-1;bot=null;drop();said(r);if(m.mode==='pens'&&m.phase==='over')result();if(r!=='late'&&r!=='ready'){tw=null;last=null;}ready();hud()}else clock()}
   {let v=0;const w=world();if(rep?!rep.done&&rep.wait<=0:m.phase==='moving')for(let i=0;i<nB();i++)v+=Math.hypot(w.bodies[i].vx,w.bodies[i].vy);snd.slide(v/FT().power)}
   if(view==='match')roll(world().bodies[nB()]);
 }
@@ -745,9 +744,6 @@ cv.addEventListener('keydown',e=>{
   e.preventDefault();const d=dirBack(Math.cos(ka),Math.sin(ka)*K);setAim(d[0],d[1],kp)});
 
 /* ---------- buttons and panel ---------- */
-const canUndo=()=>m.mode!=='pens'&&stack.some(mine);
-const mine=p=>!foe()||p.turn===0;                             // against the computer, go back to your own last flick
-$('undo').onclick=()=>{if(!canUndo())return;let p;do p=stack.pop();while(!mine(p));shut();bot=null;m=p;m.rules=RU();last=null;rep=null;hold=0;tw=null;sel=-1;aim=null;trail=[];note='Flick undone.';ready();hud()};
 $('replay').onclick=()=>{if(!last)return;shut();wake();const w=Sim.clone(last.pre);twinTo(last.pre,w);flickW(w,last.id,last.dx,last.dy,last.p,last.T);rep={world:w,id:last.id,T:last.T,wait:.35};{const b=last.pre.bodies[last.id],d=Math.hypot(last.dx,last.dy)||1;flk={t:9,src:{x:b.x,y:b.y,dx:last.dx/d,dy:last.dy/d,p:last.p,band:teams[b.team].c1}}}trail=[];acc=0;aim=null;hud();
   setTimeout(()=>play('flick',Sim.speedFor(last?last.p:.5,T)),350)};
 $('again').onclick=()=>{if(net){net.again();return}extra=null;force='';fresh()};
@@ -757,7 +753,7 @@ let sure=false;
 const plain=()=>{sure=false;set('fsub',m.mode==='practice'?'Put every cork back':m.mode==='pens'?'Same teams, from the first kick':'Same teams, back to 0–0')};
 function pause(){if(view!=='match'||onb.on||!$('pause').hidden)return;if(ptr||aim)drop();grab=false;wake();
   const h=net?'Menu':'Paused';$('pause').setAttribute('aria-label',h);set('pzh',h);set('pzs',net?`The match with ${NAMES[1]} carries on while this is open.`:m.mode==='practice'?'Practice, no clock':`${NAMES[0]} ${m.score[0]}–${m.score[1]} ${NAMES[1]}`);plain();
-  $('undo').hidden=!!net||m.mode==='pens';$('undo').disabled=!canUndo();$('replay').disabled=!last||!!rep||m.phase==='moving';$('fresh').hidden=!!net;set('qsub',net?'Leave. You can come back to this match':m.phase==='over'||!m.started?'Leave this match':'Your match will wait for you');
+  $('replay').disabled=!last||!!rep||m.phase==='moving';$('fresh').hidden=!!net;set('qsub',net?'Leave. You can come back to this match':m.phase==='over'||!m.started?'Leave this match':'Your match will wait for you');
   $('pause').hidden=false;$('pausb').setAttribute('aria-expanded','true');cork($('pause').querySelector('.mark'));words($('pzh'));$('cont').focus({preventScroll:true});point($('pause').querySelector('.list'),$('cont'))}
 function shut(){if($('pause').hidden)return;$('pause').hidden=$('panel').hidden=true;$('pausb').setAttribute('aria-expanded','false');Flick.end($('pzh'));if(view==='match')cv.focus({preventScroll:true})}
 $('pausb').onclick=()=>$('pause').hidden?pause():shut();$('cont').onclick=shut;
