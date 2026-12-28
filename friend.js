@@ -3,7 +3,7 @@
    No drawing: index.html shows what comes out of here. */
 (function (root) {
   'use strict';
-  const S = root.Sim, P = S.PITCH, KEY = 'mineral-cork-friend';
+  const S = root.Sim, P = S.PITCH;
 
   /* ---------- the same match seen from the other side ---------- */
   const other = t => t === 0 || t === 1 ? 1 - t : t;
@@ -20,12 +20,14 @@
   const say = s => { const o = { ...s }; if ('team' in o) o.team = other(o.team); return o; };
 
   /* ---------- the line to the room ---------- */
+  // h.path: 'room' for a match, 'cup' for a tournament. h.store: where this browser remembers it, null for nowhere
   root.Friend = function (h) {
+    const KEY = h.store === undefined ? 'mineral-cork-friend' : h.store, path = h.path || 'room';
     const http = h.rooms, live = http.replace(/^http/, 'ws');
     let ws = null, room = null, wanted = false, tries = 0, timer = null, beat = null, heard = 0;
-    try { room = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* no storage */ }
+    try { room = KEY && JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* no storage */ }
     if (room && !(typeof room.code === 'string' && typeof room.key === 'string')) room = null;
-    const keep = r => { room = r; try { r ? localStorage.setItem(KEY, JSON.stringify(r)) : localStorage.removeItem(KEY); } catch (e) { /* no storage */ } };
+    const keep = r => { room = r; if (KEY) try { r ? localStorage.setItem(KEY, JSON.stringify(r)) : localStorage.removeItem(KEY); } catch (e) { /* no storage */ } };
     const secret = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
     const quiet = () => { clearTimeout(timer); clearInterval(beat); const w = ws; ws = null; if (w) { w.onopen = w.onmessage = w.onclose = null; try { w.close(1000); } catch (e) { /* closing */ } } };
     async function ask(path, method) {
@@ -34,7 +36,7 @@
     }
     function open() {
       quiet(); if (!room || !wanted) return;
-      const w = ws = new WebSocket(`${live}/room/${room.code}/ws?k=${room.key}`); heard = Date.now();
+      const w = ws = new WebSocket(`${live}/${path}/${room.code}/ws?k=${room.key}`); heard = Date.now();
       w.onopen = () => { w.send(JSON.stringify({ t: 'hello', club: h.club(), form: h.form() })); };
       w.onmessage = e => { heard = Date.now(); if (e.data === 'pong') return; let v; try { v = JSON.parse(e.data); } catch (_) { return; } if (v.t === 'state') { tries = 0; if (room.seat !== v.seat) keep({ ...room, seat: v.seat }); } h.hear(v); };
       w.onclose = e => {
@@ -57,8 +59,9 @@
 
     return {
       get room() { return room; },
-      async create() { const r = await ask('/new', 'POST'); keep({ code: r.code, key: secret(), seat: 0 }); return r.code; },
-      look: c => ask('/room/' + c),
+      async create() { const r = await ask(path === 'cup' ? '/cup/new' : '/new', 'POST'); keep({ code: r.code, key: secret(), seat: 0 }); return r.code; },
+      look: c => ask(`/${path}/${c}`),
+      sit(r) { keep(r); }, // a seat somebody else gave us, such as a match in a tournament
       take(c) { if (!room || room.code !== c) keep({ code: c, key: secret() }); },
       forget() { keep(null); },
       open() { wanted = true; tries = 0; open(); },

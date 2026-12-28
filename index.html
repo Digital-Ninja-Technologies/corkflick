@@ -126,7 +126,7 @@ textarea{font:500 17px/1.4 Barlow,system-ui,sans-serif;color:var(--ink);backgrou
 #form p{margin:0 0 14px;color:var(--soft);font-size:16px}
 #next{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px}#next label{display:flex;align-items:center;gap:8px;font-weight:600}
 /* playing a friend by link */
-#pal{display:grid;gap:12px}#pal[hidden],#pal [hidden]{display:none}#pal h2{overflow-wrap:anywhere}#pal .field{margin:0}#pal p{margin:0;color:var(--soft);font-size:17px}#pal #pst{color:var(--ink);font-weight:600}#pal ul{margin:0;padding-left:20px;display:grid;gap:6px}
+#pal{display:grid;gap:12px}#pal[hidden],#pal [hidden]{display:none!important}#pal h2{overflow-wrap:anywhere}#pal .field{margin:0}#pal p{margin:0;color:var(--soft);font-size:17px}#pal #pst{color:var(--ink);font-weight:600}#pal ul{margin:0;padding-left:20px;display:grid;gap:6px}
 #pwa{background:var(--ink);color:var(--wall)}#pwa:hover{background:#fff}#pwa,#pgo{min-height:56px;font:400 26px "Passion One",Impact,sans-serif;display:grid;place-items:center;text-decoration:none;border-radius:6px}
 #palr{display:none}.friend #palr{display:block}.friend #fresh,.friend .own{display:none}
 @container (max-width:900px) and (orientation:portrait){#pgo{position:sticky;bottom:-12px;z-index:1;box-shadow:0 0 0 8px var(--wall)}}
@@ -187,6 +187,15 @@ button.call{background:#ffd23f;color:var(--wall);border-color:#ffd23f;animation:
 }
 @container (max-width:900px) and (orientation:portrait){#acct{align-items:safe end;padding:20px;background:linear-gradient(0deg,#1c0c0afa 0,#1c0c0aeb 62%,#1c0c0a40)}#acct h2{font-size:48px}}
 @media(hover:hover){@container (max-width:900px) and (orientation:portrait){.it{padding-left:54px}}}
+/* tournaments */
+#cup [hidden]{display:none!important}#cup p{margin:0 0 10px;color:var(--soft)}#cup #cust{color:var(--ink);font-weight:600}#cup #cust:empty{display:none}#cup h3{font:400 24px/1.05 "Passion One",Impact,sans-serif;margin:24px 0 8px}
+#culink{display:grid;gap:10px;margin-bottom:18px}#culink .field{margin:0}#cuwa{background:var(--ink);color:var(--wall);min-height:56px;font:400 26px "Passion One",Impact,sans-serif;display:grid;place-items:center;text-decoration:none;border-radius:6px}#cuwa:hover{background:#fff}
+#cup .big2{color:var(--ink);font-size:18px}#cup ul{list-style:none;margin:0;padding:0}#cup li{display:flex;align-items:center;gap:10px;min-height:50px;border-bottom:1px solid var(--line)}#cup li small{color:var(--soft);font-size:15px;white-space:nowrap}
+.tm{display:flex;align-items:center;gap:8px;flex:1 1 0}.tm canvas{width:30px;height:30px;flex:none}.tm b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tm.you b{color:#ffd23f}
+#cup .tie{flex-wrap:wrap;padding:4px 0}.tie .sc{font:400 24px "Passion One",Impact,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}.tie .tm:nth-child(3){flex-direction:row-reverse;text-align:right}.tie .lost{opacity:.6}#cup .tie small{flex-basis:100%;text-align:center;white-space:normal}
+.now{display:grid;gap:8px;justify-items:start}#cup .now h3{font-size:34px;margin:0}#cup .now p{margin:4px 0 0}.now button{width:100%;text-align:left;display:grid;gap:2px;padding:10px 14px;min-height:56px}.now button b{font:400 24px/1 "Passion One",Impact,sans-serif;overflow-wrap:anywhere}.now button small{font-size:15px}.now .go b{font-size:32px}.now .cup1{width:112px;height:112px}.now label{display:flex;align-items:center;gap:12px;color:var(--soft)}
+#cup table{width:100%;border-collapse:collapse;margin:0 0 18px;table-layout:fixed}#cup caption{text-align:left;font-weight:600;padding:4px 0}#cup th{font-weight:500;color:var(--soft);font-size:15px;text-align:right;padding:4px 0}#cup th:first-child{text-align:left}#cup th:not(:first-child){width:46px}#cup td{padding:7px 0;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}#cup td:last-child{font-weight:600}#cup tr:not(.in) .tm b,#cup tr:not(.in) td{font-weight:500}#cup .in td:first-child{box-shadow:-10px 0 0 -7px #ffd23f}#cup .gone{opacity:.5}
+#cup details{border-top:1px solid var(--line)}#cup summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600}#cup summary::before{content:"";width:8px;height:8px;border:solid;border-width:0 2px 2px 0;transform:rotate(-45deg);margin:0 14px 0 4px}#cup details[open]>summary::before{transform:rotate(45deg)}#cleave{margin:22px 0 8px}
 /* what is playing, in the corner of the home screens */
 #air{display:none;position:absolute;z-index:1;top:16px;right:16px;align-items:center;gap:2px;max-width:min(300px,42cqw);padding:0 4px 0 14px;background:#1c0c0ad9;border-radius:24px}.home:not(.title) #air{display:flex}
 #air svg{width:20px;height:20px;fill:currentColor;flex:none;display:block}#air b{font-size:16px;font-weight:600;margin:0 6px 0 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#air.off b,#air.off>svg{color:var(--soft)}
@@ -209,6 +218,7 @@ button.call{background:#ffd23f;color:var(--wall);border-color:#ffd23f;animation:
  #title{gap:10px;padding-bottom:0}#title h1{font-size:min(13cqw,25cqh)}#title p{font-size:18px}#play{min-height:54px;font-size:28px;margin-top:6px}
  #menu h1{font-size:min(44px,12cqh);line-height:1;margin-bottom:6px}.list{grid-template-columns:1fr 1fr;gap:2px 12px}
  .it{min-height:56px;padding:7px 6px;align-content:start}.it b{font-size:min(25px,3.2cqw)}.it small{font-size:15px;line-height:1.2}#menu .it.main{grid-column:1/-1;padding-block:6px}#menu .it.main b{font-size:46px}#menu #resume:not([hidden]),#menu #resume:not([hidden])+#kicko{grid-column:auto}#menu #resume:not([hidden]) b,#menu #resume:not([hidden])+#kicko b{font-size:27px;line-height:1}
+ #culink{grid-template-columns:1fr auto;gap:8px;margin-bottom:12px}#culink .field{grid-column:1/-1}#cuwa{min-height:48px;font-size:22px}.now .go b{font-size:26px}#cup .now h3{font-size:28px}.now .cup1{width:72px;height:72px}#cup #cubox{clear:both}
  .bk{float:left;margin-right:6px}#home h2[tabindex]{font-size:min(32px,4.1cqw);line-height:44px;margin:0 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#home h2:not([tabindex]){margin-top:14px}
  #home .end{bottom:-12px;margin:10px -18px -12px;padding:8px 18px 10px}#home .end .go,#pwa,#pgo{min-height:48px;font-size:24px}#home .end button{min-height:48px}
  #kick .vs{margin-bottom:8px}#kick .team{grid-template-columns:auto 1fr;align-items:center;justify-items:start;text-align:left}#kick .team canvas{width:46px;height:46px}#kick .team b{font-size:21px;min-height:0}#kick .vs>span{font-size:22px}
@@ -251,6 +261,7 @@ button.call{background:#ffd23f;color:var(--wall);border-color:#ffd23f;animation:
     <button class="it main" id="kicko"><b>Kick off</b><small id="ksub"></small></button>
     <button class="it" id="playm"><b>More ways to play</b><small>Penalties, two players, training</small></button>
     <button class="it" id="mate" hidden><b>Play a friend</b><small>Send them a link</small></button>
+    <button class="it" id="cupb" hidden><b>Tournament</b><small id="cusub"></small></button>
     <button class="it" id="minem"><b>My team</b><small id="msub"></small></button>
     <button class="it" id="morem"><b>Settings</b><small>Sounds, view and feedback</small></button>
    </div>
@@ -329,6 +340,13 @@ button.call{background:#ffd23f;color:var(--wall);border-color:#ffd23f;animation:
    <p id="pst" role="status"></p>
    <ul id="phow"><li>Press one of your corks, pull back, then let go to flick it.</li><li>Knock the ball into the far goal.</li><li>Press Call set before you shoot, or the goal won’t count.</li></ul>
   </form>
+  <div id="cup" hidden>
+   <button type="button" class="bk" data-back>Back</button><h2 id="cuh" tabindex="-1">Tournament</h2>
+   <p id="cust" role="status"></p>
+   <div id="culink"><div class="field"><label for="culk">Send this link to everybody</label><input type="text" id="culk" readonly></div><a class="go" id="cuwa" target="_blank" rel="noopener">Send on WhatsApp</a><button type="button" id="cucopy">Copy link</button></div>
+   <div id="cubox"></div>
+   <div class="end" id="cuend"><button class="go" id="custart">Start the tournament</button></div>
+  </div>
   <form id="feed" hidden autocomplete="off">
    <button type="button" class="bk" data-back>Back</button><h2 tabindex="-1">Send feedback</h2>
    <fieldset class="picks" id="fkind"><legend>What is it?</legend></fieldset>
@@ -400,7 +418,7 @@ button.call{background:#ffd23f;color:var(--wall);border-color:#ffd23f;animation:
   <h2>Keyboard</h2><p>Click the pitch first. Q and E choose a cap, left and right turn the aim (hold Shift for fine steps), up and down set power, Enter flicks, Esc cancels. S calls set; then the arrows move the keeper and Enter is Ready. P pauses.</p>
  </aside>
 </main>
-<script src="sim.js"></script><script src="match.js"></script><script src="ai.js"></script><script src="looks.js"></script><script src="sounds.js"></script><script src="menu.js"></script><script src="onboard.js"></script><script src="friend.js"></script><script src="account.js"></script>
+<script src="sim.js"></script><script src="match.js"></script><script src="ai.js"></script><script src="looks.js"></script><script src="sounds.js"></script><script src="menu.js"></script><script src="onboard.js"></script><script src="friend.js"></script><script src="cup.js"></script><script src="tournament.js"></script><script src="account.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),P=Sim.PITCH,TAU=Math.PI*2,NAMES=['Orange','Blue'],L=Looks;
@@ -713,6 +731,7 @@ function hud(){
   const end=m.phase==='over',won=end&&prize;$('tip').hidden=!(extra||won);$('uc').hidden=$('uw').hidden=!won;
   if(won){const g=$('uc').getContext('2d');g.setTransform(1,0,0,1,150,150);g.clearRect(-150,-150,300,300);L.capBrand(g,156,won);set('tip',`You won the ${won.name} cork.`)}
   else if(net&&end){$('tip').hidden=false;set('tip',net.tip())}
+  $('again').hidden=!!(net&&net.tie);set('leave',net&&net.tie?'Back to the tournament':'Home');
   if(end)nextForms();else $('next').hidden=true;
   if(!won&&!(net&&end)&&extra&&end)set('tip','That was your first match. Longer matches, tougher opponents and more pitches are waiting on the home screen.')}
 
@@ -756,13 +775,13 @@ cv.addEventListener('keydown',e=>{
 $('replay').onclick=()=>{if(!last)return;shut();wake();const w=Sim.clone(last.pre);twinTo(last.pre,w);flickW(w,last.id,last.dx,last.dy,last.p,last.T);rep={world:w,id:last.id,T:last.T,wait:.35};{const b=last.pre.bodies[last.id],d=Math.hypot(last.dx,last.dy)||1;flk={t:9,src:{x:b.x,y:b.y,dx:last.dx/d,dy:last.dy/d,p:last.p,band:teams[b.team].c1}}}trail=[];acc=0;aim=null;hud();
   setTimeout(()=>play('flick',Sim.speedFor(last?last.p:.5,T)),350)};
 $('again').onclick=()=>{if(net){net.again();return}extra=null;force='';fresh()};
-$('leave').onclick=$('quit').onclick=()=>go('home');
+$('leave').onclick=$('quit').onclick=()=>{const t=net&&net.tie;go('home');if(t)cupShow()};
 /* the pause menu holds everything that isn't Call set. A friend match can't be stopped, so there it is only a menu. */
 let sure=false;
 const plain=()=>{sure=false;set('fsub',m.mode==='practice'?'Put every cork back':m.mode==='pens'?'Same teams, from the first kick':'Same teams, back to 0–0')};
 function pause(){if(view!=='match'||onb.on||!$('pause').hidden)return;if(ptr||aim)drop();grab=false;wake();
   const h=net?'Menu':'Paused';$('pause').setAttribute('aria-label',h);set('pzh',h);set('pzs',net?`The match with ${NAMES[1]} carries on while this is open.`:m.mode==='practice'?'Practice, no clock':`${NAMES[0]} ${m.score[0]}–${m.score[1]} ${NAMES[1]}`);plain();
-  $('replay').disabled=!last||!!rep||m.phase==='moving';$('fresh').hidden=!!net;set('qsub',net?'Leave. You can come back to this match':m.phase==='over'||!m.started?'Leave this match':'Your match will wait for you');
+  $('replay').disabled=!last||!!rep||m.phase==='moving';$('fresh').hidden=!!net;$('quit').querySelector('b').textContent=net&&net.tie?'Tournament':'Main menu';set('qsub',net?'Leave. You can come back to this match':m.phase==='over'||!m.started?'Leave this match':'Your match will wait for you');
   $('pause').hidden=false;$('pausb').setAttribute('aria-expanded','true');cork($('pause').querySelector('.mark'));words($('pzh'));$('cont').focus({preventScroll:true});point($('pause').querySelector('.list'),$('cont'))}
 function shut(){if($('pause').hidden)return;$('pause').hidden=$('panel').hidden=true;$('pausb').setAttribute('aria-expanded','false');Flick.end($('pzh'));if(view==='match')cv.focus({preventScroll:true})}
 $('pausb').onclick=()=>$('pause').hidden?pause():shut();$('cont').onclick=shut;
@@ -796,10 +815,10 @@ const pic=(w,h=w)=>{const k=mk(w,h);k.setAttribute('aria-hidden','true');return 
 function menu(){
   dress(club);picks('levels',[['easy','Easy'],['medium','Medium'],['hard','Hard']],opt.level,(l,v,n)=>l.append(n),v=>{opt.level=v;$('level').value=v;save()});
   corks();
-  $('resume').hidden=!m.started||m.phase==='over';set('rsub',`The score is ${m.score[0]}–${m.score[1]}`);
+  if(tour)cupSub();$('resume').hidden=!m.started||m.phase==='over';set('rsub',`The score is ${m.score[0]}–${m.score[1]}`);
   const b=L.brandOf(club.brand);set('ksub',`${NAMES[1]}, ${opt.level}`);set('o1',NAMES[1]);set('msub',club.name);set('csub',b?b.name:club.brand==='mix'?'Mixed bag of brands':'Your own cork');if(acct){set('acbt',acct.on?'Your progress is saved':'Save your progress');set('asub',acct.on?(acct.name?`Signed in as ${acct.name}`:'Signed in with Google'):'Free, with your Google account')}for(const e of document.querySelectorAll('.pn'))e.textContent=theme().name;for(const k of document.querySelectorAll('.mark'))cork(k)}
 /* Getting about: one screen at a time, and Back always goes to the one before. */
-const PAGES=['menu','kick','modes','mine','more','corkp','pitchp','teams','form','club','feed','pal','setup'];let way=[['menu']];
+const PAGES=['menu','kick','modes','mine','more','corkp','pitchp','teams','form','club','feed','pal','cup','setup'];let way=[['menu']];
 const cork=k=>{const g=k.getContext('2d'),z=k.width/2;g.setTransform(1,0,0,1,z,z);g.clearRect(-z,-z,2*z,2*z);const b=L.brandOf(club.brand);b?L.capBrand(g,z*.96,b):L.capFace(g,z*.96,{...club,brand:'club'},7,1)};
 const words=(el,o)=>{if(!el||calm)return 0;play('flick',.25);return Flick.flick(el,{calm,cork,...o})};
 function only(id){for(const p of PAGES)$(p).hidden=p!==id;$('home').scrollTop=0;if(view==='home'&&$('title').hidden)words($(id).querySelector('h1,h2'));const l=$(id).querySelector('.list');if(l)point(l,l.querySelector('.it:not([hidden])'))}
@@ -843,7 +862,7 @@ function formAsk(t){forWho=t;const two=forFoe==='two';set('fh',two?`${NAMES[t]},
 $('form').onsubmit=e=>{e.preventDefault();if(forFoe==='two'&&!forWho){formAsk(1);words($('fh'));return}begin(forFoe,'match')};
 $('fcan').onclick=()=>{if(forWho){formAsk(0);words($('fh'));return}theirs='';goBack();rest()};
 // after full time: the formation for the next match
-function nextForms(){const el=$('next'),off=m.mode!=='match'||!!extra;el.hidden=off;if(off)return;const sides=!net&&opt.foe==='two'?[0,1]:[0],n=net?8:size(),k=sides.join()+n+NAMES.join('|')+!!net;if(el.dataset.k===k){for(const s of el.querySelectorAll('select'))s.value=Sim.formOr(n,opt[s.name]);return}
+function nextForms(){const el=$('next'),off=m.mode!=='match'||!!extra||!!(net&&net.tie);el.hidden=off;if(off)return;const sides=!net&&opt.foe==='two'?[0,1]:[0],n=net?8:size(),k=sides.join()+n+NAMES.join('|')+!!net;if(el.dataset.k===k){for(const s of el.querySelectorAll('select'))s.value=Sim.formOr(n,opt[s.name]);return}
   el.dataset.k=k;el.replaceChildren(...sides.map(t=>{const l=document.createElement('label'),s=document.createElement('select');s.name=(t?'g':'f')+n;l.append(sides.length>1?NAMES[t]:'Your formation',s);for(const f of Object.keys(Sim.formsOf(n)))s.add(new Option(`${f} ${STYLE[f]}`,f));s.value=Sim.formOr(n,opt[s.name]);s.onchange=()=>{opt[s.name]=s.value;save();if(net&&net.votes[net.seat])net.again()};return l}))}
 const drawn={};
 function pitches(id='pitches'){if(drawn[id]){for(const r of $(id).querySelectorAll('input'))r.checked=r.value===opt.pitch;return}drawn[id]=true;const S0=theme().id;picks(id,L.PITCHES.map(p=>[p.id,p.name]),S0,(l,v,n)=>{const k=new Image(352,220),t=document.createElement('span'),d=document.createElement('small');k.alt='';k.src='tex/t-'+v+'.webp';t.textContent=n;d.textContent=L.PITCHES.find(p=>p.id===v).place;t.append(d);l.append(k,t)},v=>{opt.pitch=v;save();around();if(gl)gl.setPlace(v).catch(()=>{});layout()})}
@@ -880,19 +899,21 @@ function stepW(w,F,ev,judge){const c=twin.get(w);if(!c)return Sim.step(w,F,ev,ju
   const e=[],go=Sim.step(c,F,e,judge),v=FR.world(c),n=(w.bodies.length-1)/2,mineOf=b=>b&&w.bodies[FR.turnId(c.bodies.indexOf(b),n)];
   w.bodies.forEach((b,i)=>Object.assign(b,v.bodies[i]));for(const k of['lastTouch','by','cover','result'])w[k]=v[k];
   for(const x of e)ev.push({...x,x:P.L-x.x,y:P.W-x.y,a:mineOf(x.a),b:mineOf(x.b)});return go}
-const invite=(q=>ROOMS&&!window.claude&&/^[a-z0-9]{10}$/.test(q||'')?q:'')(new URLSearchParams(location.search).get('play'));
-const pal=ROOMS&&!window.claude?FR({rooms:ROOMS,club:()=>club,form:()=>Sim.formOr(8,opt.f8),hear:v=>net&&net.hear(v),lost(){if(net){net.line=false;if(ptr)drop();if(view==='match')hud();else palWait()}},ended(why){if(net)go('home');palBad(why)}}):null;
-function friendly(){
+const linked=k=>(q=>ROOMS&&!window.claude&&/^[a-z0-9]{10}$/.test(q||'')?q:'')(new URLSearchParams(location.search).get(k)),invite=linked('play'),cupInvite=linked('cup');
+const lineTo=o=>ROOMS&&!window.claude?FR({rooms:ROOMS,club:()=>club,form:()=>Sim.formOr(8,opt.f8),hear:v=>net&&net.hear(v),lost(){if(net){net.line=false;if(ptr)drop();if(view==='match')hud();else palWait()}},...o}):null;
+const pal=lineTo({ended(why){if(net)go('home');palBad(why)}});
+// line: the way to the match room. tie: the match of a tournament it belongs to, { id, name, foe }, or null
+function friendly(line=pal,tie=null){
   const before={m:safe,last},box=[];let pull=null,asked=0,mine=false,theirs=false;
-  const me={line:false,on:[false,false],clubs:[null,null],votes:[false,false],seat:0,after:null,foe:null,get theirs(){return theirs},
+  const me={tie,line:false,on:[false,false],clubs:[null,null],votes:[false,false],seat:0,after:null,foe:null,get theirs(){return theirs},
     here:()=>me.line&&me.on[1-me.seat],
     waiting:()=>!me.here()||asked>0||!!pull||box.length>0||(m.phase==='aim'?m.turn===1:m.phase==='set'&&m.turn===0),
     say(){return m.phase==='over'?'':!me.line?'No signal. Trying to reconnect.':!me.on[1-me.seat]?`${NAMES[1]} are away. The match waits until they come back.`:''},
-    tip(){return !me.line?'No signal. Trying to reconnect.':me.votes[me.seat]?`Waiting for ${NAMES[1]} to say yes.`:me.votes[1-me.seat]?`${NAMES[1]} want to play again.`:!me.on[1-me.seat]?`${NAMES[1]} have left.`:''},
-    ask(v){if(!me.here()||!pal.send(v))return false;asked=4;hud();return true},
+    tip(){return tie?m.winner===0?'Well played. Your win is in the table.':'The result is in the tournament.':!me.line?'No signal. Trying to reconnect.':me.votes[me.seat]?`Waiting for ${NAMES[1]} to say yes.`:me.votes[1-me.seat]?`${NAMES[1]} want to play again.`:!me.on[1-me.seat]?`${NAMES[1]} have left.`:''},
+    ask(v){if(!me.here()||!line.send(v))return false;asked=4;hud();return true},
     keeper(){if(asked>0||m.turn!==1||m.phase!=='set')return;const k=m.world.bodies[0],s=me.seat;me.ask({t:'ready',x:s?P.L-k.x:k.x,y:s?P.W-k.y:k.y})},
-    again(){if(pal.send({t:'again',form:Sim.formOr(8,opt.f8)}))me.votes[me.seat]=true;hud()},
-    flick(id,dx,dy,p){const s=me.seat;me.after=null;mine=me.here()&&pal.send({t:'flick',f:s?{id:FR.turnId(id,nB()/2),dx:-dx,dy:-dy,p}:{id,dx,dy,p}});return mine},
+    again(){if(!tie&&line.send({t:'again',form:Sim.formOr(8,opt.f8)}))me.votes[me.seat]=true;hud()},
+    flick(id,dx,dy,p){const s=me.seat;me.after=null;mine=me.here()&&line.send({t:'flick',f:s?{id:FR.turnId(id,nB()/2),dx:-dx,dy:-dy,p}:{id,dx,dy,p}});return mine},
     start(id,dx,dy,p){const c=twin.get(m.world);if(c){c.fouls=m.world.fouls;Sim.flick(c,FR.turnId(id,nB()/2),-dx,-dy,p,FT())}},
     settle(){const a=me.after;me.after=null;mine=false;adopt(a.m);return me.seat?FR.say(a.say):a.say},
     hear(v){
@@ -917,18 +938,18 @@ function friendly(){
       if(!me.here()||!m.started||m.phase==='over')return;
       if(m.phase==='aim'){if(m.rules.minutes&&!m.golden)m.clock=Math.max(0,m.clock-dt);m.turnLeft=Math.max(0,(m.turnLeft??m.rules.turnSeconds)-dt)}
       else{m.turnLeft=Math.max(0,m.turnLeft-dt);if(m.turnLeft===0&&m.turn===1&&!asked)me.keeper()}},
-    leave(){net=null;pal.close();document.body.classList.remove('friend');m=before.m;last=null;rep=null;hold=0;tw=null;sel=-1;aim=null;trail=[];note='';if(gl)gl.touch();ready();dress(club);if(location.search)history.replaceState(null,'',location.pathname)}};
+    leave(){net=null;line.close();if(tie)cupL.send({t:'idle'});document.body.classList.remove('friend');m=before.m;last=null;rep=null;hold=0;tw=null;sel=-1;aim=null;trail=[];note='';if(gl)gl.touch();ready();dress(club);if(location.search)history.replaceState(null,'',location.pathname)}};
   function adopt(s){m=me.seat?FR.match(s):Match.copy(s);if(me.seat)twin.set(m.world,Sim.clone(s.world));if(gl)gl.touch();ready()}
   function who(c){me.clubs=c;const o=c[1-me.seat],t=o?L.clean(o):null,k=JSON.stringify(t);if(!t||me.key===k)return;me.key=k;t.friend=true;t.alt=[t.c2,...L.COLOURS.map(c=>c[0])].find(c=>L.gap(c,club.c1)>=170);if(t.name===club.name)t.name=t.name.slice(0,16)+' 2';me.foe=t;dress(club)}
-  function enter(){if(view==='match')return;if(!me.clubs[0]||!me.clubs[1]){palWait();return}document.body.classList.add('friend');go('match');cv.focus({preventScroll:true});if(!m.started){play('whistle',2);banner('Match on!')}}
+  function enter(){if(view==='match')return;if(!me.clubs[0]||!me.clubs[1]||tie&&!m.started&&!me.on.every(Boolean)){palWait();return}document.body.classList.add('friend');go('match');cv.focus({preventScroll:true});if(!m.started){play('whistle',2);banner(tie?tie.name+'!':'Match on!')}}
   return me}
 const palLink=()=>location.origin+location.pathname+'?play='+pal.room.code;
-function palPage(o){if(!$('title').hidden)$('title').hidden=true;const was=$('pah').textContent,shut=$('pal').hidden;Flick.end($('pah'));set('pah',o.h);if(shut){way=[['menu'],['pal','mate']];only('pal')}else if(was!==o.h)words($('pah'));set('pat',o.p||'');$('pat').hidden=!o.p;$('pnf').hidden=!o.name;$('pform').hidden=!o.form;if(o.form){const see=()=>{show=Sim.newWorld(8,'double',[opt.f8]);if(gl)gl.touch()};formPicks('pform',0,8,see);see()}$('plf').hidden=$('pwa').hidden=$('pcopy').hidden=!o.link;$('pgo').hidden=!o.go;set('pgo',o.go||'');$('pgo').disabled=!!o.busy;$('pold').hidden=!o.old;$('phow').hidden=!o.how;set('pst',o.st||'');$('pst').hidden=!o.st;palGo=o.on||null}
+function palPage(o){if(!$('title').hidden)$('title').hidden=true;const was=$('pah').textContent,shut=$('pal').hidden;Flick.end($('pah'));set('pah',o.h);if(shut){way=o.way||[['menu'],['pal',o.from||'mate']];only('pal')}else if(was!==o.h)words($('pah'));set('pat',o.p||'');$('pat').hidden=!o.p;$('pnf').hidden=!o.name;$('pform').hidden=!o.form;if(o.form){const see=()=>{show=Sim.newWorld(8,'double',[opt.f8]);if(gl)gl.touch()};formPicks('pform',0,8,see);see()}$('plf').hidden=$('pwa').hidden=$('pcopy').hidden=!o.link;$('pgo').hidden=!o.go;set('pgo',o.go||'');$('pgo').disabled=!!o.busy;$('pold').hidden=!o.old;$('phow').hidden=!o.how;set('pst',o.st||'');$('pst').hidden=!o.st;palGo=o.on||null}
 let palGo=null;$('pal').onsubmit=e=>{e.preventDefault();wake();wide();if(palGo)palGo()};
 function palStart(){palPage({h:'Play a friend by link',p:'You each play on your own phone. Make a link and send it to your friend. The match starts when they open it.',go:'Make a match link',form:true,old:!!pal.room,on:palMake})}
 async function palMake(){palPage({h:'Play a friend by link',go:'Making your link…',busy:true});try{await pal.create();if($('pal').hidden)return;palEnter()}catch(e){if(!$('pal').hidden)palPage({h:'Play a friend by link',st:'We couldn’t make a link. Check your connection, then try again.',go:'Try again',old:!!pal.room,on:palMake})}}
 function palEnter(){if(net)net.leave();net=friendly();palWait();pal.open()}
-function palWait(){if(!net||view==='match')return;const host=pal.room&&pal.room.seat===0;
+function palWait(){if(!net||view==='match')return;if(net.tie){const t=net.tie,h=net.line&&cup&&cup.players[t.foe].on;palPage({h:`${t.name}: ${tour.names[t.foe]}`,way:[['menu'],['cup','cupb'],['pal','pl'+t.id]],p:net.line?'The match starts by itself when you are both here. Keep this page open.':'',st:!net.line?'Connecting…':h?`${tour.names[t.foe]} are online. Waiting for them to come in.`:`${tour.names[t.foe]} are not online now. Tell them you are waiting.`});return}const host=pal.room&&pal.room.seat===0;
   if(!host){palPage({h:'Joining the match',st:net.line?'Waiting for the other player.':'Connecting…'});return}
   const u=palLink();palPage({h:'Send this link to your friend',link:true,st:net.line?'Waiting for your friend to join. The match starts by itself.':'Connecting…'});$('plink').value=u;$('pwa').href='https://wa.me/?text='+encodeURIComponent('Come and play cork football against me on Mineral Cork: '+u);set('pcopy','Copy link')}
 async function palInvite(){
@@ -942,6 +963,47 @@ function palBad(why){if(why==='elsewhere')palPage({h:'This match is open somewhe
 $('mate').hidden=!pal;$('mate').onclick=palStart;$('pold').onclick=()=>{wake();palEnter()};
 $('pcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('plink').value);set('pcopy','Copied')}catch(e){$('plink').focus();$('plink').select()}};$('plink').onfocus=e=>e.target.select();
 $('pback').onclick=()=>{if(net)net.leave();if(location.search)history.replaceState(null,'',location.pathname);goBack();rest()};
+
+/* ---------- tournaments, by link ---------- */
+// cupL is the line to the tournament, tieL the one to the match being played in it
+let cup=null,cupUp=false,cupMsg='';
+const tieL=lineTo({store:null,ended(why){if(net&&net.tie){go('home');cupMsg=why==='elsewhere'?'That match is open somewhere else.':'That match has closed. You can open it again.';cupShow()}}});
+const cupL=lineTo({store:'mineral-cork-cup',path:'cup',hear:cupHear,lost(){cupUp=false;cupDraw();if(net&&net.tie)palWait()},ended(why){cup=null;cupUp=false;const here=!$('cup').hidden;if(net&&net.tie){go('home');cupBad(why)}else if(view==='home'&&(here||cupWant))cupBad(why);menu()}});
+let cupWant=false;                                                       // true from asking to come in until the room answers
+const tour=ROOMS&&!window.claude?Tournament({box:$('cubox'),play:cupPlay,claim:id=>cupL.send({t:'claim',id}),remove:p=>cupL.send({t:'remove',p}),leave:cupLeave,
+  form(){const l=document.createElement('label'),s=document.createElement('select');l.append('Your formation',s);for(const f of Object.keys(Sim.formsOf(8)))s.add(new Option(`${f} ${STYLE[f]}`,f));s.id='cuform';s.value=Sim.formOr(8,opt.f8);s.onchange=()=>{opt.f8=s.value;save()};return l}}):null;
+const cupLink=()=>location.origin+location.pathname+'?cup='+cupL.room.code;
+function cupHear(v){
+  if(v.t==='go'){if(net&&net.tie&&net.tie.id===v.id||view==='match'||!cup)return;const g=cup.cup.games[v.id];tieL.sit({code:v.room,key:cupL.room.key,seat:v.seat});net=friendly(tieL,{id:v.id,name:Tournament.round(g),foe:Tournament.other(g,cup.seat)});palWait();tieL.open();return}
+  if(v.t!=='state')return;cup=v;cupUp=true;cupWant=false;const t=net&&net.tie;
+  if(t){const g=v.cup.games[t.id];
+    if(g.w!==null&&!(view==='match'&&m.phase==='over')){if(g.walk){const n=tour.names[t.foe];go('home');cupMsg=g.w===v.seat?`${n} have left. The win is yours, 3–0.`:'This match was given to the other side.';cupDraw();cupShow();return}}
+    else if(g.w===null&&v.players[v.seat].at!==t.id)cupL.send({t:'play',id:t.id})}
+  cupDraw();if(t&&view!=='match')palWait();if(view==='home')cupSub()}
+function cupSub(){$('cupb').hidden=!tour;if(!tour)return;const c=cup&&cup.cup;set('cusub',!cupL.room?'4 to 16 players, one link':!c?'Carry on with your tournament':c.champ!==null?`${tour.names[c.champ]} won it`:Cup.open(c,cup.seat).length?'You have a match to play':'Carry on with your tournament')}
+function cupDraw(){if(!tour)return;const c=cup&&cup.cup,host=cup&&cup.seat===cup.host;
+  set('cust',!cupUp?'Connecting…':cupMsg);$('culink').hidden=!cup||!!c;$('cuend').hidden=!cup||!!c||!host;if(!cup){tour.clear();return}
+  $('custart').disabled=!cupUp||cup.players.length<Cup.MIN||!cup.players.every(p=>p.club);if(!c&&cupL.room){const u=cupLink();$('culk').value=u;$('cuwa').href='https://wa.me/?text='+encodeURIComponent('Join my cork football tournament on Mineral Cork: '+u)}
+  tour.show(cup)}
+function cupShow(){cupDraw();if($('cup').hidden){way=[['menu'],['cup','cupb']];only('cup')}$('cuh').focus({preventScroll:true})}
+function cupEnter(){if(net)net.leave();cupMsg='';cupWant=true;set('cucopy','Copy link');if(!cupUp)cupL.open();cupShow()}
+function cupPlay(id){cupMsg='';wake();wide();if(net)net.leave();cupL.send({t:'play',id})}
+function cupLeave(){if(!cupL.send({t:'leave'})&&!cupUp){cupMsg='No signal. Try again when you are connected.';cupDraw();return}cupL.close();cupL.forget();cup=null;cupUp=false;tour.clear();if(location.search)history.replaceState(null,'',location.pathname);home()}
+// a team needs a name of its own before it goes into a table
+const cupName=()=>{if($('pnf').hidden)return true;const v=$('pname').value.trim();if(!v){set('pst','Type a team name first.');$('pst').hidden=false;$('pname').focus();return false}if(v!==club.name){club=L.clean({...club,name:v,short:L.shorten(v)});save();dress(club)}return true};
+const cupField=()=>{$('pname').value=club.name===L.HOME.name?'':club.name;$('pname').placeholder='Type a team name'};
+function cupNew(){cupField();palPage({h:'Start a tournament',from:'cupb',p:'For 4 to 16 players, each on their own phone. Four go straight to the semi-finals. With more, you play in groups first. Matches can be spread over several days.',name:true,go:'Make a tournament link',on:cupMake})}
+async function cupMake(){if(!cupName())return;palPage({h:'Start a tournament',from:'cupb',go:'Making your link…',busy:true});try{await cupL.create();if($('pal').hidden)return;cupEnter()}catch(e){if(!$('pal').hidden)palPage({h:'Start a tournament',from:'cupb',st:'We couldn’t make a link. Check your connection, then try again.',go:'Try again',on:cupMake})}}
+async function cupAsk(){const from='cupb';
+  if(cupL.room&&cupL.room.code===cupInvite){palPage({h:'You are in this tournament',from,go:'Open the tournament',on:cupEnter});$('pgo').focus({preventScroll:true});return}
+  palPage({h:'You are invited to a tournament',from,st:'Looking for it…'});let r;try{r=await cupL.look(cupInvite)}catch(e){palPage({h:'You are invited to a tournament',from,st:'We couldn’t reach it. Check your connection, then try again.',go:'Try again',on:cupAsk});return}
+  if(r.state!=='open'){cupBad(r.state);return}
+  cupField();palPage({h:`${r.host?L.clean(r.host).name:'Your friend'} invite you to a tournament`,from,p:`${r.count} ${r.count===1?'player is':'players are'} in so far.${cupL.room?' You are already in another tournament on this device. Joining this one leaves that one behind.':''}`,name:true,how:true,go:'Join the tournament',on(){if(!cupName())return;cupL.close();cup=null;cupUp=false;tour.clear();cupL.take(cupInvite);cupEnter()}});$('pah').focus({preventScroll:true})}
+function cupBad(why){cupWant=false;const from='cupb',o={from,go:'Start a tournament',on:cupNew};
+  if(why==='elsewhere')palPage({h:'This tournament is open somewhere else',from,p:'You opened it in another tab or window.',go:'Use it here',on:cupEnter});
+  else palPage({...o,...{started:{h:'This tournament has started',p:'Nobody can join after the draw. You can start one of your own.'},full:{h:'This tournament is full',p:`It already has ${Cup.MAX} players. You can start one of your own.`},left:{h:'You are no longer in this tournament',p:'The organiser removed your team.'}}[why]||{h:'This tournament has ended',p:'A tournament link stops working a week after the last match.'}})}
+$('cupb').onclick=()=>{wake();cupL.room?cupEnter():cupNew()};$('custart').onclick=()=>{wake();cupL.send({t:'start'})};
+$('cucopy').onclick=async()=>{try{await navigator.clipboard.writeText($('culk').value);set('cucopy','Copied')}catch(e){$('culk').focus();$('culk').select()}};$('culk').onfocus=e=>e.target.select();
 
 const KEPT=['won','champ','rival','level','pitch','f8','f11','g8','g11'];
 /* ---------- first visit: see onboard.js ---------- */
@@ -966,13 +1028,13 @@ if(GOOGLE&&ROOMS&&!window.claude){acct=Account({rooms:ROOMS,google:GOOGLE,words,
 
 /* ---------- start ---------- */
 const hot=window.claude&&window.claude.hot;
-const start=d=>{if(d&&d.m&&d.m.world&&d.m.world.bodies.length>16&&d.m.phase!=='moving'){m=d.m;m.rules={...R};ready();if(d.view==='match')view='match'}fill();menu();go(view);if(view==='home'){if(invite)palInvite();else onb.title()}requestAnimationFrame(frame);if(document.fonts)document.fonts.load('700 20px "Passion One"').then(()=>{layout();menu()},()=>{})};
+const start=d=>{if(d&&d.m&&d.m.world&&d.m.world.bodies.length>16&&d.m.phase!=='moving'){m=d.m;m.rules={...R};ready();if(d.view==='match')view='match'}fill();menu();go(view);if(view==='home'){if(invite)palInvite();else if(cupInvite)cupAsk();else onb.title()}requestAnimationFrame(frame);if(document.fonts)document.fonts.load('700 20px "Passion One"').then(()=>{layout();menu()},()=>{})};
 let seen=[0,0];new ResizeObserver(()=>{const w=cv.clientWidth,h=cv.clientHeight;if(ptr&&(Math.abs(w-seen[0])>2||Math.abs(h-seen[1])>60))drop();seen=[w,h];layout()}).observe(cv);
 const flat=()=>{glDead=true;layout()};
 {const s=document.createElement('script');s.src='view3d.js';s.onerror=flat;s.onload=async()=>{try{if(document.fonts)await document.fonts.load('700 20px "Passion One"').catch(()=>{});
   const g=await View3D.create($('c3'),{base:'tex/',face:(k,z,t,n)=>{k.translate(z/2,z/2);L.capPrint(k,z/2,teams[t],n)},ads:L.floorAds,banners:L.BANNERS.map(b=>(k,w,h)=>{k.translate(w/2,h/2);L.adPanel(k,w,h,b);k.strokeStyle=b.k;k.lineWidth=10;k.strokeRect(14-w/2,14-h/2,w-28,h-28)})});await g.setPlace(theme().id);$('c3').addEventListener('webglcontextlost',e=>{e.preventDefault();gl=null;flat()});gl=g;gl.setPlace(theme().id);layout()}catch(e){console.warn('3D view',e);flat()}};document.head.append(s)}
 if(hot&&hot.snapshot)hot.snapshot(()=>({m:safe,view:onb.on||extra?'home':view}));
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
-window.__mc={get net(){return net},pal,twin,snd,onb,said:snd.said,get clips(){return Object.fromEntries(snd.loaded.filter(k=>k.startsWith("voice/")).map(k=>[k,1]))},get m(){return m},set m(v){m=v;hud()},at,get S(){return S},get rep(){return rep},get bot(){return bot},get view(){return view},opt,get gl(){return gl}};
+window.__mc={get net(){return net},pal,cupL,get cup(){return cup},twin,snd,onb,said:snd.said,get clips(){return Object.fromEntries(snd.loaded.filter(k=>k.startsWith("voice/")).map(k=>[k,1]))},get m(){return m},set m(v){m=v;hud()},at,get S(){return S},get rep(){return rep},get bot(){return bot},get view(){return view},opt,get gl(){return gl}};
 }
 </script></body></html>

@@ -25,6 +25,8 @@ The game itself has no server and no accounts. Clubs, settings and players' own 
 | `sounds.js` | Sound playback and the Sounds page |
 | `onboard.js` | First visit: title, team set-up, training lessons, prize cork and first match |
 | `menu.js` | The word animation: a cork flicks the letters into place |
+| `cup.js` | Tournament rules: draw, groups, tables, knockout rounds |
+| `tournament.js` | Draws the tournament page |
 | `account.js` | Optional Google sign-in that saves the team and corks online |
 | `privacy.html` | What the save keeps, and how to delete it |
 | `view3d.js` | **Built file.** Edit `source/view3d.js`, then run `npm run build` |
@@ -68,3 +70,18 @@ Each side picks a formation before a match and keeps it until full time. The lin
 - Then set `ROOMS` in `index.html` to its address. While `ROOMS` is blank, the "Play a friend by link" button stays hidden.
 - Only `https://corkflick.vercel.app` may use the room. To test on your own computer, run `npx wrangler dev --var EXTRA_SITES:http://localhost:8000` and set `ROOMS` to `http://localhost:8787`.
 - If you change `sim.js` or `match.js`, put the room online again so both sides agree.
+
+## Tournaments
+
+4 to 16 players join by one link. Four go straight to the semi-finals. With more there is a group stage first:
+
+| Players | Groups | Through to |
+| --- | --- | --- |
+| 5 | One | First four to the semi-finals |
+| 6 to 8 | Two | First two to the semi-finals |
+| 9 to 11 | Three | First two, and the two best thirds, to the quarter-finals |
+| 12 to 16 | Four | First two to the quarter-finals |
+
+Group matches can end in a draw. Knockout matches go to next goal wins. A player who leaves gives their remaining matches away 3-0, and a player who has not been seen for 24 hours can be claimed against. A tournament is kept for a week after it was last used.
+
+`cup.js` holds the rules and `rooms/cup.js` is the online room for a tournament, one Durable Object each. Every match is an ordinary match room that reports its score back. If you change `cup.js`, put the room online again.

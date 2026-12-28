@@ -1,11 +1,11 @@
 {
-  // Match rooms for playing a friend, and saved progress for players who sign in. Deploy with: npx wrangler deploy
+  // Match rooms for playing a friend, tournaments, and saved progress for players who sign in. Deploy with: npx wrangler deploy
   "name": "corkflick-rooms",
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
-  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "PLAYERS", "class_name": "Player" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }, { "tag": "v2", "new_sqlite_classes": ["Player"] }],
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "PLAYERS", "class_name": "Player" }, { "name": "CUPS", "class_name": "Cup" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }, { "tag": "v2", "new_sqlite_classes": ["Player"] }, { "tag": "v3", "new_sqlite_classes": ["Cup"] }],
   // The Google client ID of the game. Not a secret. Without it nobody can sign in.
   "vars": { "GOOGLE_ID": "" }
 }

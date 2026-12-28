@@ -9,13 +9,14 @@ export const GRACE = 1500;   // a move sent in the last moment still counts, eve
 const PULL = 1100;           // the other phone shows the pull-back before the flick, so its clock starts later
 const num = v => typeof v === 'number' && Number.isFinite(v);
 
-export const start = (games, form) => { const m = M.newMatch({}, 'match', form); m.turn = games % 2; return m; };
+// rules: only what differs from a standard match, such as { draw: 'draw' } in a tournament's groups
+export const start = (games, form, rules) => { const m = M.newMatch(rules || {}, 'match', form); m.turn = games % 2; return m; };
 
 export class Game {
   // since: when the clock last started running, null while the match is waiting for somebody
   // form: the formation each player asked for
-  constructor(saved) { this.form = saved && saved.form || [0, 1].map(() => S.formOr(M.RULES.caps)); this.m = saved ? saved.m : start(0, this.form); this.games = saved ? saved.games : 0; this.since = saved ? saved.since : null; }
-  save() { return { m: this.m, form: this.form, games: this.games, since: this.since }; }
+  constructor(saved, rules) { this.rules = saved ? saved.rules : rules; this.form = saved && saved.form || [0, 1].map(() => S.formOr(M.RULES.caps)); this.m = saved ? saved.m : start(0, this.form, this.rules); this.games = saved ? saved.games : 0; this.since = saved ? saved.since : null; }
+  save() { return { rules: this.rules, m: this.m, form: this.form, games: this.games, since: this.since }; }
 
   // Seconds until something happens by itself, or null if nothing will.
   left() {
@@ -67,7 +68,7 @@ export class Game {
   line(seat, f) {
     if (typeof f !== 'string') return false; f = S.formOr(M.RULES.caps, f); if (this.form[seat] === f) return false;
     this.form[seat] = f; if (this.m.started) return false;
-    this.m = start(this.games, this.form.slice()); return true;
+    this.m = start(this.games, this.form.slice(), this.rules); return true;
   }
-  again(now) { this.games++; this.m = start(this.games, this.form.slice()); this.since = now; }
+  again(now) { this.games++; this.m = start(this.games, this.form.slice(), this.rules); this.since = now; }
 }

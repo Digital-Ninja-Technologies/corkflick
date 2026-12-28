@@ -1,13 +1,15 @@
-/* Mineral Cork: match rooms for playing a friend by link. Runs on Cloudflare Workers.
+/* Mineral Cork: match rooms for playing a friend by link, and tournaments. Runs on Cloudflare Workers.
    Each match is one Durable Object. It sleeps between moves and keeps the match for a week.
 
    POST /new            makes a room, answers { code }
    GET  /room/CODE      who is waiting there: { state: 'open' | 'full' | 'gone', host }
    GET  /room/CODE/ws   the live connection. ?k= is the player's own secret, kept in their browser
+   /cup/…               tournaments, see cup.js
    /me                  saved progress for signed-in players, see player.js */
 import { DurableObject } from 'cloudflare:workers';
 import { Game } from './game.js';
 import { me, Player } from './player.js';
+import { cups } from './cup.js';
 export { Player };
 
 const KEEP = 7 * 24 * 3600e3, SITES = ['https://corkflick.vercel.app'];
@@ -24,16 +26,20 @@ export default {
     const room = c => env.ROOMS.get(env.ROOMS.idFromName(c));
     if (url.pathname === '/new' && req.method === 'POST') { const c = code(); await room(c).open(); return json({ code: c }); }
     if (/^\/me(\/|$)/.test(url.pathname)) return me(req, env, url.pathname, json, status => new Response(null, { status, headers: head }));
-    const [, c, ws] = url.pathname.match(/^\/room\/([a-z0-9]{10})(\/ws)?$/) || [];
+    const cup = c => env.CUPS.get(env.CUPS.idFromName(c));
+    if (url.pathname === '/cup/new' && req.method === 'POST') { const c = code(); await cup(c).open(c); return json({ code: c }); }
+    const [, kind, c, ws] = url.pathname.match(/^\/(room|cup)\/([a-z0-9]{10})(\/ws)?$/) || [], to = kind === 'cup' ? cup : room;
     if (!c) return new Response('Not found', { status: 404, headers: head });
-    if (!ws) return json(await room(c).look());
+    if (!ws) return json(await to(c).look());
     if (req.headers.get('upgrade') !== 'websocket') return new Response('Expected a live connection', { status: 426, headers: head });
-    return room(c).fetch(req);
+    return to(c).fetch(req);
   }
 };
 
 // Only the club's own fields, as short text. The game checks them again before drawing.
 const tidy = c => { const o = {}; if (c && typeof c === 'object') for (const k of ['name', 'short', 'c1', 'c2', 'shape', 'sign', 'cap', 'brand']) if (typeof c[k] === 'string') o[k] = c[k].slice(0, 24); return o; };
+
+export const Cup = cups(tidy, code);
 
 export class Room extends DurableObject {
   constructor(ctx, env) {
@@ -42,6 +48,12 @@ export class Room extends DurableObject {
     ctx.blockConcurrencyWhile(async () => { this.r = await ctx.storage.get('room'); if (this.r) this.game = new Game(this.r.game); });
   }
   async open() { if (this.r) return; this.r = { keys: [], clubs: [null, null], again: [false, false], game: null, used: Date.now() }; this.game = new Game(); await this.save(); }
+  // a match of a tournament: both seats are taken from the start, and the score goes back to the tournament
+  async tie(t) { if (this.r) return; this.r = { keys: t.keys, clubs: [null, null], again: [false, false], game: null, used: Date.now(), cup: { code: t.cup, id: t.id, sent: false } }; this.game = new Game(null, t.group ? { draw: 'draw' } : undefined); await this.save(); }
+  async report() {
+    const c = this.r.cup, m = this.game.m; if (!c || c.sent || m.phase !== 'over') return true;
+    try { await this.env.CUPS.get(this.env.CUPS.idFromName(c.code)).score(c.id, m.score, m.winner); c.sent = true; return true; } catch (e) { return false; }
+  }
   look() { return this.r ? { state: this.r.keys.length < 2 ? 'open' : 'full', host: this.r.clubs[0] } : { state: 'gone' }; }
 
   seatOf(ws) { return (ws.deserializeAttachment() || {}).seat; }
@@ -49,7 +61,7 @@ export class Room extends DurableObject {
   on(not) { const s = this.live(not).map(w => this.seatOf(w)); return [s.includes(0), s.includes(1)]; }
   tell(v, not) { const t = JSON.stringify(v); for (const w of this.live(not)) try { w.send(t); } catch (e) { /* closing */ } }
   async save() {
-    this.r.used = Date.now(); this.r.game = this.game.save(); const due = this.game.due(), end = this.r.used + KEEP;
+    const told = await this.report(); this.r.used = Date.now(); this.r.game = this.game.save(); const due = told ? this.game.due() : this.r.used + 15e3, end = this.r.used + KEEP; // not told: try again soon
     await Promise.all([this.ctx.storage.put('room', this.r), this.ctx.storage.setAlarm(due == null ? end : Math.min(due, end))]);
   }
   state(seat) { return { t: 'state', seat, m: this.game.m, games: this.game.games, clubs: this.r.clubs, on: this.on(), again: this.r.again }; }
@@ -79,7 +91,7 @@ export class Room extends DurableObject {
       if (moved) for (const w of this.live(ws)) w.send(JSON.stringify(this.state(this.seatOf(w)))); else this.peers(null, ws);
       await this.save(); return;
     }
-    if (v.t === 'again' && g.m.phase === 'over') {
+    if (v.t === 'again' && g.m.phase === 'over' && !this.r.cup) {
       this.r.again[seat] = true; g.line(seat, v.form);
       if (this.r.again.every(Boolean)) { this.r.again = [false, false]; g.again(now); if (!both()) g.since = null; this.tell({ t: 'new', m: g.m, games: g.games }); } else this.peers();
       await this.save(); return;
