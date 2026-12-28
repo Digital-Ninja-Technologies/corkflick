@@ -28,6 +28,7 @@ The game itself has no server and no accounts. Clubs, settings and players' own 
 | `cup.js` | Tournament rules: draw, groups, tables, knockout rounds |
 | `tournament.js` | Draws the tournament page |
 | `logo.js`, `logo.svg`, `icon.svg`, `icon.png`, `share.jpg` | The logo and how it moves, the browser icon and the link preview. The drawing is made by `source/logo.py` |
+| `studio.svg` | The Digital Ninja Technologies logo. `source/studio.py` draws it and writes the moving version into `index.html`, where `Boot` plays it and runs the loading screen |
 | `film.js` | The short film behind the title: six real plays, each with its own camera |
 | `record.js` | A player's match record, joined safely between phones |
 | `advertise.html`, `privacy.html`, `terms.html`, `page.css` | The plain pages, opened from Settings |
