@@ -1,4 +1,4 @@
-/* Mineral Cork: one friend match, as the match room keeps it.
+/* Counters Ball: one friend match, as the match room keeps it.
    The room runs the same physics and rules files as the game, so neither phone can invent a goal.
    No network code here: times are passed in as milliseconds, which keeps this file easy to test. */
 import '../sim.js';

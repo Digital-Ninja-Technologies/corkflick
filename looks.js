@@ -1,4 +1,4 @@
-/* Mineral Cork: clubs, caps, crests and pitches. Looks only: nothing here can change how the game plays.
+/* Counters Ball: clubs, caps, crests and pitches. Looks only: nothing here can change how the game plays.
    All names, crests and patterns are made up for this game. */
 (function (root) {
   'use strict';

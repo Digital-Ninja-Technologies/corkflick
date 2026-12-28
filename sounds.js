@@ -1,4 +1,4 @@
-/* Mineral Cork: everything you hear, and the page in Settings where a player edits it.
+/* Counters Ball: everything you hear, and the page in Settings where a player edits it.
    Street sounds are files in sound/, voice lines are files in voice/, songs are files in music/, the knocks on the pitch are made here in code.
    A player's own files stay in their browser. Nothing here can change how the game plays. */
 (function (root) {

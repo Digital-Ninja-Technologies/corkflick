@@ -1,4 +1,4 @@
-/* Mineral Cork: playing a friend by link. The match itself lives in a match room (see rooms/);
+/* Counters Ball: playing a friend by link. The match itself lives in a match room (see rooms/);
    this file keeps the line to it open and turns the pitch round, so each player sees their own team on their own side.
    No drawing: index.html shows what comes out of here. */
 (function (root) {

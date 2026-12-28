@@ -1,4 +1,4 @@
-/* Mineral Cork: match rules. No drawing.
+/* Counters Ball: match rules. No drawing.
    No written or standard street rules were found, so every value is configurable.
    REMEMBERED = described by people who played it (sources in the "How the cork game was played" doc).
    ASSUMPTION = from the design document or from us, not confirmed. */

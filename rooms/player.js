@@ -1,4 +1,4 @@
-/* Mineral Cork: saved progress for players who sign in with Google. One small object per player.
+/* Counters Ball: saved progress for players who sign in with Google. One small object per player.
    Google's token is checked once, at sign-in. After that the browser holds a key of our own.
    Kept: a one-way code made from the Google account's id, the team, the corks won and the last choices. No name, email or photo.
 

@@ -1,4 +1,4 @@
-/* Mineral Cork: "Save your progress". Signs a player in with Google and keeps their team, corks and choices online
+/* Counters Ball: "Save your progress". Signs a player in with Google and keeps their team, corks and choices online
    (see rooms/player.js). Guests never need it: everything still lives in the browser first.
    No menus in here except the save screen itself. */
 (function (root) {

@@ -1,4 +1,4 @@
-/* Mineral Cork: the first visit. Title, team set-up, hands-on training, a prize, then a first match.
+/* Counters Ball: the first visit. Title, team set-up, hands-on training, a prize, then a first match.
    The lessons use the real pitch, physics and rules. This file only sets the corks out and says what to do. */
 (function (root) {
   'use strict';

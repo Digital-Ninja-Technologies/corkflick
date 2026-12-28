@@ -1,4 +1,4 @@
-/* Mineral Cork: physics. No drawing, no page access, no randomness.
+/* Counters Ball: physics. No drawing, no page access, no randomness.
    Units are centimetres, seconds, and "one cap" for mass. Object sizes follow
    the asset table in the design document (30 mm cap, 20 mm ball, 110 mm goal).
    Only + - * / and Math.sqrt are used, so the same flick from the same position

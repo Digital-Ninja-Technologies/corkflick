@@ -1,4 +1,4 @@
-/* Mineral Cork: the 3D view. It only shows what the physics says; it never changes a result.
+/* Counters Ball: the 3D view. It only shows what the physics says; it never changes a result.
    1 unit = 1 cm. Pitch x (0..60) runs along X, pitch y (0..38) along Z, height is Y. */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';

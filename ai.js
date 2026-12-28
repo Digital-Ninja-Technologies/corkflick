@@ -1,4 +1,4 @@
-/* Mineral Cork: the computer opponent. No drawing.
+/* Counters Ball: the computer opponent. No drawing.
    It flicks through the same Match.flick as a person, with the same power limit, and knows nothing hidden.
    Levels differ only in how many flicks it considers and how steady its hand is. */
 (function (root) {

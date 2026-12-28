@@ -1,4 +1,4 @@
-/* Mineral Cork: a tournament by link. One Durable Object per tournament.
+/* Counters Ball: a tournament by link. One Durable Object per tournament.
    It keeps who is in it, the draw and the results (see ../cup.js). Each match is played in a match room of its own, which reports the score here.
 
    POST /cup/new        makes a tournament, answers { code }

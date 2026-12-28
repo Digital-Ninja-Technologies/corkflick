@@ -1,4 +1,4 @@
-"""Mineral Cork: the game's two music tracks, written and played here in code.
+"""Counters Ball: the game's two music tracks, written and played here in code.
 Tunes, chords and drum patterns are our own; nothing is sampled from any song.
 Instruments: FluidR3 GM by Frank Wen (MIT licence) played by fluidsynth, plus drums made from sines and noise.
 Run: SF2=/path/to/FluidR3_GM.sf2 python source/music.py OUTDIR      needs numpy, scipy, mido, ffmpeg, fluidsynth"""

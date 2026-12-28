@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Mineral Cork flick test</title>
-<meta name="claude:search" content="A playable test of Mineral Cork, a football game played by flicking bottle caps at a crushed paper ball, seen in 3D in Nigerian settings such as a Lagos compound and a village square. New players name a team, train in five short lessons and win a cork. Play the computer or a friend on one device, or a penalty shootout: press a cork, pull back, let go. Separate menus lead to each part of the game, with words flicked into place by a cork. Pick corks, name a club, choose from five pitches and beat special teams to win their corks. A player calls set before a shot so the other side can place their keeper. A voice calls goals and fouls. Lagos street sounds play, and all can be edited.">
+<title>Counters Ball</title>
+<meta name="claude:search" content="A playable test of Counters Ball, a football game played by flicking bottle caps at a crushed paper ball, seen in 3D in Nigerian settings such as a Lagos compound and a village square. New players name a team, train in five short lessons and win a cork. Play the computer or a friend on one device, or a penalty shootout: press a cork, pull back, let go. Separate menus lead to each part of the game, with words flicked into place by a cork. Pick corks, name a club, choose from five pitches and beat special teams to win their corks. A player calls set before a shot so the other side can place their keeper. A voice calls goals and fouls. Lagos street sounds play, and all can be edited.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>
 /* Phones are played sideways. Held upright, the whole page is turned a quarter so that it is still a wide screen. */
@@ -255,7 +255,7 @@ button.call{background:#ffd23f;color:var(--wall);border-color:#ffd23f;animation:
  <div id="over" hidden><canvas id="uc" width="300" height="300" aria-hidden="true" hidden></canvas><h2 id="res"></h2><p id="tip" hidden></p><div id="next" hidden></div><div class="btns"><button class="go" id="again">Play again</button><button id="uw" hidden>Wear it</button><button id="leave">Home</button></div></div>
  <section id="home" aria-label="Home">
   <div id="menu">
-   <h1>Mineral Cork</h1>
+   <h1>Counters Ball</h1>
    <div class="list">
     <button class="it main" id="resume" hidden><b>Back to your match</b><small id="rsub"></small></button>
     <button class="it main" id="kicko"><b>Kick off</b><small id="ksub"></small></button>
@@ -378,7 +378,7 @@ button.call{background:#ffd23f;color:var(--wall);border-color:#ffd23f;animation:
   </form>
  </section>
  <div id="air" role="group" aria-label="Music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v10.6A3.6 3.6 0 1 0 11 18V8.2l8-1.7v5.1A3.6 3.6 0 1 0 21 15V2z"/></svg><b id="airt"></b><button id="airp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d=""/></svg></button><button id="airn" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l10 8-10 8zM16.4 4H19v16h-2.6z"/></svg></button></div>
- <section id="title" hidden aria-label="Title"><h1><span id="tl1">Mineral</span><br><span id="tl2">Cork</span></h1><p>Street football with bottle corks. Flick, score, shout.</p><button class="go" id="play">Play</button><span class="key">or press any key</span></section>
+ <section id="title" hidden aria-label="Title"><h1><span id="tl1">Counters</span><br><span id="tl2">Ball</span></h1><p>Street football with bottle corks. Flick, score, shout.</p><button class="go" id="play">Play</button><span class="key">or press any key</span></section>
  <section id="prize" hidden aria-label="Prize"><canvas id="won" width="440" height="440" aria-hidden="true"></canvas><h2 id="ph1"></h2><p id="pp" role="status"></p><div class="btns"><button class="go" id="wear"></button><button id="keep">Keep my own corks</button></div></section>
  <section id="acct" hidden role="dialog" aria-modal="true" aria-labelledby="ah"><div><h2 id="ah" tabindex="-1"></h2><p id="at"></p>
   <div id="agoogle"></div><button class="go" id="acopy" hidden>Copy the game’s link</button><button id="aretry" hidden>Try again</button>
@@ -848,7 +848,7 @@ function pickTeam(){const list=f=>L.RIVALS.map((t,i)=>[i,t.name]).filter(([i])=>
 const FEEDBACK={whatsapp:'2349054196672'};let kind='Problem';
 $('feedb').hidden=!FEEDBACK.whatsapp;
 $('feedb').onclick=()=>{visit('feed','feedb','ftext');picks('fkind',['Problem','Idea','I like it'].map(k=>[k,k]),kind,(l,v)=>l.append(v),v=>{kind=v})};
-$('feed').onsubmit=e=>{e.preventDefault();const t=$('ftext').value.trim();if(!t)return;open(`https://wa.me/${FEEDBACK.whatsapp}?text=${encodeURIComponent(`Mineral Cork, ${kind.toLowerCase()}: ${t}\n\n(${theme().name}, ${G()?'3D':'flat'} view, ${innerWidth} by ${innerHeight})`)}`,'_blank','noopener');$('ftext').value='';goBack()};
+$('feed').onsubmit=e=>{e.preventDefault();const t=$('ftext').value.trim();if(!t)return;open(`https://wa.me/${FEEDBACK.whatsapp}?text=${encodeURIComponent(`Counters Ball, ${kind.toLowerCase()}: ${t}\n\n(${theme().name}, ${G()?'3D':'flat'} view, ${innerWidth} by ${innerHeight})`)}`,'_blank','noopener');$('ftext').value='';goBack()};
 /* formations: a small picture of each, drawn the way the pitch is seen */
 const STYLE={'2-3-2':'Balanced','3-3-1':'Defensive','3-2-2':'Solid','2-4-1':'Midfield','2-2-3':'Attacking','4-4-2':'Balanced','5-3-2':'Defensive','3-5-2':'Midfield','4-3-3':'Attacking','3-4-3':'All out'};
 function plan(f,n,c1){const p=pic(156,132),g=p.getContext('2d'),k=4.1,x=v=>16+v*k,y=v=>66+(v-19)*2.95;g.fillStyle='#1d0d0b';g.fillRect(0,0,156,132);g.strokeStyle='#dcc3ab88';g.lineWidth=2;g.strokeRect(x(0),y(0),30*k,38*2.95);g.strokeRect(x(0),y(9),8*k,20*2.95);g.beginPath();g.arc(x(30),y(19),18,Math.PI/2,Math.PI*1.5);g.stroke();
@@ -951,7 +951,7 @@ async function palMake(){palPage({h:'Play a friend by link',go:'Making your link
 function palEnter(){if(net)net.leave();net=friendly();palWait();pal.open()}
 function palWait(){if(!net||view==='match')return;if(net.tie){const t=net.tie,h=net.line&&cup&&cup.players[t.foe].on;palPage({h:`${t.name}: ${tour.names[t.foe]}`,way:[['menu'],['cup','cupb'],['pal','pl'+t.id]],p:net.line?'The match starts by itself when you are both here. Keep this page open.':'',st:!net.line?'Connecting…':h?`${tour.names[t.foe]} are online. Waiting for them to come in.`:`${tour.names[t.foe]} are not online now. Tell them you are waiting.`});return}const host=pal.room&&pal.room.seat===0;
   if(!host){palPage({h:'Joining the match',st:net.line?'Waiting for the other player.':'Connecting…'});return}
-  const u=palLink();palPage({h:'Send this link to your friend',link:true,st:net.line?'Waiting for your friend to join. The match starts by itself.':'Connecting…'});$('plink').value=u;$('pwa').href='https://wa.me/?text='+encodeURIComponent('Come and play cork football against me on Mineral Cork: '+u);set('pcopy','Copy link')}
+  const u=palLink();palPage({h:'Send this link to your friend',link:true,st:net.line?'Waiting for your friend to join. The match starts by itself.':'Connecting…'});$('plink').value=u;$('pwa').href='https://wa.me/?text='+encodeURIComponent('Come and play cork football against me on Counters Ball: '+u);set('pcopy','Copy link')}
 async function palInvite(){
   if(pal.room&&pal.room.code===invite){palPage({h:'Your friend match is still on',p:'You can carry on where you stopped.',go:'Back to the match',on:palEnter});$('pgo').focus({preventScroll:true});return}
   palPage({h:'You are invited to a match',st:'Looking for the match…'});let r;try{r=await pal.look(invite)}catch(e){palPage({h:'You are invited to a match',st:'We couldn’t reach the match. Check your connection, then try again.',go:'Try again',on:palInvite});return}
@@ -983,7 +983,7 @@ function cupHear(v){
 function cupSub(){$('cupb').hidden=!tour;if(!tour)return;const c=cup&&cup.cup;set('cusub',!cupL.room?'4 to 16 players, one link':!c?'Carry on with your tournament':c.champ!==null?`${tour.names[c.champ]} won it`:Cup.open(c,cup.seat).length?'You have a match to play':'Carry on with your tournament')}
 function cupDraw(){if(!tour)return;const c=cup&&cup.cup,host=cup&&cup.seat===cup.host;
   set('cust',!cupUp?'Connecting…':cupMsg);$('culink').hidden=!cup||!!c;$('cuend').hidden=!cup||!!c||!host;if(!cup){tour.clear();return}
-  $('custart').disabled=!cupUp||cup.players.length<Cup.MIN||!cup.players.every(p=>p.club);if(!c&&cupL.room){const u=cupLink();$('culk').value=u;$('cuwa').href='https://wa.me/?text='+encodeURIComponent('Join my cork football tournament on Mineral Cork: '+u)}
+  $('custart').disabled=!cupUp||cup.players.length<Cup.MIN||!cup.players.every(p=>p.club);if(!c&&cupL.room){const u=cupLink();$('culk').value=u;$('cuwa').href='https://wa.me/?text='+encodeURIComponent('Join my cork football tournament on Counters Ball: '+u)}
   tour.show(cup)}
 function cupShow(){cupDraw();if($('cup').hidden){way=[['menu'],['cup','cupb']];only('cup')}$('cuh').focus({preventScroll:true})}
 function cupEnter(){if(net)net.leave();cupMsg='';cupWant=true;set('cucopy','Copy link');if(!cupUp)cupL.open();cupShow()}
