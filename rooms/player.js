@@ -1,14 +1,18 @@
 /* Counters Soccer: saved progress for players who sign in with Google. One small object per player.
    Google's token is checked once, at sign-in. After that the browser holds a key of our own.
-   Kept: a one-way code made from the Google account's id, the team, the corks won and the last choices. No name, email or photo.
+   Kept: a one-way code made from the Google account's id, the team, the corks won, the last choices, the match record
+   and a nickname if the player typed one. No Google name, email or photo.
 
    POST   /me/in   { credential }   signs in, answers { key, save, rev }
    GET    /me                       { save, rev }
-   PUT    /me      { save }         keeps it, answers { rev }
+   PUT    /me      { save }         keeps it, answers { rev, rec }: the record joined with what other phones sent
    POST   /me/out                   signs this browser out
    DELETE /me                       forgets the player
    All but the first need the header  authorization: Bearer KEY */
 import { DurableObject } from 'cloudflare:workers';
+import '../record.js';
+
+const Rec = globalThis.Rec;
 
 const KEEP = 180 * 24 * 3600e3, DAY = 24 * 3600e3, GOOGLE = 'https://www.googleapis.com/oauth2/v3/certs';
 const hex = b => Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join('');
@@ -47,13 +51,15 @@ export function tidySave(s) {
   for (const k of CLUB) if (typeof s.club[k] === 'string') o.club[k] = s.club[k].slice(0, 24);
   for (const k of WORDS) if (typeof s[k] === 'string') o[k] = s[k].slice(0, 16);
   if (typeof s.won === 'string' && /^[a-z0-9,-]{0,200}$/.test(s.won)) o.won = s.won;
+  if (typeof s.nick === 'string') o.nick = s.nick.replace(/\s+/g, ' ').trim().slice(0, 18);
+  if (typeof s.rec === 'string') o.rec = Rec.clean(s.rec);
   if (Number.isInteger(s.rival) && s.rival >= 0 && s.rival < 500) o.rival = s.rival;
   return o;
 }
 
 export async function me(req, env, path, json, no) {
   const at = uid => env.PLAYERS.get(env.PLAYERS.idFromName(uid));
-  const body = async () => { const t = await req.text(); if (t.length > 6000) return null; try { return JSON.parse(t); } catch (e) { return null; } };
+  const body = async () => { const t = await req.text(); if (t.length > 8000) return null; try { return JSON.parse(t); } catch (e) { return null; } };
   if (path === '/me/in' && req.method === 'POST') {
     const b = await body(); let sub; try { sub = await whoIs(b && b.credential, env); } catch (e) { return no(503); }
     if (!sub) return no(401); const uid = await hash('google:' + sub), secret = hex(crypto.getRandomValues(new Uint8Array(24)));
@@ -78,7 +84,10 @@ export class Player extends DurableObject {
   }
   async known(k) { const x = this.p && this.p.keys.find(x => x.k === k), now = Date.now(); if (!x || now - x.at > KEEP) return false; if (now - x.at > DAY) { x.at = now; await this.write(); } return true; }
   async load(k) { return await this.known(k) && { save: this.p.save, rev: this.p.rev }; }
-  async keep(k, save) { if (!await this.known(k)) return false; this.p.save = save; this.p.rev++; await this.write(); return { rev: this.p.rev }; }
+  async keep(k, save) { if (!await this.known(k)) return false; const was = this.p.save || {};
+    // a page opened before records existed sends none: keep the one we have
+    save.rec = Rec.join(was.rec, save.rec); if (save.nick === undefined && was.nick) save.nick = was.nick;
+    this.p.save = save; this.p.rev++; await this.write(); return { rev: this.p.rev, rec: save.rec }; }
   async leave(k) { if (!await this.known(k)) return false; this.p.keys = this.p.keys.filter(x => x.k !== k); await this.write(); return { ok: true }; }
   async forget(k) { if (!await this.known(k)) return false; this.p = null; await this.ctx.storage.deleteAll(); return { ok: true }; }
 }

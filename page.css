@@ -1,0 +1,10 @@
+/* The plain pages: privacy, terms and advertising. */
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#2a1512;color:#fbf0dc;font:500 18px/1.55 Barlow,system-ui,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:20px;max-width:1040px;margin:0 auto;padding:20px}header img{display:block;width:150px;height:auto}
+main{max-width:42em;margin:0 auto;padding:12px 20px 40px}h1,h2{font-family:"Passion One",Impact,sans-serif;font-weight:400;text-wrap:balance}h1{font-size:clamp(44px,8vw,68px);line-height:.95;font-weight:700;margin:.3em 0 .25em}h2{font-size:29px;line-height:1.1;margin:34px 0 6px}
+p,ul,ol{margin:8px 0 14px}li{margin:4px 0}ul,ol{padding-left:22px}a{color:#ffd23f}.soft{color:#dcc7ab}
+.play{display:inline-block;padding:11px 24px;border:3px solid #1c0c0a;border-radius:12px;background:linear-gradient(#ffe27a,#ffd23f 45%,#f6b91f);color:#2a120d;box-shadow:0 5px 0 #b8371f,0 5px 0 3px #1c0c0a;font:400 27px/1 "Passion One",Impact,sans-serif;text-decoration:none}.play:hover{filter:brightness(1.06)}.play:active{transform:translateY(4px);box-shadow:0 1px 0 #b8371f,0 1px 0 3px #1c0c0a}:focus-visible{outline:3px solid #fbf0dc;outline-offset:5px}
+footer{max-width:42em;margin:0 auto;padding:20px 20px 50px;border-top:1px solid #fbf0dc2e;display:flex;flex-wrap:wrap;gap:8px 24px}
+.wide{max-width:1040px}.hero{display:grid;gap:8px 44px;align-items:center;grid-template-columns:1fr 1.25fr}.hero img{width:100%;height:auto;display:block;border-radius:10px}.hero .play{margin:12px 0 14px;font-size:31px}.hero p{font-size:20px}.cols{display:grid;gap:0 44px;grid-template-columns:1fr 1fr}
+main.wide+footer{max-width:1040px}
+@media(max-width:760px){.hero,.cols{grid-template-columns:1fr}.hero img{order:-1}}
