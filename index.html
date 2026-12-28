@@ -19,7 +19,7 @@ h1,h2,.score,.big{font-family:"Passion One",Impact,sans-serif;font-weight:400;ma
 header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:8px max(16px,2cqw)}
 .side{display:flex;align-items:center;gap:12px;font-size:26px;opacity:.6;transition:opacity .2s}
 .side.on{opacity:1}
-.side:last-child{flex-direction:row-reverse}
+#s1{flex-direction:row-reverse}
 .side canvas{position:static;width:38px;height:38px;flex:none;cursor:default;touch-action:auto}
 .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:3px solid transparent;padding-bottom:1px}
 .side.on .nm{border-color:var(--ink)}
@@ -39,8 +39,14 @@ canvas{display:block}
 #over{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;background:#2a1512cc;text-align:center}
 #over h2{font-size:52px}
 [hidden]{display:none!important}
-footer{display:flex;align-items:center;gap:10px;padding:8px max(16px,2cqw)}
-#say{flex:1;font-size:17px;font-weight:600}
+/* on the match screen: the score, Pause and Call set. Words come and go at the near edge of the pitch. */
+header{position:relative;padding-inline:76px}#pausb{position:absolute;right:max(14px,1.6cqw);top:50%;translate:0 -50%;width:48px;height:48px;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:var(--wall);border:0}#pausb:hover{background:#fff}#pausb svg{width:24px;fill:currentColor}
+#say{position:absolute;left:50%;bottom:10px;translate:-50% 0;width:max-content;max-width:min(560px,calc(100% - 24px));padding:7px 16px;border-radius:20px;background:#2a1512e6;font-size:17px;line-height:1.3;font-weight:600;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s}#say.on{opacity:1}
+#set{position:absolute;right:max(14px,1.6cqw);bottom:max(14px,1.6cqw);width:92px;height:92px;padding:0 18px;border-radius:50%;background:var(--ink);color:var(--wall);border:3px solid var(--wall);font:400 23px/.95 "Passion One",Impact,sans-serif}#set:hover:enabled{background:#fff}#set:disabled{opacity:1;background:#2a1512cc;color:#fbf0dc8c;border-color:#fbf0dc2e}#set.go{background:#ffd23f}
+#set.l{right:auto;left:max(14px,1.6cqw)}#set:disabled{pointer-events:none}.home :is(#say,#set){display:none}main:has(>#pause:not([hidden]))>:is(#say,#set){visibility:hidden}
+/* paused */
+#pause{position:absolute;inset:0;z-index:1;display:flex;align-items:safe center;overflow-y:auto;padding:20px max(24px,6cqw);background:linear-gradient(90deg,#1c0c0afa 0,#1c0c0aeb 44%,#1c0c0a66 84%)}#pause>div{width:min(420px,100%)}
+#pause h2{font-size:60px;font-weight:700;line-height:.92;outline:0}#pause p{margin:4px 0 10px;font-size:18px;color:var(--soft)}#pause .it{min-height:54px;padding-block:6px}#pause .it b{font-size:28px}#pause .it.main b{font-size:44px}#pause .it:disabled{opacity:.4}
 button,select{font:600 16px Barlow,system-ui,sans-serif;color:var(--ink);background:var(--wall2);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer}
 button:hover:enabled,select:hover{background:#51302a}
 button:disabled{opacity:.45;cursor:default}
@@ -63,7 +69,7 @@ button.go{background:var(--ink);color:var(--wall);border-color:var(--ink)}button
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 /* home: the menu on one side, the chosen pitch with both clubs lined up on the other */
 #home{position:absolute;inset:0 auto 0 0;width:var(--hw);overflow-y:auto;background:var(--wall);padding:24px 28px 28px;display:none}
-.home #home{display:block}.home header,.home footer{display:none}
+.home #home{display:block}.home header{display:none}
 .home #cv,.home #c3{left:var(--hw);width:calc(100% - var(--hw))}.home #cv{cursor:default}
 #home h1{font-size:60px;font-weight:700;line-height:.86;margin:0 0 18px;color:var(--ink)}
 #home h2{font-size:24px;margin:24px 0 8px}
@@ -95,13 +101,13 @@ input[type=text]{font:500 17px Barlow,system-ui,sans-serif;color:var(--ink);back
 .id{display:grid;grid-template-columns:96px 1fr;gap:18px;align-items:start}
 .id canvas{width:96px;height:96px}
 @container (max-width:900px) and (orientation:portrait){
- footer{flex-wrap:wrap}#say{flex:1 0 100%;min-height:24px}
+ #say{bottom:auto;top:10px}
  #home{inset:36% 0 0 0;width:100%;padding:16px 16px 24px}.home #cv,.home #c3{left:0;width:100%;height:36%}.home #load{left:0;bottom:64%}
  #home h1{font-size:44px;margin-bottom:12px}
 }
 @container (max-width:620px) and (orientation:portrait){
  header{padding:4px 12px;gap:4px}.side{font-size:18px;gap:6px}.side canvas{width:26px;height:26px}.nm.f{display:none}.nm.s{display:block;font-size:17px}.side .score{font-size:34px;min-width:20px}.mid{min-width:78px}.mid .big{font-size:25px}
- footer{flex-wrap:wrap;gap:6px 8px;padding-block:6px 10px}#say{flex:1 0 100%;min-height:24px;font-size:16px}footer{padding-inline:12px}footer button{flex:1 1 auto;padding:0 4px}
+ header{padding-right:58px}#pausb{right:8px;width:44px;height:44px}#say{font-size:16px}#set{width:80px;height:80px;font-size:20px}
  #panel{top:auto;width:100%;height:72%;border-left:0;border-top:1px solid var(--line)}
 }
 
@@ -139,10 +145,10 @@ textarea{font:500 17px/1.4 Barlow,system-ui,sans-serif;color:var(--ink);backgrou
 #sback{min-height:56px}#sskip,#sin{flex:1 0 100%;background:none}
 .locked canvas{filter:grayscale(1) brightness(.55)}.locked{cursor:default!important}.lk{display:none}
 #coachbar{display:none;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 14px;padding:10px max(16px,2cqw);min-height:96px}
-.learn #coachbar{display:grid}.learn header,.learn #undo,.learn #replay,.learn #quit,.learn #open{display:none}
+.learn #coachbar{display:grid}.learn header{display:none}
 #coach{width:68px;height:68px;grid-row:span 2}#coachbar h2{font-size:26px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}#coachbar h2 small{font:600 15px Barlow,system-ui,sans-serif;color:var(--soft)}
 #csay{margin:2px 0 0;font-size:19px;line-height:1.3;font-weight:600}#coachbar[data-mood=good] #csay{color:#ffd23f}#coachbar .prog{grid-column:1/-1}
-.learn footer{min-height:60px}button.call{background:#ffd23f;color:var(--wall);border-color:#ffd23f;animation:call 1s infinite alternate}button.call:hover:enabled{background:#ffe27a}@keyframes call{to{box-shadow:0 0 0 7px #ffd23f55}}
+button.call{background:#ffd23f;color:var(--wall);border-color:#ffd23f;animation:call 1s infinite alternate}button.call:hover:enabled{background:#ffe27a}@keyframes call{to{box-shadow:0 0 0 7px #ffd23f55}}
 #prize{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;padding:20px;background:#2a1512e0;z-index:1}
 #won{width:min(220px,30cqh);height:auto;aspect-ratio:1}#prize h2{font-size:60px;font-weight:700}#prize p{margin:0;font-size:19px;max-width:24em}#prize .btns{justify-content:center}#wear{min-height:56px;font:400 26px "Passion One",Impact,sans-serif}#keep{min-height:56px}
 #tip{margin:0;font-size:18px;max-width:24em}
@@ -185,15 +191,13 @@ textarea{font:500 17px/1.4 Barlow,system-ui,sans-serif;color:var(--ink);backgrou
 #acct{position:absolute;inset:0;z-index:3;display:flex;align-items:safe center;overflow-y:auto;padding:24px max(28px,7cqw);background:linear-gradient(90deg,#1c0c0afa 0,#1c0c0aeb 48%,#1c0c0a40 86%)}
 #acct>div{width:min(470px,100%);display:grid;gap:12px}#acct h2{font-size:60px;font-weight:700;line-height:.92;outline:0}#acct p{margin:0;font-size:18px}#acct p:empty{display:none}#amsg{font-weight:600}#acct #alegal{font-size:15px;color:var(--soft)}#alegal a{color:inherit}
 #agoogle{min-height:44px;width:320px;max-width:100%;color-scheme:light}#acct .btns{margin:0}#acct :is(#aold,#anew,#acopy,#alater.go){min-height:54px;font:400 24px "Passion One",Impact,sans-serif}
-/* a phone held sideways: wide and short. The buttons stand beside the pitch so that it can use the full height. */
-.short body:not(.home){display:grid;grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 176px}
-.short :is(header,#coachbar,#kicks){grid-column:1/-1}.short :is(header,#coachbar){grid-row:1}.short #kicks{grid-row:2}.short main{grid-row:3;grid-column:1}.short.short footer{grid-row:3;grid-column:2}
-.short .learn:not(.home):has(#set[hidden]) footer{display:none}.short .learn:not(.home):has(#set[hidden]) main{grid-column:1/-1}
+/* a phone held sideways: wide and short */
 @container (max-height:500px) and (orientation:landscape){
- header{padding:2px 14px}.side{font-size:20px;gap:8px}.side canvas{width:26px;height:26px}.side .score{font-size:30px}.mid{display:flex;align-items:baseline;gap:10px;justify-content:center}.mid .big{font-size:24px}
+ header{padding:2px 60px;min-height:46px}#pausb{width:40px;height:40px;right:10px}#pausb::after{content:"";position:absolute;inset:-4px}#say{bottom:6px;font-size:15px;padding:4px 14px;max-width:calc(100% - 210px)}#set{width:78px;height:78px;right:10px;bottom:10px;font-size:20px;padding:0 14px}#set.l{right:auto;left:10px}
+ #pause{padding:8px 24px}#pause>div{width:min(520px,100%)}#pause h2{font-size:34px}#pause p{margin:0 0 4px;font-size:15px}#pause .it{min-height:0;padding-block:5px}#pause .it b{font-size:23px}#pause .it.main{grid-column:1/-1}#pause .it.main b{font-size:34px}#pause .it small{font-size:14px;line-height:1.15}#pause .list{gap:0 12px}
+ .side{font-size:20px;gap:8px}.side canvas{width:26px;height:26px}.side .score{font-size:30px}.mid{display:flex;align-items:baseline;gap:10px;justify-content:center}.mid .big{font-size:24px}
  #kicks{padding:0 14px 4px}#kicks i{width:16px;height:16px}
- footer{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr;gap:8px;padding:8px 10px 10px}#say{grid-column:1/-1;align-self:start;font-size:16px;line-height:1.3;margin-bottom:auto}footer button{padding:0 4px;font-size:15px}#set{grid-column:1/-1;min-height:52px}
- .learn footer{min-height:0}#coachbar{padding:5px 14px;min-height:0;gap:0 12px}#coach{width:46px;height:46px}#coachbar h2{font-size:20px}#csay{font-size:16px;margin:0}#coachbar .prog{height:4px;margin-top:4px}
+ #coachbar{padding:5px 14px;min-height:0;gap:0 12px}#coach{width:46px;height:46px}#coachbar h2{font-size:20px}#csay{font-size:16px;margin:0}#coachbar .prog{height:4px;margin-top:4px}
  #over{gap:10px;overflow-y:auto;align-content:safe center}#over h2{font-size:38px}#over .btns{margin:4px 0}#prize{gap:8px;padding:10px;align-content:safe center;overflow-y:auto}#prize h2{font-size:42px}#prize .btns{margin:4px 0}#won{width:26cqh}
  #panel{padding:12px}.top{top:-12px;margin:-12px -12px 6px;padding:6px 12px}
  main{--hw:54cqw}#home{padding:10px 18px 12px}.home main::after{width:70px}
@@ -219,6 +223,7 @@ textarea{font:500 17px/1.4 Barlow,system-ui,sans-serif;color:var(--ink);backgrou
  <div class="side" id="s0"><canvas id="k0" width="96" height="96" aria-hidden="true"></canvas><span class="nm f" id="f0"></span><span class="nm s" id="h0" aria-hidden="true"></span><span class="score" id="n0">0</span></div>
  <div class="mid"><div class="big" id="clock">2:30</div><span id="sub">First half</span></div>
  <div class="side" id="s1"><canvas id="k1" width="96" height="96" aria-hidden="true"></canvas><span class="nm f" id="f1"></span><span class="nm s" id="h1" aria-hidden="true"></span><span class="score" id="n1">0</span></div>
+ <button id="pausb" aria-label="Pause" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4.4v16H6zM13.6 4H18v16h-4.4z"/></svg></button>
 </header>
 <div id="kicks" hidden><div id="p0" role="img"></div><div id="p1" role="img"></div></div>
 <section id="coachbar" aria-label="Training">
@@ -232,6 +237,7 @@ textarea{font:500 17px/1.4 Barlow,system-ui,sans-serif;color:var(--ink);backgrou
  <div id="load">Setting up the pitch</div>
  <canvas id="cv" tabindex="0" role="application" aria-label="Pitch. Q and E choose a cap, left and right arrows turn the aim, up and down set power, Enter flicks." aria-describedby="say"></canvas>
  <div id="banner" class="big" aria-hidden="true"></div>
+ <div id="say" role="status"></div><button id="set">Call set</button>
  <div id="over" hidden><canvas id="uc" width="300" height="300" aria-hidden="true" hidden></canvas><h2 id="res"></h2><p id="tip" hidden></p><div id="next" hidden></div><div class="btns"><button class="go" id="again">Play again</button><button id="uw" hidden>Wear it</button><button id="leave">Home</button></div></div>
  <section id="home" aria-label="Home">
   <div id="menu">
@@ -356,6 +362,16 @@ textarea{font:500 17px/1.4 Barlow,system-ui,sans-serif;color:var(--ink);backgrou
   <button class="go" id="aold" hidden></button><button id="anew" hidden></button><p id="amsg" role="status"></p>
   <div class="btns"><button id="alater"></button><button id="aout" hidden>Sign out</button><button id="adel" hidden></button></div>
   <p id="alegal">We never keep your email address or photo. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p></div></section>
+ <section id="pause" hidden role="dialog" aria-label="Paused"><div><h2 id="pzh" tabindex="-1">Paused</h2><p id="pzs"></p>
+  <div class="list">
+   <button class="it main" id="cont"><b>Resume</b><small></small></button>
+   <button class="it" id="undo"><b>Undo flick</b><small>Take back your last flick</small></button>
+   <button class="it" id="replay"><b>Replay</b><small>Watch the last flick again, slowly</small></button>
+   <button class="it" id="psnd"><b>Sounds</b><small>Street, voices and effects</small></button>
+   <button class="it" id="open"><b>Settings</b><small>View, aim guide and match rules</small></button>
+   <button class="it" id="fresh"><b>Restart match</b><small id="fsub"></small></button>
+   <button class="it" id="quit"><b>Main menu</b><small id="qsub"></small></button>
+  </div></div></section>
  <aside id="panel" hidden aria-label="Settings">
   <div class="top"><h2 id="ptitle">Settings</h2><button id="close">Done</button></div>
   <div id="mixer"></div>
@@ -369,7 +385,6 @@ textarea{font:500 17px/1.4 Barlow,system-ui,sans-serif;color:var(--ink);backgrou
   <div class="row"><label for="street">Sounds around you</label><select id="street"><option value="on">On</option><option value="off">Off</option></select></div>
   <div class="row"><label for="mix">Background</label><select id="mix"></select></div>
   <div class="btns"><button id="tune">Edit sounds</button></div>
-  <div class="btns"><button id="fresh">New match</button></div>
   <p id="palr">Friend matches always use the standard feel and rules, so they are the same for both of you.</p>
   <div class="own"><h2>Feel</h2><p>Changes apply to the next flick.</p>
   <div id="sliders"></div>
@@ -377,10 +392,9 @@ textarea{font:500 17px/1.4 Barlow,system-ui,sans-serif;color:var(--ink);backgrou
   <p id="copied" role="status"></p>
   <h2>Match rules</h2><p>Calling set, the two fouls, a doubled keeper and 11 a side come from people who played it. The rest are guesses to test. Changing the keeper or the number of caps starts a new match.</p>
   <div id="rules"></div></div>
-  <h2>Keyboard</h2><p>Click the pitch first. Q and E choose a cap, left and right turn the aim (hold Shift for fine steps), up and down set power, Enter flicks, Esc cancels. S calls set; then the arrows move the keeper and Enter is Ready.</p>
+  <h2>Keyboard</h2><p>Click the pitch first. Q and E choose a cap, left and right turn the aim (hold Shift for fine steps), up and down set power, Enter flicks, Esc cancels. S calls set; then the arrows move the keeper and Enter is Ready. P pauses.</p>
  </aside>
 </main>
-<footer><div id="say" role="status"></div><button id="set">Call set</button><button id="undo" disabled>Undo</button><button id="replay" disabled>Replay</button><button id="quit">Home</button><button id="open">Settings</button></footer>
 <script src="sim.js"></script><script src="match.js"></script><script src="ai.js"></script><script src="looks.js"></script><script src="sounds.js"></script><script src="menu.js"></script><script src="onboard.js"></script><script src="friend.js"></script><script src="account.js"></script>
 <script>
 {
@@ -429,6 +443,7 @@ function layout(){
   maxPull=clamp(Math.min(W,H)*.27,100,170);
   $('c3').style.visibility=G()?'visible':'hidden';$('load').hidden=!!gl||glDead||opt.look==='flat';
   if(G()){gl.size(W,H,D*soft,tall,opt.look);const a=at(P.L/2,P.W/2),b=at(P.L/2+(tall?0:1),P.W/2+(tall?1:0));S=Math.hypot(a[0]-b[0],a[1]-b[1]);bg=null}else{bg=!glDead&&opt.look!=='flat'?null:ground();if(bg)paint()}
+  if(view==='match')dodge();
 }
 const paint=()=>{if(gl)gl.dress();if(G()||!bg)return;spr=[...[0,1].map(t=>Array.from({length:11},(_,i)=>art((g,R)=>L.capFace(g,R,teams[t],i+1,D,t)))),skirt(),shine(),under()]};
 const theme=()=>L.PITCHES.find(p=>p.id===opt.pitch)||L.PITCHES[0];
@@ -641,7 +656,10 @@ function drive(dt){
   bot.a+=dt;sel=v.id;const u=Math.min(1,bot.a/.6);setAim(v.dx,v.dy,v.p*(1-(1-u)**2));
   if(bot.a>.95){bot=null;shoot(v.id,v.dx,v.dy,v.p)}}
 
+// against the computer or on one device, everything stops while the pause menu or the settings are open
+const held=()=>!net&&view==='match'&&!($('pause').hidden&&$('panel').hidden);
 function advance(dt){
+  if(held()){snd.slide(0);return}
   if(tw){tw.t+=dt/.35;if(tw.t>=1)tw=null}
   if(bannerT>0&&(bannerT-=dt)<=0)$('banner').classList.remove('on');
   for(const t of trail)t.k-=dt*(m.phase==='moving'||rep?.35:1.4);
@@ -650,7 +668,7 @@ function advance(dt){
   if(rep){if(rep.wait>0){rep.wait-=dt;if(rep.wait<=0&&!rep.done)hurl(last.pre.bodies[last.id],last.dx,last.dy,last.p,last.id);if(rep.wait<=0&&rep.done){rep=null;trail=[];hud()}}else if(!run(rep.world,rep.T,.4,false)){rep.done=true;rep.wait=.7}}
   else if(m.phase==='moving'){if(hold>0){if((hold-=dt)<=0)finish()}else if(!run(m.world,FT(),1,m.rules.boundary)){const r=m.world.result;hold=r?(r.type==='goal'?1:r.type==='out'?.35:1.1):.08}}
   if(net){net.tick(dt);if(net&&view==='match')clock()}
-  else if(view==='match'&&$('panel').hidden&&!document.hidden&&!rep){drive(dt);const r=Match.tick(m,dt);if(r){sel=-1;bot=null;drop();said(r);if(m.mode==='pens'&&m.phase==='over')result();if(r!=='late'&&r!=='ready'){tw=null;stack=[];last=null;}ready();hud()}else clock()}
+  else if(view==='match'&&!document.hidden&&!rep){drive(dt);const r=Match.tick(m,dt);if(r){sel=-1;bot=null;drop();said(r);if(m.mode==='pens'&&m.phase==='over')result();if(r!=='late'&&r!=='ready'){tw=null;stack=[];last=null;}ready();hud()}else clock()}
   {let v=0;const w=world();if(rep?!rep.done&&rep.wait<=0:m.phase==='moving')for(let i=0;i<nB();i++)v+=Math.hypot(w.bodies[i].vx,w.bodies[i].vy);snd.slide(v/FT().power)}
   if(view==='match')roll(world().bodies[nB()]);
 }
@@ -667,6 +685,11 @@ function clock(){
   const tl=m.turnLeft;set('sub',m.phase==='set'?`Keeper, ${Math.ceil(tl)}s`:practice?'Flick any cap':tl!=null&&tl<=10&&m.phase==='aim'?`Flick within ${Math.ceil(tl)}s`:pens?'Penalties':m.golden?'wins':m.rules.minutes?(m.half===1?'First half':'Second half'):'no clock')}
 function dots(){const on=m.mode==='pens';$('kicks').hidden=!on;if(!on)return;const N=Match.KICKS,k0=Math.max(0,Math.max(...m.kicks.map(k=>k.length+(m.phase!=='over'&&k===m.kicks[m.turn])))-N);
   m.kicks.forEach((k,t)=>{const el=$('p'+t);el.setAttribute('aria-label',`${NAMES[t]}: ${k.map(g=>g?'scored':'missed').join(', ')||'no kicks yet'}`);el.replaceChildren(...Array.from({length:N},(_,i)=>{const e=document.createElement('i'),g=k[i+k0];e.className=g===true?'in':g===false?'no':m.phase!=='over'&&t===m.turn&&i+k0===k.length?'now':'';return e}))})}
+// what to do now: shown for a moment when it changes, and for as long as you are aiming or placing a keeper
+let sayT=0;function tell(t){const e=$('say'),stay=!!aim||!!rep||(m.phase==='set'&&!botTurn())||!!(net&&net.say());
+  if(e.textContent===t&&!stay)return;const fresh=e.textContent!==t;set('say',t);clearTimeout(sayT);const on=!!t.trim()&&m.phase!=='over'&&!/are choosing a flick/.test(t);e.classList.toggle('on',on&&(stay||fresh));if(on&&!stay)sayT=setTimeout(()=>e.classList.remove('on'),4500)}
+// the Call set button moves to the other corner when a cork or the ball is under it
+function dodge(){const e=$('set'),r=e.offsetWidth/2;if(!r)return;const y=e.offsetTop+r,x=W-(H-e.offsetTop-2*r)-r;e.classList.toggle('l',m.world.bodies.some(b=>{const q=at(b.x,b.y);return Math.hypot(q[0]-x,q[1]-y)<r+S*b.r+6}))}
 function hud(){
   for(const i of[0,1]){set('n'+i,String(m.score[i]));$('s'+i).classList.toggle('on',m.mode==='practice'||m.phase==='over'||m.turn===i)}
   clock();dots();
@@ -677,9 +700,8 @@ function hud(){
   else if(!m.flicks)t=`${n} to flick. Press a cork, pull back, let go.`;else t=note&&note.includes(n)&&!/score/.test(note)?note:`${note} ${n} to flick.`.trim();
   if(m.phase==='aim'&&!aim&&!rep&&sel<0&&Match.canCall(m)){const x=m.world.bodies[nB()].x;if(m.turn?x<P.L*.42:x>P.L*.58)t=`${n} to flick. Shooting? Call set first.`}
   if(onb.on&&!aim)t=' ';
-  set('say',t);
-  $('set').hidden=m.mode==='practice'||(m.mode==='pens'?m.phase!=='set':m.rules.set!=='need');$('undo').hidden=m.mode==='pens';$('set').disabled=!(m.phase==='set'||Match.canCall(m))||!!rep||botTurn()||onb.frozen;set('set',m.phase==='set'?'Ready':'Call set');$('set').classList.toggle('go',m.phase==='set');
-  $('undo').disabled=!canUndo();$('replay').disabled=!last||!!rep||m.phase==='moving';
+  tell(t);
+  $('set').hidden=m.mode==='practice'||m.phase==='over'||(m.mode==='pens'?m.phase!=='set':m.rules.set!=='need');$('set').disabled=!(m.phase==='set'||Match.canCall(m))||!!rep||botTurn()||onb.frozen;set('set',m.phase==='set'?'Ready':'Call set');$('set').classList.toggle('go',m.phase==='set');if(m.phase!=='moving'&&!aim)dodge();
   $('over').hidden=m.phase!=='over'||!!rep;if(m.phase==='over')set('res',m.winner<0?`Draw, ${m.score[0]}–${m.score[1]}`:`${NAMES[m.winner]} win ${Math.max(...m.score)}⁠–⁠${Math.min(...m.score)}`);
   const end=m.phase==='over',won=end&&prize;$('tip').hidden=!(extra||won);$('uc').hidden=$('uw').hidden=!won;
   if(won){const g=$('uc').getContext('2d');g.setTransform(1,0,0,1,150,150);g.clearRect(-150,-150,300,300);L.capBrand(g,156,won);set('tip',`You won the ${won.name} cork.`)}
@@ -709,7 +731,7 @@ cv.addEventListener('pointercancel',()=>{grab=false;drop()});cv.addEventListener
 let ka=0,kp=.5;
 cv.addEventListener('keydown',e=>{
   if(near0())return;
-  if(e.key==='Escape'){sel=-1;drop();return}
+  if(e.key==='Escape'&&(ptr||aim||sel>=0)){e.stopPropagation();sel=-1;drop();return}
   if(m.phase==='set'&&!rep){const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(d){e.preventDefault();const k=m.world.bodies[keeper()],v=dirBack(d[0],d[1]*K);Sim.moveKeeper(m.world,1-m.turn,k.x+v[0]*.5,k.y+v[1]*.5,m.penalty)}else if(e.key==='Enter'){e.preventDefault();endSet()}return}
   if(e.key.toLowerCase()==='s'&&!e.ctrlKey&&!e.metaKey&&!ptr){$('set').click();return}
   if(e.ctrlKey||e.metaKey||e.altKey||rep||tw||m.phase!=='aim'||ptr)return;
@@ -725,17 +747,30 @@ cv.addEventListener('keydown',e=>{
 /* ---------- buttons and panel ---------- */
 const canUndo=()=>m.mode!=='pens'&&stack.some(mine);
 const mine=p=>!foe()||p.turn===0;                             // against the computer, go back to your own last flick
-$('undo').onclick=()=>{if(!canUndo())return;let p;do p=stack.pop();while(!mine(p));bot=null;m=p;m.rules=RU();last=null;rep=null;hold=0;tw=null;sel=-1;aim=null;trail=[];note='Flick undone.';ready();hud()};
-$('replay').onclick=()=>{if(!last)return;wake();const w=Sim.clone(last.pre);twinTo(last.pre,w);flickW(w,last.id,last.dx,last.dy,last.p,last.T);rep={world:w,id:last.id,T:last.T,wait:.35};{const b=last.pre.bodies[last.id],d=Math.hypot(last.dx,last.dy)||1;flk={t:9,src:{x:b.x,y:b.y,dx:last.dx/d,dy:last.dy/d,p:last.p,band:teams[b.team].c1}}}trail=[];acc=0;aim=null;hud();
+$('undo').onclick=()=>{if(!canUndo())return;let p;do p=stack.pop();while(!mine(p));shut();bot=null;m=p;m.rules=RU();last=null;rep=null;hold=0;tw=null;sel=-1;aim=null;trail=[];note='Flick undone.';ready();hud()};
+$('replay').onclick=()=>{if(!last)return;shut();wake();const w=Sim.clone(last.pre);twinTo(last.pre,w);flickW(w,last.id,last.dx,last.dy,last.p,last.T);rep={world:w,id:last.id,T:last.T,wait:.35};{const b=last.pre.bodies[last.id],d=Math.hypot(last.dx,last.dy)||1;flk={t:9,src:{x:b.x,y:b.y,dx:last.dx/d,dy:last.dy/d,p:last.p,band:teams[b.team].c1}}}trail=[];acc=0;aim=null;hud();
   setTimeout(()=>play('flick',Sim.speedFor(last?last.p:.5,T)),350)};
-$('again').onclick=$('fresh').onclick=()=>{if(net){net.again();return}extra=null;force='';fresh();$('panel').hidden=true};
+$('again').onclick=()=>{if(net){net.again();return}extra=null;force='';fresh()};
 $('leave').onclick=$('quit').onclick=()=>go('home');
-$('open').onclick=()=>{const p=$('panel');if(from){from='';mixer(false)}p.hidden=!p.hidden;if(!p.hidden)$('close').focus()};
+/* the pause menu holds everything that isn't Call set. A friend match can't be stopped, so there it is only a menu. */
+let sure=false;
+const plain=()=>{sure=false;set('fsub',m.mode==='practice'?'Put every cork back':m.mode==='pens'?'Same teams, from the first kick':'Same teams, back to 0–0')};
+function pause(){if(view!=='match'||onb.on||!$('pause').hidden)return;if(ptr||aim)drop();grab=false;wake();
+  const h=net?'Menu':'Paused';$('pause').setAttribute('aria-label',h);set('pzh',h);set('pzs',net?`The match with ${NAMES[1]} carries on while this is open.`:m.mode==='practice'?'Practice, no clock':`${NAMES[0]} ${m.score[0]}–${m.score[1]} ${NAMES[1]}`);plain();
+  $('undo').hidden=!!net||m.mode==='pens';$('undo').disabled=!canUndo();$('replay').disabled=!last||!!rep||m.phase==='moving';$('fresh').hidden=!!net;set('qsub',net?'Leave. You can come back to this match':m.phase==='over'||!m.started?'Leave this match':'Your match will wait for you');
+  $('pause').hidden=false;$('pausb').setAttribute('aria-expanded','true');cork($('pause').querySelector('.mark'));words($('pzh'));$('cont').focus({preventScroll:true});point($('pause').querySelector('.list'),$('cont'))}
+function shut(){if($('pause').hidden)return;$('pause').hidden=$('panel').hidden=true;$('pausb').setAttribute('aria-expanded','false');Flick.end($('pzh'));if(view==='match')cv.focus({preventScroll:true})}
+$('pausb').onclick=()=>$('pause').hidden?pause():shut();$('cont').onclick=shut;
+$('fresh').onclick=()=>{if(m.started&&m.phase!=='over'&&!sure){sure=true;set('fsub','Press again to restart');return}extra=null;force='';shut();fresh()};$('fresh').onblur=plain;
+addEventListener('keydown',e=>{if(view!=='match'||!$('panel').hidden||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
+  if(k==='p'||k==='escape'){e.preventDefault();$('pause').hidden?pause():shut()}
+  else if(!$('pause').hidden&&(k==='arrowdown'||k==='arrowup')){e.preventDefault();const all=[...$('pause').querySelectorAll('.it:not([hidden]):enabled')],i=all.indexOf(document.activeElement);all[(i+(k==='arrowdown'?1:all.length-1))%all.length].focus()}});
+$('open').onclick=()=>{$('panel').hidden=false;$('close').focus()};
 // the sound page takes the place of the other settings until you go back
 let from='';const mixer=on=>{$('panel').classList.toggle('mixing',on);$('panel').scrollTop=0;set('ptitle',on?'Sounds':'Settings');set('close',on&&from==='tune'?'Back':'Done');$('panel').setAttribute('aria-label',on?'Sounds':'Settings');snd.edit(on,$('mixer'))};
-$('tune').onclick=()=>{from='tune';mixer(true);$('close').focus()};$('setb').onclick=()=>{$('panel').hidden=false;$('close').focus()};$('sounds').onclick=()=>{from='sounds';$('panel').hidden=false;mixer(true);$('close').focus()};
+$('tune').onclick=()=>{from='tune';mixer(true);$('close').focus()};$('setb').onclick=()=>{$('panel').hidden=false;$('close').focus()};$('sounds').onclick=$('psnd').onclick=e=>{from=e.currentTarget.id;$('panel').hidden=false;mixer(true);$('close').focus()};
 $('close').onclick=()=>{const was=from;from='';if(was)mixer(false);if(was==='tune'){$('tune').focus();return}$('panel').hidden=true;$(was||(view==='home'?'setb':'open')).focus()};snd.pick($('mix'));
-$('panel').addEventListener('keydown',e=>{if(e.key==='Escape')$('close').click()});
+$('panel').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();$('close').click()}});
 const SL=[['power','Flick strength',60,200,5],['capSlide','Cap grip on the ground',50,250,2],['capBounce','Cap bounce',0,.95,.05],['ballWeight','Ball weight',.1,1,.05],['ballRoll','Ball slows down',30,220,5],['ballBounce','Ball bounce',0,.9,.05],['kerbBounce','Kerb bounce',0,.9,.05],['coverAt','Speed that covers the ball',60,160,2],['flipAt','Speed that flips a cork',60,160,2]];
 $('sliders').innerHTML=SL.map(([k,l,a,b,s])=>`<div class="sl"><label for="t-${k}">${l}</label><output id="o-${k}"></output><input type="range" id="t-${k}" min="${a}" max="${b}" step="${s}"></div>`).join('');
 const RL=[['set','Before a shot at goal',[['need','Must call set'],['off','Just shoot']]],['keeper','Keeper',[['double','Doubled cork, heavier'],['same','Same as the others']]],['fouls','Covering and flipping fouls',[['on','On'],['off','Off']]],['caps','Caps a side',[[8,'8'],[11,'11']]],['goals','Goals to win',[[1,'1'],[3,'3'],[5,'5'],[0,'No limit']]],['minutes','Match length',[[3,'3 minutes'],[5,'5 minutes'],[10,'10 minutes'],[20,'20 minutes'],[0,'No clock']]],['clock','Match clock',[['aiming','Stops while things move'],['always','Never stops']]],['turnSeconds','Time per turn',[[15,'15 seconds'],[30,'30 seconds'],[60,'60 seconds'],[0,'No limit']]],['boundary','Ball over the line',[['restart','Out, then restart'],['kerb','Play on off the kerb']]],['draw','Level at full time',[['golden','Next goal wins'],['draw','Draw stands']]]];
@@ -810,6 +845,7 @@ function pitches(id='pitches'){if(drawn[id]){for(const r of $(id).querySelectorA
 const rest=()=>{show=Sim.newWorld((m.world.bodies.length-1)/2,R.keeper);if(gl)gl.touch()}; // the line-up behind the menu
 function go(v){
   if(v==='home'){if(net)net.leave();if(ptr)drop();$('panel').hidden=true;aim=null;rest()}
+  shut();
   const was=view;view=v;around();document.body.classList.toggle('home',v==='home');
   if(v==='home'){const over=was==='match'&&m.phase==='over'&&!onb.on,won=over&&!!prize;home();if(over&&acct)acct.offer(won,()=>home());setTimeout(pitches,60)}else hud();layout()}
 function begin(foe,mode){wake();if(net)net.leave();if(!first){extra=null;force=''}opt.foe=foe;opt.mode=mode;save();rep=null;hold=0;fresh();go('match');cv.focus({preventScroll:true})}
