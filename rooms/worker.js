@@ -1,4 +1,4 @@
-/* Counters Ball: match rooms for playing a friend by link, and tournaments. Runs on Cloudflare Workers.
+/* Counters Soccer: match rooms for playing a friend by link, and tournaments. Runs on Cloudflare Workers.
    Each match is one Durable Object. It sleeps between moves and keeps the match for a week.
 
    POST /new            makes a room, answers { code }

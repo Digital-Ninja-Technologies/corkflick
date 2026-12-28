@@ -1,5 +1,5 @@
-"""Counters Ball: draws the logo and the small icon as SVG. Letters start from Passion One (SIL Open Font License),
-are bent into an arch, and get a painted-sign shade. The O is a bottle cork and the full stop is the paper ball.
+"""Counters Soccer: draws the logo and the small icon as SVG. Letters start from Passion One (SIL Open Font License),
+are bent into an arch, and get a painted-sign shade. The first O is a bottle cork and the second is the paper ball.
 Run from the game folder: python3 source/logo.py PassionOne-Bold.ttf .   (the font is at github.com/google/fonts, ofl/passionone)
 It writes logo.svg and icon.svg, and puts the logo into logo.js."""
 import math, random, re, sys
@@ -76,15 +76,13 @@ def build(face, shadow=(15, 17), tag=''):
         c, w = outline(ch); lo = min(p[0] for q in c for p in q); hi = max(p[0] for q in c for p in q)
         if ch == 'O': W = 1.12; L1.append((ch, None, x + W / 2 + .02, W)); x += W + gap; continue
         L1.append((ch, [[(px - lo + x, py) for px, py in q] for q in c], x + (hi - lo) / 2, hi - lo)); x += hi - lo + gap
-    W1 = x - gap; k2 = 1.42; x = 0; L2 = []
-    for ch in 'BALL':
+    W1 = x - gap; x = 0; L2 = []; BW = .98
+    for ch in 'SOCCER':
+        if ch == 'O': L2.append((ch, None, x + BW / 2)); x += BW + gap; continue
         c, w = outline(ch); lo = min(p[0] for q in c for p in q); hi = max(p[0] for q in c for p in q)
-        if ch == 'L' and L2 and L2[-1][0] == 'A': x -= .01
-        L2.append((ch, [[((px - lo + x) * k2, py * k2) for px, py in q] for q in c], 0, 0)); x += hi - lo + gap
-    W2 = (x - gap) * k2; rise = .3
-    arch = lambda x: rise * (1 - ((x - W1 / 2) / (W1 / 2)) ** 2)
-    R2 = (W1 - W2 - .16) / 2 ; R2 = min(R2, .66)
-    off2 = (W1 - (W2 + .16 + 2 * R2)) / 2
+        L2.append((ch, [[(px - lo + x, py) for px, py in q] for q in c], 0)); x += hi - lo + gap
+    k2 = W1 * .95 / (x - gap); W2 = W1 * .95; L2 = [(ch, c and [[(px * k2, py * k2) for px, py in q] for q in c], m * k2) for ch, c, m in L2]
+    rise = .3; arch = lambda x: rise * (1 - ((x - W1 / 2) / (W1 / 2)) ** 2); off2 = (W1 - W2) / 2
     A = lambda x, y: (x * S + 40, (y - arch(x)) * S + 300)
     base2 = 1.1 + k2 * .93
     def B(x, y):                       # second line: flat foot, arched top
@@ -102,15 +100,14 @@ def build(face, shadow=(15, 17), tag=''):
             cx, cy = A(mx, -.5); R = .575 * S; d, s = cork(cx, cy, R, face); u = ''.join(f'<use href="#{tag}so" x="{n1(shadow[0] * j / 10)}" y="{n1(shadow[1] * j / 10)}"/>' for j in range(10, 0, -1))
             O = f'<g class="l" id="{tag}go"><defs><path id="{tag}so" d="{d}"/></defs><g fill="{INK}" stroke="{INK}" stroke-width="16" stroke-linejoin="round">' + ''.join(f'<use href="#{tag}so" x="{n1(shadow[0] * f)}" y="{n1(shadow[1] * f)}"/>' for f in (1, .5, 0)) + f'</g><g fill="#7d2508">{u}</g>{s}</g>'
         else: out.append(letter(f'{i}', path([[A(px, py) for px, py in q] for q in c]), CREAM))
-    out.append(O)
-    O = out.pop()                      # the cork sits on top of its neighbours
     def stripes(i, d):                 # the two black lines of a danfo bus, cut to the letter
         lo, hi = B(0, -.235)[1], 0
         return f'<clipPath id="{tag}cb{i}"><use href="#{tag}sb{i}"/></clipPath><g clip-path="url(#{tag}cb{i})" fill="{INK}"><path d="M0 {n1(lo)}H1900V{n1(lo + 12)}H0ZM0 {n1(lo + 23)}H1900V{n1(lo + 35)}H0Z"/></g>'
-    for i, (ch, c, _, _) in enumerate(L2): d = path([[B(px, py) for px, py in q] for q in c]); out.append(letter(f'b{i}', d, YELLOW)[:-4] + stripes(i, d) + '</g>')
-    out.append(O)
-    bx = W2 + .16 + R2; X, Y = B(bx, -R2 * 1.02 / 1); Y = B(bx, 0)[1] - R2 * S * .98; d, s = ball(X, Y, R2 * S)
-    out.append(f'<g class="l" id="{tag}gball"><g fill="{INK}" stroke="{INK}" stroke-width="16" stroke-linejoin="round"><path id="{tag}sb" d="{d}"/><use href="#{tag}sb" x="{shadow[0] * .7}" y="{shadow[1] * .7}"/></g>{s}</g>')
+    for i, (ch, c, m) in enumerate(L2):
+        if c: d = path([[B(px, py) for px, py in q] for q in c]); out.append(letter(f'b{i}', d, YELLOW)[:-4] + stripes(i, d) + '</g>'); continue
+        X, foot = B(m, 0); top = B(m, -k2)[1]; R2 = min(BW * k2 * S / 2, (foot - top) / 2 + 4); d, s = ball(X, (foot + top) / 2 + 2, R2)
+        P = f'<g class="l" id="{tag}gball"><g fill="{INK}" stroke="{INK}" stroke-width="16" stroke-linejoin="round"><path id="{tag}sb" d="{d}"/><use href="#{tag}sb" x="{shadow[0]}" y="{shadow[1]}"/></g>{s}</g>'
+    out += [P, O]
     return ''.join(out), (W1 * S + 80 + shadow[0], B(0, 0)[1] + shadow[1] + 24)
 
 def faceStar(cx, cy, R):
@@ -127,6 +124,6 @@ def icon(size=512, pad=26):            # the cork on its own, with a C that hold
     d, s = cork(c, c, R, face); return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}"><path d="{d}" fill="{INK}" stroke="{INK}" stroke-width="22" stroke-linejoin="round"/>{s}</svg>'
 
 if __name__ == '__main__':
-    s, (w, h) = build(faceStar, tag='k'); art = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="24 44 {round(w) - 52} {round(h) - 56}">{s}</svg>'
+    s, (w, h) = build(faceStar, tag='k'); art = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="22 20 {round(w) - 48} {round(h) - 32}">{s}</svg>'
     open(f'{OUT}/logo.svg', 'w').write(art); open(f'{OUT}/icon.svg', 'w').write(icon())
     js = open(f'{OUT}/logo.js').read(); open(f'{OUT}/logo.js', 'w').write(re.sub(r"const ART = '[^']*';", lambda m: f"const ART = '{art}';", js, count=1))

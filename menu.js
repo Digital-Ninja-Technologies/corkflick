@@ -1,4 +1,4 @@
-/* Counters Ball: words that are flicked into place.
+/* Counters Soccer: words that are flicked into place.
    A cork runs along the line and knocks each letter up into its spot. When it is over the element holds plain text again,
    so screen readers, copying and anything that reads the text never see loose letters. */
 (function (root) {

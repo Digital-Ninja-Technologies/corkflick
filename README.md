@@ -1,4 +1,4 @@
-# Counters Ball
+# Counters Soccer
 
 A browser game of Nigerian bottle-cap football. Two teams of drink corks, a crushed paper ball, and a flick of the finger. Play the computer, or a friend on the same device.
 

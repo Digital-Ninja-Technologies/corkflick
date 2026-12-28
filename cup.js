@@ -1,4 +1,4 @@
-/* Counters Ball: how a tournament runs. No drawing and no network.
+/* Counters Soccer: how a tournament runs. No drawing and no network.
    The tournament room and the game both use this file, so everybody sees the same tables.
    Four players go straight to the semi-finals. Five or more play in groups first. */
 (function (root) {

@@ -1,4 +1,4 @@
-/* Counters Ball: the tournament page. Draws what the tournament room says: who is in, your next match, the tables and the knockout.
+/* Counters Soccer: the tournament page. Draws what the tournament room says: who is in, your next match, the tables and the knockout.
    The rules are in cup.js, the line to the room is friend.js, and index.html puts the page on the screen. */
 (function (root) {
   'use strict';
