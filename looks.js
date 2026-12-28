@@ -78,7 +78,7 @@
     const like = gap(home.c1, r.c1) < 170, o = like ? { ...r, c1: r.alt, c2: gap(r.alt, r.c2) < 200 ? r.c1 : r.c2 } : { ...r };
     // the other side opens a mineral whose corks nobody could mistake for yours
     const mine = brandOf(home.brand), far = c => gap(c, home.c1) >= 170 && (!mine || gap(c, mine.c1) >= 170), c = [o.c1, r.c1, r.alt, ...BRANDS.map(b => b.c1)].find(far);
-    const p = r.prize && brandOf(r.prize); // a special team wears its own cork unless it looks like yours
+    const p = brandOf(r.prize || (r.friend ? r.brand : '')); // special teams and friends wear their own cork unless it looks like yours
     o.brand = p && far(p.c1) && home.brand !== p.id ? p.id : matching(c || o.c1); return o;
   }
   const shorten = n => n.split(' ')[0].slice(0, 7);

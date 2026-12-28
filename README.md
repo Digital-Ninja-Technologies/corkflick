@@ -49,3 +49,12 @@ To change an advert, edit `ADS` (painted on the floor) or `BANNERS` (standing be
 - Banner lettering in Istok Web, SIL Open Font License. Page fonts Barlow and Passion One load from Google Fonts
 
 Drink brands and advertisers are made up, except Veritas. The Veritas name and logo belong to their owner.
+
+## Playing a friend by link
+
+`friend.js` is the game's side and `rooms/` is the match room, which runs on Cloudflare Workers with one Durable Object per match. The room runs the same `sim.js` and `match.js` as the game, so it decides every result.
+
+- Put the room online: `cd rooms && npx wrangler deploy`
+- Then set `ROOMS` in `index.html` to its address. While `ROOMS` is blank, the "Play a friend by link" button stays hidden.
+- Only `https://corkflick.vercel.app` may use the room. To test on your own computer, run `npx wrangler dev --var EXTRA_SITES:http://localhost:8000` and set `ROOMS` to `http://localhost:8787`.
+- If you change `sim.js` or `match.js`, put the room online again so both sides agree.
