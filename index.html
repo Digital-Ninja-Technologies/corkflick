@@ -141,7 +141,7 @@ textarea{font:500 17px/1.4 Barlow,system-ui,sans-serif;color:var(--ink);backgrou
 #title p{margin:0;font-size:21px;max-width:19em}
 #play{min-height:64px;min-width:220px;font:400 32px "Passion One",Impact,sans-serif;margin-top:14px}
 #title .key{font-size:16px;color:var(--soft)}@media(hover:none){#title .key{display:none}}
-.title #cv,.title #c3{left:0;top:0;width:100%;height:100%}.title #load{left:0!important;bottom:0!important}.title #home{visibility:hidden}
+.title main{background:#1c0c0a!important}.title #cv,.title #c3{left:0;top:0;width:100%;height:100%}.title #load{left:0!important;bottom:0!important}.title #home{visibility:hidden}
 .prog{height:6px;border-radius:3px;background:linear-gradient(var(--o),var(--o)) 0/calc(var(--at,0)*100%) no-repeat #1d0d0b;transition:background-size .3s}
 .stepn{font-weight:600;color:var(--soft);display:block;margin-bottom:6px}
 #scork,#spitch{margin:0!important}
@@ -423,7 +423,7 @@ button.call{background:#ffd23f;color:var(--wall);border-color:#ffd23f;animation:
   <h2>Keyboard</h2><p>Click the pitch first. Q and E choose a cap, left and right turn the aim (hold Shift for fine steps), up and down set power, Enter flicks, Esc cancels. S calls set; then the arrows move the keeper and Enter is Ready. P pauses.</p>
  </aside>
 </main>
-<script src="sim.js"></script><script src="match.js"></script><script src="ai.js"></script><script src="looks.js"></script><script src="sounds.js"></script><script src="menu.js"></script><script src="logo.js"></script><script src="onboard.js"></script><script src="friend.js"></script><script src="cup.js"></script><script src="tournament.js"></script><script src="account.js"></script>
+<script src="sim.js"></script><script src="match.js"></script><script src="ai.js"></script><script src="looks.js"></script><script src="sounds.js"></script><script src="menu.js"></script><script src="logo.js"></script><script src="film.js"></script><script src="onboard.js"></script><script src="friend.js"></script><script src="cup.js"></script><script src="tournament.js"></script><script src="account.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),P=Sim.PITCH,TAU=Math.PI*2,NAMES=['Orange','Blue'],L=Looks;
@@ -449,7 +449,7 @@ let m=Match.newMatch(R,opt.mode,lineUps()),last=null,rep=null,hold=0,sel=-1,aim=
 let view='home',show=null,bot=null,teams=[club,L.RIVALS[0]];           // show = the line-up behind the home screen
 let net=null;                                                            // a match against a friend, see further down
 const FT=()=>net?Sim.TUNE:T;
-const world=()=>view==='home'?show:rep?rep.world:m.world,nB=()=>m.world.bodies.length-1;
+const world=()=>view==='home'?film.world||show:rep?rep.world:m.world,nB=()=>m.world.bodies.length-1;
 
 /* ---------- camera: tilted top-down. Portrait screens turn the pitch upright ---------- */
 const K=.9,Z=.5;let W=0,H=0,D=1,S=10,ox=0,oy=0,tall=false,U,V,maxPull=140,bg,spr;
@@ -602,8 +602,8 @@ function arrow(x,y,dx,dy,len,col){const d=Math.hypot(dx,dy);if(d<1)return;dx/=d;
 function draw(now){
   c.setTransform(D,0,0,D,0,0);const g3=G();if(g3)c.clearRect(0,0,W,H);else c.drawImage(bg,0,0,W,H);
   const w=world(),B=w.bodies,pos=B.map((b,i)=>{if(!tw||rep||view==='home')return[b.x,b.y];const t=1-(1-tw.t)**3;return[tw.from[i][0]+(b.x-tw.from[i][0])*t,tw.from[i][1]+(b.y-tw.from[i][1])*t]});
-  const hand=g3&&opt.hand==='on'&&view==='match',arm=(b,a)=>({x:b.x,y:b.y,dx:a.dx,dy:a.dy,p:a.p,band:teams[b.team].c1});
-  if(g3){let A=null;if(hand&&aim&&aim.p>0&&!rep)A=arm(B[aim.id],aim);else if(hand&&rep&&rep.wait>0&&!rep.done)A=flk.src;
+  const reel=view==='home'&&film.world,hand=g3&&opt.hand==='on'&&(view==='match'||reel),arm=(b,a)=>({x:b.x,y:b.y,dx:a.dx,dy:a.dy,p:a.p,band:teams[b.team].c1});
+  if(g3){let A=null;if(reel){const a=film.arm;if(a)A=arm(a.b,a)}else if(hand&&aim&&aim.p>0&&!rep)A=arm(B[aim.id],aim);else if(hand&&rep&&rep.wait>0&&!rep.done)A=flk.src;
     g3.draw(w,pos,fdt,{hand,aim:A,go:flk.t<.5?flk.t:null,last:flk.src,button:opt.ball==='button'})}
   if(!g3&&trail.length>1&&view==='match'){for(let i=1;i<trail.length;i++){const k=trail[i].k;if(k<=0)continue;c.strokeStyle=`rgba(240,228,205,${k*.4})`;c.lineWidth=S*1.1;path(trail[i-1].p,trail[i].p)}}
   const ready=m.phase==='aim'&&!rep&&!tw&&view==='match'&&!onb.frozen;
@@ -702,7 +702,15 @@ function advance(dt){
   else if(view==='match'&&!document.hidden&&!rep){drive(dt);const r=Match.tick(m,dt);if(r){sel=-1;bot=null;drop();said(r);if(m.mode==='pens'&&m.phase==='over')result();if(r!=='late'&&r!=='ready'){tw=null;last=null;}ready();hud()}else clock()}
   {let v=0;const w=world();if(rep?!rep.done&&rep.wait<=0:m.phase==='moving')for(let i=0;i<nB();i++)v+=Math.hypot(w.bodies[i].vx,w.bodies[i].vy);snd.slide(v/FT().power)}
   if(view==='match')roll(world().bodies[nB()]);
+  roller(dt);
 }
+/* the film behind the title: see film.js. Off when the device asks for less movement */
+const film=Film({flicked:(b,dx,dy,p,id)=>{hurl(b,dx,dy,p,id);puff(b.x-dx*1.4,b.y-dy*1.4,2+p*6,6)},knock(e,w){if(gl&&e.v>5){gl.knock(e,w);if(e.v>70)gl.shake(e.v/200)}if(e.v>25&&e.kind!=='net')puff(e.x,e.y,Math.min(6,e.v/18),7)},goal(){Logo.hop($('logo'),calm)}});
+let reeling=false;
+function roller(dt){const on=view==='home'&&!$('title').hidden&&!calm;
+  if(!on){if(reeling){reeling=false;film.stop();dust=[];flk={t:9,src:null};$('c3').style.opacity='';if(gl){gl.film(null);gl.touch()}}return}
+  if(document.hidden)return;reeling=true;film.tick(dt);const w=film.world;roll(w.bodies[w.bodies.length-1]);
+  if(G()){gl.film(film.cam,tall?0:.17,tall?.2:0);$('c3').style.opacity=1-film.dim}}
 // if the pictures come too slowly, draw them a little coarser
 let soft=1,slow=0,seenF=0;function pace(dt){if(!G()||document.hidden)return;seenF++;if(dt>.029)slow++;if(seenF>=90){if(slow>55&&soft>.5){soft=Math.max(.5,soft-.2);layout()}slow=seenF=0}}
 let was=0;
@@ -1041,6 +1049,6 @@ const flat=()=>{glDead=true;layout()};
   const g=await View3D.create($('c3'),{base:'tex/',face:(k,z,t,n)=>{k.translate(z/2,z/2);L.capPrint(k,z/2,teams[t],n)},ads:L.floorAds,banners:L.BANNERS.map(b=>(k,w,h)=>{k.translate(w/2,h/2);L.adPanel(k,w,h,b);k.strokeStyle=b.k;k.lineWidth=10;k.strokeRect(14-w/2,14-h/2,w-28,h-28)})});await g.setPlace(theme().id);$('c3').addEventListener('webglcontextlost',e=>{e.preventDefault();gl=null;flat()});gl=g;gl.setPlace(theme().id);layout()}catch(e){console.warn('3D view',e);flat()}};document.head.append(s)}
 if(hot&&hot.snapshot)hot.snapshot(()=>({m:safe,view:onb.on||extra?'home':view}));
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
-window.__mc={get net(){return net},pal,cupL,get cup(){return cup},twin,snd,onb,said:snd.said,get clips(){return Object.fromEntries(snd.loaded.filter(k=>k.startsWith("voice/")).map(k=>[k,1]))},get m(){return m},set m(v){m=v;hud()},at,get S(){return S},get rep(){return rep},get bot(){return bot},get view(){return view},opt,get gl(){return gl}};
+window.__mc={film,get net(){return net},pal,cupL,get cup(){return cup},twin,snd,onb,said:snd.said,get clips(){return Object.fromEntries(snd.loaded.filter(k=>k.startsWith("voice/")).map(k=>[k,1]))},get m(){return m},set m(v){m=v;hud()},at,get S(){return S},get rep(){return rep},get bot(){return bot},get view(){return view},opt,get gl(){return gl}};
 }
 </script></body></html>

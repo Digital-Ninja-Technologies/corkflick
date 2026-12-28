@@ -242,7 +242,7 @@ export async function create(canvas, opts) {
     const pts = []; for (const x of [-37, 37]) for (const z of [-26, 26]) pts.push(new V3(x, 1.2, z)); const topM = look === 'top' ? .97 : tall ? .76 : .68; let t = 0, d = 160;
     const test = () => { const T = tall ? new V3(t, 0, 0) : new V3(0, 0, t); cam.position.copy(T).addScaledVector(dir, d); cam.lookAt(T); cam.updateMatrixWorld(); cam.updateProjectionMatrix(); let mx = 0, hi = -9, lo = 9; for (const p of pts) { tmp.copy(p).project(cam); mx = Math.max(mx, Math.abs(tmp.x)); hi = Math.max(hi, tmp.y); lo = Math.min(lo, tmp.y); } return [mx, hi, lo]; };
     for (let i = 0; i < 60; i++) { const [mx, hi, lo] = test(), k = Math.max(mx / .985, (hi - lo) / (topM + .975)); d *= 1 + (k - 1) * .8; const [, h2, l2] = test(); const free = topM + .975 - (h2 - l2), want = -.975 + free * (tall || look === 'top' ? .5 : .32), err = l2 - want; t += (tall ? 1 : -1) * err * d * .17; }
-    test(); base.p.copy(cam.position); base.t.copy(tall ? new V3(t, 0, 0) : new V3(0, 0, t)); dirty = true;
+    test(); if (cam.view) cam.clearViewOffset(); base.p.copy(cam.position); base.t.copy(tall ? new V3(t, 0, 0) : new V3(0, 0, t)); dirty = true;
   }
   const ray = new THREE.Raycaster(), plane = new THREE.Plane(new V3(0, 1, 0), 0), nd = new THREE.Vector2(), out = new V3();
   const api = {
@@ -281,6 +281,8 @@ export async function create(canvas, opts) {
       if (shake > .001) { shake *= Math.exp(-dt * 9); cam.position.copy(base.p).add(tmp.set((Math.random() - .5) * shake, (Math.random() - .5) * shake, 0)); cam.lookAt(base.t); busy = true; } else if (shake) { shake = 0; cam.position.copy(base.p); cam.lookAt(base.t); }
       if (busy) R.render(scene, cam); return busy;
     },
+    /* a film camera for the title. c: {p, t} in scene centimetres, right and up: how far to move the middle of the picture, as a share of it. null goes back */
+    film(c, right = 0, up = 0) { if (!c) { frameCam(); return; } base.p.set(...c.p); base.t.set(...c.t); cam.fov = tall ? 46 : 34; cam.up.set(0, 1, 0); cam.position.copy(base.p); cam.lookAt(base.t); cam.setViewOffset(vw, vh, -right * vw, up * vh, vw, vh); cam.updateMatrixWorld(); dirty = true; },
     shake(k) { shake = Math.min(1.1, shake + k); }, touch() { dirty = true; }
   };
   // finger pose: bend[f] = [base, middle, tip] in radians; index can be cocked (1) or let go (0)

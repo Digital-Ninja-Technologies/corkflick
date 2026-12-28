@@ -28,6 +28,7 @@ The game itself has no server and no accounts. Clubs, settings and players' own 
 | `cup.js` | Tournament rules: draw, groups, tables, knockout rounds |
 | `tournament.js` | Draws the tournament page |
 | `logo.js`, `logo.svg`, `icon.svg`, `icon.png`, `share.jpg` | The logo and how it moves, the browser icon and the link preview. The drawing is made by `source/logo.py` |
+| `film.js` | The short film behind the title: six real plays, each with its own camera |
 | `account.js` | Optional Google sign-in that saves the team and corks online |
 | `privacy.html` | What the save keeps, and how to delete it |
 | `view3d.js` | **Built file.** Edit `source/view3d.js`, then run `npm run build` |
