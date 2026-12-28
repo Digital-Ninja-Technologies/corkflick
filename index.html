@@ -187,6 +187,10 @@ button.call{background:#ffd23f;color:var(--wall);border-color:#ffd23f;animation:
 }
 @container (max-width:900px) and (orientation:portrait){#acct{align-items:safe end;padding:20px;background:linear-gradient(0deg,#1c0c0afa 0,#1c0c0aeb 62%,#1c0c0a40)}#acct h2{font-size:48px}}
 @media(hover:hover){@container (max-width:900px) and (orientation:portrait){.it{padding-left:54px}}}
+/* what is playing, in the corner of the home screens */
+#air{display:none;position:absolute;z-index:1;top:16px;right:16px;align-items:center;gap:2px;max-width:min(300px,42cqw);padding:0 4px 0 14px;background:#1c0c0ad9;border-radius:24px}.home:not(.title) #air{display:flex}
+#air svg{width:20px;height:20px;fill:currentColor;flex:none;display:block}#air b{font-size:16px;font-weight:600;margin:0 6px 0 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#air.off b,#air.off>svg{color:var(--soft)}
+#air button{flex:none;width:44px;height:44px;min-height:0;padding:12px;border:0;border-radius:50%;background:none}#air button:hover{background:#ffffff1f}
 /* save your progress */
 #acct{position:absolute;inset:0;z-index:3;display:flex;align-items:safe center;overflow-y:auto;padding:24px max(28px,7cqw);background:linear-gradient(90deg,#1c0c0afa 0,#1c0c0aeb 48%,#1c0c0a40 86%)}
 #acct>div{width:min(470px,100%);display:grid;gap:12px}#acct h2{font-size:60px;font-weight:700;line-height:.92;outline:0}#acct p{margin:0;font-size:18px}#acct p:empty{display:none}#amsg{font-weight:600}#acct #alegal{font-size:15px;color:var(--soft)}#alegal a{color:inherit}
@@ -282,7 +286,7 @@ button.call{background:#ffd23f;color:var(--wall);border-color:#ffd23f;animation:
   <div id="more" hidden>
    <button type="button" class="bk" data-back>Back</button><h2 tabindex="-1">Settings</h2>
    <div class="list">
-    <button class="it" id="sounds"><b>Sounds</b><small>Street, voices and your own recordings</small></button>
+    <button class="it" id="sounds"><b>Sounds</b><small>Music, street, voices and your own recordings</small></button>
     <button class="it" id="setb"><b>Game settings</b><small>View, aim guide and match rules</small></button>
     <button class="it" id="feedb" hidden><b>Send feedback</b><small>Tell us on WhatsApp</small></button>
    </div>
@@ -355,6 +359,7 @@ button.call{background:#ffd23f;color:var(--wall);border-color:#ffd23f;animation:
    <div class="end"><button class="go" id="save">Save</button></div>
   </form>
  </section>
+ <div id="air" role="group" aria-label="Music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v10.6A3.6 3.6 0 1 0 11 18V8.2l8-1.7v5.1A3.6 3.6 0 1 0 21 15V2z"/></svg><b id="airt"></b><button id="airp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d=""/></svg></button><button id="airn" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l10 8-10 8zM16.4 4H19v16h-2.6z"/></svg></button></div>
  <section id="title" hidden aria-label="Title"><h1><span id="tl1">Mineral</span><br><span id="tl2">Cork</span></h1><p>Street football with bottle corks. Flick, score, shout.</p><button class="go" id="play">Play</button><span class="key">or press any key</span></section>
  <section id="prize" hidden aria-label="Prize"><canvas id="won" width="440" height="440" aria-hidden="true"></canvas><h2 id="ph1"></h2><p id="pp" role="status"></p><div class="btns"><button class="go" id="wear"></button><button id="keep">Keep my own corks</button></div></section>
  <section id="acct" hidden role="dialog" aria-modal="true" aria-labelledby="ah"><div><h2 id="ah" tabindex="-1"></h2><p id="at"></p>
@@ -366,7 +371,7 @@ button.call{background:#ffd23f;color:var(--wall);border-color:#ffd23f;animation:
   <div class="list">
    <button class="it main" id="cont"><b>Resume</b><small></small></button>
    <button class="it" id="replay"><b>Replay</b><small>Watch the last flick again, slowly</small></button>
-   <button class="it" id="psnd"><b>Sounds</b><small>Street, voices and effects</small></button>
+   <button class="it" id="psnd"><b>Sounds</b><small>Music, street, voices and effects</small></button>
    <button class="it" id="open"><b>Settings</b><small>View, aim guide and match rules</small></button>
    <button class="it" id="fresh"><b>Restart match</b><small id="fsub"></small></button>
    <button class="it" id="quit"><b>Main menu</b><small id="qsub"></small></button>
@@ -382,6 +387,7 @@ button.call{background:#ffd23f;color:var(--wall);border-color:#ffd23f;animation:
   <div class="row"><label for="voice">Voices</label><select id="voice"><option value="on">On</option><option value="off">Off</option></select></div>
   <div class="row"><label for="sound">Sound effects</label><select id="sound"><option value="on">On</option><option value="off">Off</option></select></div>
   <div class="row"><label for="street">Sounds around you</label><select id="street"><option value="on">On</option><option value="off">Off</option></select></div>
+  <div class="row"><label for="music">Music</label><select id="music"><option value="on">On</option><option value="off">Off</option></select></div>
   <div class="row"><label for="mix">Background</label><select id="mix"></select></div>
   <div class="btns"><button id="tune">Edit sounds</button></div>
   <p id="palr">Friend matches always use the standard feel and rules, so they are the same for both of you.</p>
@@ -402,7 +408,7 @@ const cv=$('cv'),c=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 
 /* ---------- settings ---------- */
-let T={...Sim.TUNE},opt={guide:'full',sound:'on',mode:'match',ball:'paper',voice:'on',foe:'ai',level:'medium',pitch:'street',rival:0,look:'low',hand:'on',street:'on',stage:'new',champ:false,won:'',f8:'2-3-2',f11:'4-4-2',g8:'2-3-2',g11:'4-4-2'},club=L.clean(),R={...Match.RULES};
+let T={...Sim.TUNE},opt={guide:'full',sound:'on',mode:'match',ball:'paper',voice:'on',foe:'ai',level:'medium',pitch:'street',rival:0,look:'low',hand:'on',street:'on',music:'on',stage:'new',champ:false,won:'',f8:'2-3-2',f11:'4-4-2',g8:'2-3-2',g11:'4-4-2'},club=L.clean(),R={...Match.RULES};
 const KEY='mineral-cork-p1';
 const merge=(d,s)=>{for(const k in d)if(s&&typeof s[k]===typeof d[k])d[k]=s[k]};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s){merge(T,s.T);merge(R,s.R);merge(opt,s.opt);club=L.clean(s.club)}}catch(e){}
@@ -601,7 +607,9 @@ function draw(now){
 const puff=(x,y,n,s)=>{if(!calm)for(let i=0;i<n&&dust.length<120;i++){const a=Math.random()*TAU,v=s*(.3+Math.random());dust.push({x,y,z:.2,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:.25+Math.random()*.5,k:1})}};
 
 /* ---------- sound: see sounds.js ---------- */
-const snd=Sounds({on:k=>opt[k]==='on',place:()=>theme().id,playing:()=>view==='match',top:()=>T.power,said:[]}),{wake,play,speak}=snd,around=snd.street;
+const air=()=>{const on=opt.music==='on';$('air').classList.toggle('off',!on);set('airt',on?snd.song:'Music is off');$('airn').hidden=!on;$('airp').setAttribute('aria-label',on?'Stop music':'Play music');$('airp').querySelector('path').setAttribute('d',on?'M6 4h4.4v16H6zM13.6 4H18v16h-4.4z':'M7 4l12 8-12 8z')};
+const tuneIn=()=>{opt.music=opt.music==='on'?'off':'on';$('music').value=opt.music;save();wake();snd.music();air()};
+const snd=Sounds({on:k=>opt[k]==='on',flip:tuneIn,tune:()=>air(),place:()=>theme().id,playing:()=>view==='match',top:()=>T.power,said:[]}),{wake,play,speak}=snd,around=snd.street;
 const TEAM=['orange','blue'];
 
 /* ---------- playing ---------- */
@@ -716,6 +724,7 @@ const near0=()=>botTurn()||view!=='match'||onb.frozen||halt;
 const may=i=>Match.canFlick(m,i)&&onb.only(i);
 const slideK=e=>{const[x,y]=back(...spot(e));Sim.moveKeeper(m.world,1-m.turn,x,y,m.penalty)};
 const endSet=()=>{grab=false;if(net){net.keeper();return}speak('ready-'+TEAM[1-m.turn]);Match.keeperReady(m);onb.ready();ready();hud()};
+$('airp').onclick=tuneIn;$('airn').onclick=()=>{wake();snd.skip()};
 $('set').onclick=()=>{wake();if(near0())return;if(m.phase==='set'){endSet();return}if(ptr)drop();if(callSet())cv.focus({preventScroll:true})};
 function near(px,py){let best=-1,bd=1e9;m.world.bodies.forEach((b,i)=>{if(!may(i))return;const q=at(b.x,b.y,.4),d=Math.hypot(q[0]-px,q[1]-py);if(d<bd){bd=d;best=i}});return bd<Math.max(26,Sim.CAP_R*S*1.35)?best:-1}
 function setAim(dx,dy,p){const d=Math.hypot(dx,dy);if(!(d>0)||p<=0){aim={id:sel,dx:1,dy:0,p:0}}else{dx/=d;dy/=d;Match.sync(m);aim={id:sel,dx,dy,p,view:opt.guide==='off'?null:Sim.preview(m.world,sel,dx,dy,p,FT())}}hud()}
@@ -771,10 +780,10 @@ const SL=[['power','Flick strength',60,200,5],['capSlide','Cap grip on the groun
 $('sliders').innerHTML=SL.map(([k,l,a,b,s])=>`<div class="sl"><label for="t-${k}">${l}</label><output id="o-${k}"></output><input type="range" id="t-${k}" min="${a}" max="${b}" step="${s}"></div>`).join('');
 const RL=[['set','Before a shot at goal',[['need','Must call set'],['off','Just shoot']]],['keeper','Keeper',[['double','Doubled cork, heavier'],['same','Same as the others']]],['fouls','Covering and flipping fouls',[['on','On'],['off','Off']]],['caps','Caps a side',[[8,'8'],[11,'11']]],['goals','Goals to win',[[1,'1'],[3,'3'],[5,'5'],[0,'No limit']]],['minutes','Match length',[[3,'3 minutes'],[5,'5 minutes'],[10,'10 minutes'],[20,'20 minutes'],[0,'No clock']]],['clock','Match clock',[['aiming','Stops while things move'],['always','Never stops']]],['turnSeconds','Time per turn',[[15,'15 seconds'],[30,'30 seconds'],[60,'60 seconds'],[0,'No limit']]],['boundary','Ball over the line',[['restart','Out, then restart'],['kerb','Play on off the kerb']]],['draw','Level at full time',[['golden','Next goal wins'],['draw','Draw stands']]]];
 $('rules').innerHTML=RL.map(([k,l,o])=>`<div class="row"><label for="r-${k}">${l}</label><select id="r-${k}">${o.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div>`).join('');
-function fill(){for(const[k]of SL){$('t-'+k).value=T[k];$('o-'+k).textContent=T[k]}for(const[k]of RL)$('r-'+k).value=R[k];for(const k of['level','guide','sound','ball','voice','look','hand','street'])$(k).value=opt[k]}
+function fill(){for(const[k]of SL){$('t-'+k).value=T[k];$('o-'+k).textContent=T[k]}for(const[k]of RL)$('r-'+k).value=R[k];for(const k of['level','guide','sound','ball','voice','look','hand','street','music'])$(k).value=opt[k]}
 for(const[k]of SL)$('t-'+k).oninput=e=>{T[k]=+e.target.value;$('o-'+k).textContent=T[k];save()};
 for(const[k]of RL)$('r-'+k).onchange=e=>{const v=e.target.value;R[k]=typeof Match.RULES[k]==='number'?+v:v;if(net){save();return}m.rules=RU();if(k==='minutes'){m.clock=R.minutes*30;m.golden=false}if(k==='turnSeconds'&&m.phase!=='set')m.turnLeft=null;if(k==='set'&&m.phase==='set'&&m.mode==='match')Match.keeperReady(m);if(k==='caps'||k==='keeper'){theirs='';fresh()}save();hud()};
-for(const k of['level','guide','sound','ball','voice','look','hand','street'])$(k).onchange=e=>{opt[k]=e.target.value;save();if(k==='level'){bot=null;menu()}if(k==='look')layout();if(gl)gl.touch();if(k==='street'||k==='sound')around();if(k==='sound'||k==='voice')wake();if(k==='voice'&&opt.voice==='off')snd.hush()};
+for(const k of['level','guide','sound','ball','voice','look','hand','street','music'])$(k).onchange=e=>{opt[k]=e.target.value;save();if(k==='level'){bot=null;menu()}if(k==='look')layout();if(gl)gl.touch();if(k==='street'||k==='sound')around();if(k==='sound'||k==='voice')wake();if(k==='voice'&&opt.voice==='off')snd.hush();if(k==='music'){wake();snd.music();air()}};
 $('reset').onclick=()=>{T={...Sim.TUNE};fill();save()};
 $('copy').onclick=async()=>{const t=JSON.stringify({feel:T,rules:R});try{await navigator.clipboard.writeText(t);set('copied','Copied. Paste it in the chat to keep these settings.')}catch(e){set('copied',t)}};
 

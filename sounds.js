@@ -1,5 +1,5 @@
 /* Mineral Cork: everything you hear, and the page in Settings where a player edits it.
-   Street sounds are files in sound/, voice lines are files in voice/, the knocks on the pitch are made here in code.
+   Street sounds are files in sound/, voice lines are files in voice/, songs are files in music/, the knocks on the pitch are made here in code.
    A player's own files stay in their browser. Nothing here can change how the game plays. */
 (function (root) {
   'use strict';
@@ -25,20 +25,23 @@
     night: { crickets: 35, generator: 50, speaker: 35, dog: 40, nepa: 50, okada: 25, traffic: 15 },
     rain: { rain: 65, generator: 25, traffic: 20, horns: 25, nepa: 30 }, quiet: {}
   };
-  const all = [...STREET.map(e => ['street', ...e]), ...FX.map(e => ['fx', ...e]), ...VOICE.map(e => ['voice', ...e])], ID = (g, k) => g + '/' + k;
+  // the songs, in the order they play. To add one: put NAME.mp3 in music/ and a line here. Only add songs we made or have written permission to use.
+  const SONGS = [['street-final', 'Street Final'], ['sunday-evening', 'Sunday Evening']];
+  const all = [['music', 'mine', 'Your own song'], ...STREET.map(e => ['street', ...e]), ...FX.map(e => ['fx', ...e]), ...VOICE.map(e => ['voice', ...e])], ID = (g, k) => g + '/' + k;
 
   // what the player has changed. Anything missing or broken falls back to how the game came.
-  const S = { master: 100, street: 100, fx: 100, voice: 100, mix: 'place', mine: null, vol: {}, pitch: {}, start: {} }, num = (v, a, b) => typeof v === 'number' && isFinite(v) ? clamp(v, a, b) : null;
+  const S = { master: 100, street: 100, fx: 100, voice: 100, music: 70, song: '', mix: 'place', mine: null, vol: {}, pitch: {}, start: {} }, num = (v, a, b) => typeof v === 'number' && isFinite(v) ? clamp(v, a, b) : null;
   try {
     const o = JSON.parse(localStorage.getItem(KEY)) || {}, get = (from, into, a, b) => { if (from && typeof from === 'object') for (const [g, k] of all) { const n = num(from[ID(g, k)], a, b); if (n !== null) into[ID(g, k)] = n; } };
     for (const k of ['master', 'street', 'fx', 'voice']) S[k] = num(o[k], 0, 100) ?? 100;
+    S.music = num(o.music, 0, 100) ?? 70; if (typeof o.song === 'string') S.song = o.song;
     get(o.vol, S.vol, 0, 100); get(o.pitch, S.pitch, -12, 12); get(o.start, S.start, 0, 600);
     if (o.mine && typeof o.mine === 'object') { S.mine = {}; for (const [k] of STREET) S.mine[k] = num(o.mine[k], 0, 100) || 0; }
     if (MIXES.some(m => m[0] === o.mix) || o.mix === 'mine' && S.mine) S.mix = o.mix;
   } catch (e) { }
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
 
-  root.Sounds = function (host) { // host: { on(kind), place(), playing(), top, said }
+  root.Sounds = function (host) { // host: { on(kind), flip(kind), place(), playing(), tune(), top, said }
     let ac = null, out, bus = {}, noise, meter;
     const level = (g, k) => g === 'street' ? (S.mix === 'mine' ? S.mine : S.mix === 'place' ? PLACE[host.place()] || PLACE.street : MIX[S.mix])[k] || 0 : S.vol[ID(g, k)] ?? 100;
     const loud = v => Math.pow(v / 100, 1.5), rate = id => Math.pow(2, (S.pitch[id] || 0) / 12);
@@ -47,7 +50,7 @@
     const own = {}; let store = null, lasting = true;
     const db = () => store || (store = new Promise((ok, no) => { const r = indexedDB.open('mineral-cork-sounds', 1); r.onupgradeneeded = () => r.result.createObjectStore('files'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
     const put = (id, v) => db().then(d => new Promise((ok, no) => { const t = d.transaction('files', 'readwrite'), s = t.objectStore('files'); v ? s.put(v, id) : s.delete(id); t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error); }));
-    const saved = (async () => { try { const d = await db(); await new Promise((ok, no) => { const c = d.transaction('files').objectStore('files').openCursor(); c.onsuccess = () => { const r = c.result; if (!r) return ok(); if (all.some(([g, k]) => ID(g, k) === r.key) && r.value && r.value.data) own[r.key] = r.value; r.continue(); }; c.onerror = () => no(c.error); }); } catch (e) { lasting = false; } draw(); })();
+    const saved = (async () => { try { const d = await db(); await new Promise((ok, no) => { const c = d.transaction('files').objectStore('files').openCursor(); c.onsuccess = () => { const r = c.result; if (!r) return ok(); if (all.some(([g, k]) => ID(g, k) === r.key) && r.value && r.value.data) own[r.key] = r.value; r.continue(); }; c.onerror = () => no(c.error); }); } catch (e) { lasting = false; } draw(); host.tune(); })();
 
     /* ---------- loading ---------- */
     const bufs = {}, wait = {};
@@ -60,17 +63,17 @@
     const forget = id => { delete bufs[id]; delete wait[id]; };
 
     function wake() {
-      if (!['sound', 'voice', 'street'].some(host.on) && !open) return;
+      if (!['sound', 'voice', 'street', 'music'].some(host.on) && !open) return;
       try {
         if (!ac) {
           ac = new (window.AudioContext || window.webkitAudioContext)(); noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
           out = ac.createGain(); const lim = ac.createDynamicsCompressor(); lim.threshold.value = -9; lim.ratio.value = 8; lim.attack.value = .004; meter = ac.createAnalyser(); meter.fftSize = 2048; out.connect(lim).connect(meter).connect(ac.destination);
-          for (const g of ['street', 'fx', 'voice']) { bus[g] = ac.createGain(); bus[g].connect(out); } levels(); saved.then(() => { street(); if (host.on('voice')) for (const [k] of VOICE) load('voice', k); load('fx', 'goal'); for (const [k] of FX) if (own[ID('fx', k)]) load('fx', k); });
+          for (const g of ['street', 'fx', 'voice', 'music']) { bus[g] = ac.createGain(); bus[g].connect(out); } levels(); saved.then(() => { ready = true; street(); if (host.on('voice')) for (const [k] of VOICE) load('voice', k); load('fx', 'goal'); for (const [k] of FX) if (own[ID('fx', k)]) load('fx', k); });
         }
         ac.resume().catch(() => { }); street();
       } catch (e) { ac = null; }
     }
-    function levels() { if (!ac) return; const t = ac.currentTime; out.gain.setTargetAtTime(loud(S.master), t, .05); bus.fx.gain.setTargetAtTime(loud(S.fx), t, .05); bus.voice.gain.setTargetAtTime(loud(S.voice), t, .05); bus.street.gain.setTargetAtTime(loud(S.street) * (talk ? .45 : 1), t, .15); }
+    function levels() { if (!ac) return; const t = ac.currentTime; out.gain.setTargetAtTime(loud(S.master), t, .05); bus.fx.gain.setTargetAtTime(loud(S.fx), t, .05); bus.voice.gain.setTargetAtTime(loud(S.voice), t, .05); bus.street.gain.setTargetAtTime(loud(S.street) * (talk ? .45 : 1), t, .15); bus.music.gain.setTargetAtTime(loud(S.music) * (host.playing() ? .45 : 1) * (talk ? .4 : 1), t, talk ? .08 : .3); }
 
     /* ---------- playing one sound ---------- */
     function shot(g, k, buf, vol, o = {}) {
@@ -110,9 +113,9 @@
     const beds = {}; let timer = 0;
     const live = () => ac && host.on('street') && (host.playing() || open);
     function street() { // start, stop and level the loops, and keep the come-and-go sounds coming
-      if (!ac) return; const go = live(), t = ac.currentTime;
+      if (!ac) return; levels(); music(); const go = live(), t = ac.currentTime;
       for (const k in LOOP) {
-        const v = go ? loud(level('street', k)) * .75 : 0, b = beds[k], id = ID('street', k);
+        const v = go && !(k === 'speaker' && singing()) ? loud(level('street', k)) * .75 : 0, b = beds[k], id = ID('street', k);
         if (b && (!v || b.buf !== bufs[id])) { b.v.gain.setTargetAtTime(0, t, .25); b.s.stop(t + 1.5); delete beds[k]; }
         if (v && !beds[k]) { if (bufs[id]) { const n = shot('street', k, bufs[id], 0, { loop: true }); n.buf = bufs[id]; n.v.gain.setTargetAtTime(v, t, .7); beds[k] = n; } else if (!wait[id]) load('street', k).then(b => { if (b) street(); }); }
         else if (v && beds[k]) { beds[k].v.gain.setTargetAtTime(v, t, .1); beds[k].s.playbackRate.setTargetAtTime(rate(id), t, .05); }
@@ -126,6 +129,21 @@
       timer = setTimeout(passing, sum ? 1500 + Math.random() * (3500 + 12500 / (sum + 60) * 60) : 3000);
     }
     const heard = [];
+
+    /* ---------- music: one song after another, quieter in a match and under the voices ---------- */
+    let deck = null, ready = false, cued = '', link = '', failed = 0;
+    const list = () => own['music/mine'] ? [['mine', own['music/mine'].name.replace(/\.[a-z0-9]{2,4}$/i, '')], ...SONGS] : SONGS, now = () => list().find(e => e[0] === S.song) || list()[0];
+    const singing = () => host.on('music') && S.music > 0 && S.master > 0 && failed < list().length;
+    function music() { // play or pause, whichever is right for this moment
+      if (!ac || !ready) return; const go = singing() && !document.hidden && !trying;
+      if (!go) { if (deck) deck.pause(); return; }
+      if (!deck) { deck = new Audio(); deck.preload = 'auto'; deck.onended = () => skip(); deck.onplaying = () => { failed = 0; }; deck.onerror = () => { if (cued && ++failed < list().length) skip(); }; ac.createMediaElementSource(deck).connect(bus.music); }
+      const k = now()[0]; if (cued !== k) { cued = k; if (link) URL.revokeObjectURL(link); link = k === 'mine' ? URL.createObjectURL(new Blob([own['music/mine'].data])) : ''; deck.src = link || `music/${k}.mp3`; }
+      if (deck.paused) deck.play().catch(() => { });
+    }
+    function song(k) { S.song = k; if (cued === k && deck) deck.currentTime = 0; keep(); music(); host.tune(); tuned(); }
+    function skip() { const L = list(); song(L[(L.findIndex(e => e[0] === now()[0]) + 1) % L.length][0]); }
+    document.addEventListener('visibilitychange', music);
 
     /* ---------- voices ---------- */
     let talk = null, queue = [];
@@ -146,7 +164,7 @@
     function setLevel(g, k, v) { if (g === 'street') { if (S.mix !== 'mine') { const m = {}; for (const [j] of STREET) m[j] = level('street', j); S.mine = m; S.mix = 'mine'; } S.mine[k] = v; mixes(); } else S.vol[ID(g, k)] = v; keep(); street(); }
     async function hear(g, k, btn) { // play it once on its own, even if that group is switched off
       wake(); if (!ac) return; const was = trying; if (was) { was.stop(); if (was.btn === btn) return; }
-      const id = ID(g, k), v = Math.max(.12, loud(level(g, k))), done = () => { if (trying === me) trying = null; btn.textContent = 'Play'; }; const me = trying = { btn, stop: () => { try { n && n.s.stop(); } catch (e) { } done(); } }; let n = null; btn.textContent = 'Stop';
+      const id = ID(g, k), v = Math.max(.12, loud(level(g, k))), done = () => { if (trying === me) { trying = null; music(); } btn.textContent = 'Play'; }; const me = trying = { btn, stop: () => { try { n && n.s.stop(); } catch (e) { } done(); } }; let n = null; btn.textContent = 'Stop'; music();
       const b = await load(g, k); if (trying !== me) return;
       if (b) { const to = ac.createGain(); to.connect(out); n = shot(g, k, b, 0, { to, loop: !!LOOP[k] && g === 'street' }); n.v.gain.value = v * (g === 'street' ? .75 : .95); n.s.onended = done; if (LOOP[k]) setTimeout(() => { if (trying === me) me.stop(); }, 7000); }
       else if (g === 'fx' && k !== 'goal') { play(k, FX.find(e => e[0] === k)[2] || 60, true); setTimeout(done, 500); } else { done(); rows[id].note('This sound would not load. Check your connection.'); }
@@ -174,19 +192,36 @@
         }
       }; d.ontoggle = async () => { if (d.open) { if (own[id] && ac) await load(g, k); r.fill(); } }; return d;
     }
+    // the songs on the page: choose one, stop the music, or bring a song from this device
+    let tuned = () => { };
+    function songs() {
+      const sel = el('select', { id: 'song' }), stop = el('button', { type: 'button', id: 'songp' }), f = el('input', { type: 'file', accept: 'audio/*,.mp3,.wav,.ogg,.m4a', hidden: true, id: 'song-file' }), add = el('button', { type: 'button', id: 'songa' }), rid = el('button', { type: 'button', id: 'songx', textContent: 'Remove my song' }), note = el('p', { className: 'note' }); note.setAttribute('role', 'status');
+      tuned = () => { sel.textContent = ''; for (const [k, t] of list()) sel.append(new Option(t, k, false, k === now()[0])); const on = host.on('music'); stop.textContent = on ? 'Stop music' : 'Play music'; add.textContent = own['music/mine'] ? 'Change my song' : 'Play my own song'; rid.hidden = !own['music/mine']; };
+      sel.onchange = () => { failed = 0; song(sel.value); }; stop.onclick = () => host.flip('music'); add.onclick = () => f.click();
+      f.onchange = async () => {
+        const file = f.files[0]; f.value = ''; if (!file) return; if (file.size > 20e6) { note.textContent = 'That file is over 20 MB. Pick a smaller one.'; return; } note.textContent = 'Reading the file…';
+        const url = URL.createObjectURL(file), ok = await new Promise(r => { const a = new Audio(); a.onloadedmetadata = () => r(a.duration > 1); a.onerror = () => r(false); setTimeout(() => r(false), 8000); a.src = url; }); URL.revokeObjectURL(url);
+        if (!ok) { note.textContent = 'That file could not be read as sound. Try an MP3 or WAV.'; return; }
+        const it = own['music/mine'] = { name: String(file.name).slice(0, 80), data: await file.arrayBuffer() }; let kept = lasting; if (kept) try { await put('music/mine', it); } catch (e) { kept = false; }
+        note.textContent = kept ? 'Only you hear this song. It stays on this device.' : 'It plays now, but this browser will not keep it after you close the game.'; cued = ''; failed = 0; if (!host.on('music')) host.flip('music'); song('mine');
+      };
+      rid.onclick = () => { delete own['music/mine']; put('music/mine', null).catch(() => { }); note.textContent = ''; song(SONGS[0][0]); sel.focus(); };
+      tuned(); return [el('div', { className: 'row' }, el('label', { htmlFor: 'song', textContent: 'Song' }), sel), el('div', { className: 'btns' }, stop, add, rid, f), note];
+    }
     function mixes() { for (const s of document.querySelectorAll('select.mix')) { s.textContent = ''; for (const [v, t] of S.mine ? [...MIXES, ['mine', 'Your own mix']] : MIXES) s.append(new Option(t, v, false, v === S.mix)); } }
     const pick = s => { s.classList.add('mix'); s.onchange = () => { S.mix = s.value; keep(); mixes(); wake(); street(); for (const id in rows) rows[id].fill(); }; mixes(); };
-    function draw() { for (const id in rows) rows[id].fill(); }
+    function draw() { tuned(); for (const id in rows) rows[id].fill(); }
     function build(into) {
-      box = into; const group = (g, name, sub) => [el('h3', { textContent: name }), el('p', { textContent: sub }), slider('g-' + g, 'All of these', 0, 100, 1, S[g], v => v ? String(v) : 'off', v => { S[g] = v; keep(); levels(); })];
+      box = into; const group = (g, name, sub) => [el('h3', { textContent: name }), el('p', { textContent: sub }), slider('g-' + g, g === 'music' ? 'Volume' : 'All of these', 0, 100, 1, S[g], v => v ? String(v) : 'off', v => { S[g] = v; keep(); street(); })];
       const sel = el('select', { id: 'mix2' }), wipe = el('button', { type: 'button', textContent: 'Put every sound back' });
-      box.append(el('p', { textContent: 'Tap a sound to change its volume or pitch, or to use a recording of your own. Your files stay in this browser and are not sent anywhere.' }), slider('g-master', 'Overall volume', 0, 100, 1, S.master, v => v ? String(v) : 'off', v => { S.master = v; keep(); levels(); }),
+      box.append(el('p', { textContent: 'Tap a sound to change its volume or pitch, or to use a recording of your own. Your files stay in this browser and are not sent anywhere.' }), slider('g-master', 'Overall volume', 0, 100, 1, S.master, v => v ? String(v) : 'off', v => { S.master = v; keep(); street(); }),
+        ...group('music', 'Music', 'Plays in the menus, and more quietly in a match.'), ...songs(),
         ...group('street', 'Lagos around you', 'Pick a background, then set each sound the way you like it.'), el('div', { className: 'row' }, el('label', { htmlFor: 'mix2', textContent: 'Background' }), sel), ...STREET.map(e => row('street', ...e)),
         ...group('fx', 'On the pitch', 'Flicks, knocks, the whistle and the cheer.'), ...FX.map(e => row('fx', ...e)), ...group('voice', 'Voice lines', 'Record yourself or your friends on a phone, then pick the file here.'), ...VOICE.map(e => row('voice', ...e)), el('div', { className: 'btns' }, wipe));
       pick(sel); let sure = 0; wipe.onclick = () => { if (!sure) { const n = Object.keys(own).length; wipe.textContent = n ? `Tap again to remove your ${n === 1 ? 'file' : n + ' files'}` : 'Tap again to put them back'; sure = setTimeout(() => { sure = 0; wipe.textContent = 'Put every sound back'; }, 4000); return; } clearTimeout(sure); sure = 0; wipe.textContent = 'Every sound is back';
-        for (const id of Object.keys(own)) { delete own[id]; forget(id); put(id, null).catch(() => { }); } Object.assign(S, { master: 100, street: 100, fx: 100, voice: 100, mix: 'place', mine: null, vol: {}, pitch: {}, start: {} }); keep(); levels(); street(); mixes(); for (const g of ['master', 'street', 'fx', 'voice']) { const i = document.getElementById('g-' + g); i.value = 100; i.previousElementSibling.textContent = '100'; } draw(); if (ac && host.on('voice')) for (const [k] of VOICE) load('voice', k); if (ac) load('fx', 'goal'); };
+        for (const id of Object.keys(own)) { delete own[id]; forget(id); put(id, null).catch(() => { }); } Object.assign(S, { master: 100, street: 100, fx: 100, voice: 100, music: 70, song: '', mix: 'place', mine: null, vol: {}, pitch: {}, start: {} }); keep(); song(SONGS[0][0]); street(); mixes(); for (const g of ['master', 'street', 'fx', 'voice', 'music']) { const i = document.getElementById('g-' + g); i.value = S[g]; i.previousElementSibling.textContent = S[g]; } draw(); if (ac && host.on('voice')) for (const [k] of VOICE) load('voice', k); if (ac) load('fx', 'goal'); };
     }
     function edit(on, into) { if (on && !box) build(into); open = on; if (!on && trying) trying.stop(); if (on) wake(); else street(); }
-    return { wake, play, speak, hush, slide, street, pick, edit, heard, own, S, level, said: host.said, get loaded() { return Object.keys(bufs); }, get beds() { return Object.keys(beds); }, get loudness() { if (!ac) return 0; const d = new Float32Array(2048); meter.getFloatTimeDomainData(d); return Math.sqrt(d.reduce((a, v) => a + v * v, 0) / 2048); } };
+    return { wake, skip: () => { failed = 0; skip(); }, get song() { return now()[1]; }, music() { failed = 0; street(); tuned(); }, get deck() { return deck; }, play, speak, hush, slide, street, pick, edit, heard, own, S, level, said: host.said, get loaded() { return Object.keys(bufs); }, get beds() { return Object.keys(beds); }, get loudness() { if (!ac) return 0; const d = new Float32Array(2048); meter.getFloatTimeDomainData(d); return Math.sqrt(d.reduce((a, v) => a + v * v, 0) / 2048); } };
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

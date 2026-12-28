@@ -29,6 +29,7 @@ The game itself has no server and no accounts. Clubs, settings and players' own 
 | `privacy.html` | What the save keeps, and how to delete it |
 | `view3d.js` | **Built file.** Edit `source/view3d.js`, then run `npm run build` |
 | `sound/`, `voice/`, `tex/` | Street sounds, spoken lines, textures |
+| `music/` | The game's two songs, made by `source/music.py`. Only add a song we made or have written permission to use, then list it in `SONGS` in `sounds.js` |
 | `source/` | 3D view source, and the scripts that make the sounds, textures and Veritas banner |
 
 Saving with Google needs a client ID from the Google console. Put the same one in `GOOGLE` in `index.html` and `GOOGLE_ID` on the match room (`rooms/wrangler.jsonc`), then deploy both. While it is blank, nothing about accounts shows. `rooms/player.js` keeps the saves.
@@ -47,6 +48,7 @@ To change an advert, edit `ADS` (painted on the floor) or `BANNERS` (standing be
 
 ## Credits
 
+- Music: "Street Final" and "Sunday Evening" are original, written in code for this game. Instruments from the FluidR3 GM sound set by Frank Wen, MIT licence.
 - [three.js](https://threejs.org), MIT
 - Hand model from [@webxr-input-profiles/assets](https://www.npmjs.com/package/@webxr-input-profiles/assets), MIT
 - Sky lighting from [@pmndrs/assets](https://www.npmjs.com/package/@pmndrs/assets), CC0
