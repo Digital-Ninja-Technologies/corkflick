@@ -100,7 +100,7 @@
       else if (key === 'kerb') { ping(to, (kind === 'post' ? 1250 : 760) * r, .05 + k * .25, .12, 'triangle'); hiss(to, 'bandpass', 1000 * r, .05 + k * .3, .05); }
       else if (kind === 'net') hiss(to, 'bandpass', 900 * r, .1 + k * .2, .15);
       else if (kind === 'whistle') for (const w of v > 1 ? [0, .28] : [0]) { ping(to, 2750 * r / q, .09, .2, 'square', w); ping(to, 2830 * r / q, .09, .2, 'square', w); }
-      else if (kind === 'tick') { ping(to, 1750 * r, .13, .035); ping(to, 3300 * r, .05, .02); hiss(to, 'bandpass', 2600 * r, .16, .018); } // a fingernail on a cork
+      else if (kind === 'tick') { ping(to, 1750 * r, .2, .04); ping(to, 3300 * r, .08, .025); hiss(to, 'bandpass', 2600 * r, .24, .02); } // a fingernail on a cork
       else if (kind === 'slide') hiss(to, 'bandpass', 2300 * r, .1, .5);
     }
     let scrape = null; // corks sliding, louder the faster they go
