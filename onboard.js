@@ -8,19 +8,19 @@
      easy = the kinder layout used after two misses. */
   const LESSONS = [
     { name: 'Flick a cork', id: 4, to: [36, 19], put: { 4: [22, 19], 16: [50, 9] },
-      say: 'Press the glowing cork, pull back, then let go.',
+      say: 'Press the glowing cork, pull back, then let go.', pad: k => `Point the left stick where the cork should go. Push the D-pad up for more power. ${k.a} flicks.`,
       judge: () => [true, 'Correct! The further you pull, the harder it goes.'] },
     { name: 'Hit the ball', id: 4, ball: true, put: { 4: [20, 23], 16: [33, 17] },
-      say: 'The dotted line is your path. Point it at the ball and flick.',
+      say: 'The dotted line is your path. Point it at the ball and flick.', pad: k => `The dotted line is your path. Point it at the ball, then press ${k.a}.`,
       judge: r => r.touched ? [true, 'Sharp! That is how you pass and shoot.'] : [false, 'You missed the ball. Point the dotted line at it.'] },
     { name: 'Score a goal', id: 4, ball: true, goal: true, put: { 4: [38, 21], 16: [48, 20] }, easy: { 4: [45, 19], 16: [51, 19] },
       say: 'Knock the ball into the yellow goal. Nobody is keeping it.',
       judge: r => r.goal ? [true, 'E don enter! Now try one with a keeper.'] : [false, 'Not this time. The yellow arrow shows where the ball will go.'] },
     { name: 'Call set', id: 4, ball: true, goal: true, set: true, put: { 4: [39, 13], 8: [57, 19], 16: [47, 15] },
-      say: 'A goal only counts if you call set first. Press Call set.', then: 'Their keeper has moved. Now shoot past it.',
+      say: 'A goal only counts if you call set first. Press Call set.', pad: k => `A goal only counts if you call set first. Press ${k.x}.`, then: 'Their keeper has moved. Now shoot past it.',
       judge: r => [true, r.goal ? 'Goal, and it counts, because you called set.' : 'No goal, but you called set, so it would have counted.'] },
     { name: 'Save a shot', id: 0, keep: true, set: true, put: { 0: [3, 13], 12: [21, 22], 16: [14, 21] },
-      say: 'They called set. Drag your keeper in front of the ball, then press Ready.', then: 'Here comes the shot.',
+      say: 'They called set. Drag your keeper in front of the ball, then press Ready.', pad: k => `They called set. Move your keeper in front of the ball with the left stick, then press ${k.x}.`, then: 'Here comes the shot.',
       judge: r => [true, r.against ? 'That one beat you. Stay on the line between ball and goal.' : 'Saved! Nothing passes you.'] }
   ];
 
@@ -71,8 +71,11 @@
       const put = { ...l.put, ...(miss > 1 ? l.easy : null) }; for (const i in put) [B[i].x, B[i].y] = put[i];
       h.stand(w, { set: l.set ? 'need' : 'off', fouls: 'off', goals: 0, minutes: 0, turnSeconds: 0, setSeconds: 1e6, caps: 8, keeper: 'double', boundary: 'restart' }, l.keep ? 1 : 0);
       if (l.keep) h.callSet();
-      bar(l.say); h.hud();
+      bar(tellIt(l)); h.hud();
     }
+    const tellIt = l => { const k = h.pad(); return k && l.pad ? l.pad(k) : l.say; };
+    // the player picked up or put down a controller
+    function retell() { if (on && !frozen && !wait) bar(called ? LESSONS[step].then : tellIt(LESSONS[step])); }
     function bar(t, mood) {
       text('cname2', LESSONS[step].name); text('cstep', `${step + 1} of ${LESSONS.length}`); text('csay', t); $('coachbar').dataset.mood = mood || ''; $('cbar').style.setProperty('--at', (step + (mood === 'good' ? 1 : 0)) / LESSONS.length);
       const l = LESSONS[step]; $('set').classList.toggle('call', !!l.set && !called && !frozen && !l.keep);
@@ -106,14 +109,14 @@
       if (l.goal) { c.fillStyle = `rgba(255,210,63,${.42 + beat * .4})`; c.beginPath(); for (const [x, y] of [[P.L, S.g0], [P.L + P.depth, S.g0], [P.L + P.depth, S.g1], [P.L, S.g1]]) c.lineTo(...at(x, y)); c.fill(); }
       if (l.ball && !(l.set && !called)) ring(B[BALL].x, B[BALL].y, 1.9 + beat, '#ffd23f', 3);
       const open = l.keep ? st.phase === 'set' && !st.grab : st.phase === 'aim' && st.turn === 0 && !st.aim && !(l.set && !called);
-      idle = open ? idle + dt : 0; if (idle < .7) return;
+      idle = open ? idle + dt : 0; if (idle < .7 || h.pad()) return;
       const b = B[l.id], [x, y] = at(b.x, b.y), to = l.keep ? at(b.x, 19.5) : l.to ? at(...l.to) : at(B[BALL].x, B[BALL].y), d = Math.hypot(to[0] - x, to[1] - y) || 1;
       const ux = (to[0] - x) / d, uy = (to[1] - y) / d, reach = l.keep ? d : -Math.min(110, Math.max(64, s * 7)), t = h.calm ? 1 : (idle - .7) % 2.4, k = Math.min(1, Math.max(0, (t - .3) / .8)), e = k * k * (3 - 2 * k), fade = t > 1.7 ? Math.max(0, 1 - (t - 1.7) / .3) : Math.min(1, t / .25);
       const fx = x + ux * reach * e, fy = y + uy * reach * e; c.save(); c.globalAlpha = fade; c.setLineDash([7, 6]); c.lineWidth = 3; c.strokeStyle = '#fff'; c.beginPath(); c.moveTo(x, y); c.lineTo(fx, fy); c.stroke(); c.setLineDash([]);
       c.beginPath(); c.arc(fx, fy, 15, 0, TAU); c.fillStyle = '#ffffffe6'; c.fill(); c.lineWidth = 4; c.strokeStyle = '#2a1512'; c.stroke(); c.restore();
     }
     return {
-      title, train, judge, after, draw,
+      title, train, retell, judge, after, draw,
       get on() { return on; }, get frozen() { return frozen; }, get step() { return step; },
       jump: lesson, firstMatch: () => h.first(), // used by the tests
       only: i => !on || i === LESSONS[step].id && !(LESSONS[step].set && !called),

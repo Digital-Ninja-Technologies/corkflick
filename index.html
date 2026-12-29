@@ -181,6 +181,8 @@ button.call{background:#ffd23f;color:var(--wall);border-color:#ffd23f;animation:
 .mark{display:none}
 @media(hover:hover){.it{padding-left:58px;transition:color .15s}.it.on b{color:#ffd23f}
  .mark{display:block;position:absolute;left:4px;top:0;width:40px;height:40px;pointer-events:none;transition:transform .32s cubic-bezier(.3,1.3,.5,1)}}
+:root[data-pad] .keys{display:none!important}#padh{display:none;position:absolute;right:16px;bottom:14px;z-index:40;pointer-events:none;gap:16px;align-items:center;padding:8px 16px 8px 10px;border-radius:99px;background:#1c0c0ae6;color:#fbf0dc;font-size:15px;font-weight:600}:root[data-pad] #padh.on{display:flex}main:has(>#panel:not([hidden]))>#padh{right:auto;left:16px}#padh span{display:flex;gap:7px;align-items:center}#padh i,#set::after{font:600 14px/24px Barlow,system-ui,sans-serif;min-width:24px;height:24px;box-sizing:border-box;border-radius:99px;background:#fbf0dc;color:#1c0c0a;text-align:center;padding:0 6px}
+:root[data-pad] #set::after{content:attr(data-key);display:block;width:max-content;margin:3px auto 0;background:#1c0c0a;color:#fbf0dc}:root[data-pad] :is(button,a,select,input,summary):focus{outline:3px solid #ffd23f;outline-offset:3px}:root[data-pad] .it:focus{outline:0}:root[data-pad] .picks label:has(:focus){outline:3px solid #ffd23f;outline-offset:3px}
 .keys{margin:26px 0 0;color:var(--soft);font-size:15px;display:none}@media(hover:hover){@container (min-width:901px) and (min-height:501px){.keys{display:block}}}kbd{font:600 14px Barlow,system-ui,sans-serif;border:1px solid var(--line);border-radius:4px;padding:2px 7px;margin:0 3px 0 0}kbd:nth-of-type(n+3){margin-left:14px}
 #kick .vs{grid-template-columns:1fr auto 1fr;align-items:center;margin-bottom:20px}#kick .vs>span{font:400 30px "Passion One",Impact,sans-serif;color:var(--soft)}#kick .team{justify-items:center;text-align:center}#kick .team canvas{width:112px;height:112px}
 .ch{width:100%;min-height:56px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;margin-bottom:10px;text-align:right}.ch span{color:var(--soft);font-weight:500}.ch::after{transform:rotate(225deg);margin-left:2px}
@@ -318,7 +320,7 @@ const count=()=>{const v=Math.floor(want);if(gone||intro||v<=to&&!(v===100&&pace
   bar.setAttribute('aria-valuenow',to);clearTimeout(land);land=setTimeout(check,d)};
 const show=v=>{want=Math.max(want,v);count()};
 /* tips, in a new order each time */
-const TIPS=['Pull back further for a harder flick.','Call set before you shoot, so the other side can place their keeper.','Hit the side of the ball to send it at an angle.','Covering the ball with your cork is a foul.','Flip a cork over and the other side gets a free kick.','At a free kick, build a wall with up to three corks.','Taking a free kick? Put a cork right behind the ball.','You have 30 seconds to flick, so line it up fast.','Pick your formation before kick-off.','Beat a special team to win its cork.','Send a friend a link and play them from anywhere.','Four friends or more? Start a tournament.','No undo here. Think before you flick.'].map(t=>[Math.random(),t]).sort((a,z)=>a[0]-z[0]).map(t=>t[1]);let tn=0;
+const TIPS=['Got a game controller? Connect it and press any button.','Pull back further for a harder flick.','Call set before you shoot, so the other side can place their keeper.','Hit the side of the ball to send it at an angle.','Covering the ball with your cork is a foul.','Flip a cork over and the other side gets a free kick.','At a free kick, build a wall with up to three corks.','Taking a free kick? Put a cork right behind the ball.','You have 30 seconds to flick, so line it up fast.','Pick your formation before kick-off.','Beat a special team to win its cork.','Send a friend a link and play them from anywhere.','Four friends or more? Start a tournament.','No undo here. Think before you flick.'].map(t=>[Math.random(),t]).sort((a,z)=>a[0]-z[0]).map(t=>t[1]);let tn=0;
 const tip=()=>{if(gone)return;const t=TIPS[tn++%TIPS.length];tipel.classList.remove('fo');if(calm){tipel.textContent=t;setTimeout(tip,4000);return}
   let i=0;tipel.replaceChildren(...t.split(' ').flatMap(w=>{const e=document.createElement('span');for(const l of w){const c=document.createElement('i');c.textContent=l;c.style.setProperty('--i',i++);e.append(c)}return[e,' ']}));
   setTimeout(()=>{tipel.classList.add('fo');setTimeout(tip,i*8+260)},i*15+1500)};
@@ -526,6 +528,7 @@ window.Boot={ready:rest,title(f){then=f;check()},off(){then=null;off()},get on()
    <button class="it" id="fresh"><b>Restart match</b><small id="fsub"></small></button>
    <button class="it" id="quit"><b>Main menu</b><small id="qsub"></small></button>
   </div></div></section>
+ <div id="padh" aria-hidden="true"></div>
  <aside id="panel" hidden aria-label="Settings">
   <div class="top"><h2 id="ptitle">Settings</h2><button id="close">Done</button></div>
   <div id="mixer"></div>
@@ -547,10 +550,11 @@ window.Boot={ready:rest,title(f){then=f;check()},off(){then=null;off()},get on()
   <p id="copied" role="status"></p>
   <h2>Match rules</h2><p>Calling set, the two fouls, a doubled keeper and 11 a side come from people who played it. The rest are guesses to test. Changing the keeper or the number of caps starts a new match.</p>
   <div id="rules"></div></div>
+  <h2>Controller</h2><p id="padk"></p>
   <h2>Keyboard</h2><p>Click the pitch first. Q and E choose a cap, left and right turn the aim (hold Shift for fine steps), up and down set power, Enter flicks, Esc cancels. S calls set; then the arrows move the keeper and Enter is Ready. At a free kick, Q and E choose a cork, the arrows move it and Enter is Ready. P pauses.</p>
  </aside>
 </main>
-<script src="sim.js"></script><script src="match.js"></script><script src="ai.js"></script><script src="looks.js"></script><script src="sounds.js"></script><script src="menu.js"></script><script src="logo.js"></script><script src="film.js"></script><script src="onboard.js"></script><script src="friend.js"></script><script src="cup.js"></script><script src="tournament.js"></script><script src="record.js"></script><script src="account.js"></script>
+<script src="sim.js"></script><script src="match.js"></script><script src="ai.js"></script><script src="looks.js"></script><script src="sounds.js"></script><script src="menu.js"></script><script src="logo.js"></script><script src="film.js"></script><script src="onboard.js"></script><script src="pad.js"></script><script src="friend.js"></script><script src="cup.js"></script><script src="tournament.js"></script><script src="record.js"></script><script src="account.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),P=Sim.PITCH,TAU=Math.PI*2,NAMES=['Orange','Blue'],L=Looks;
@@ -775,7 +779,7 @@ const TEAM=['orange','blue'];
 const beat=()=>{const w=world();trail.push({p:[w.bodies[rep?rep.id:last.id].x,w.bodies[rep?rep.id:last.id].y],k:1})};
 function handle(list){let n=0;for(const e of list){
   if(gl&&e.v>5){gl.knock(e,world());if(e.v>70&&!calm)gl.shake(e.v/160)}
-  if(e.kind==='goal'){const w=m.world.result;if(!w||Match.counts(m,w.scorer)){play('goal',0);shout();banner(['Goal!','Gooooal!','E don enter!'][Math.random()*3|0])}else{play('whistle',2);speak('nogoal');banner('You no call set!')}}
+  if(e.kind==='goal'){const w=m.world.result;if(!w||Match.counts(m,w.scorer)){play('goal',0);pad.buzz(.9,350);shout();banner(['Goal!','Gooooal!','E don enter!'][Math.random()*3|0])}else{play('whistle',2);speak('nogoal');banner('You no call set!')}}
   else if(e.kind==='cover'||e.kind==='flip'){if(!rep){play('whistle',2);speak(e.kind);banner('Foul!');note=e.kind==='cover'?'Foul! The cork covered the ball.':'Foul! The cork was knocked onto its back.'}}
   else if(e.kind==='out'){play('whistle',1);const r=m.world.result,d=r?Math.abs(r.y-P.W/2):99;speak(r&&r.line==='goal'&&r.side!==m.turn&&d<P.goal/2+3?'close':'out');note='Ball out.'}
   else if(e.v>5&&n++<4){play(e.kind,e.v);if(e.v>25&&e.kind!=='net')puff(e.x,e.y,Math.min(6,e.v/18),7)}}}
@@ -857,7 +861,7 @@ function roller(dt){const on=view==='home'&&!$('title').hidden&&!calm;
 // if the pictures come too slowly, draw them a little coarser
 let soft=1,slow=0,seenF=0;function pace(dt){if(!G()||document.hidden)return;seenF++;if(dt>.029)slow++;if(seenF>=90){if(slow>55&&soft>.5){soft=Math.max(.5,soft-.2);layout()}slow=seenF=0}}
 let was=0;
-function frame(t){const dt=Math.min(.05,(t-was)/1000||0);was=t;fdt=dt;flk.t+=dt;if(bg||G()){advance(dt);draw(t);pace(dt)}requestAnimationFrame(frame)}
+function frame(t){$('padh').classList.toggle('on',pad.on&&pad.menu&&!$('title').hidden===false);const dt=Math.min(.05,(t-was)/1000||0);was=t;fdt=dt;flk.t+=dt;if(bg||G()){advance(dt);draw(t);pace(dt)}requestAnimationFrame(frame)}
 
 /* ---------- words on screen ---------- */
 const set=(i,t)=>{if($(i).textContent!==t)$(i).textContent=t};
@@ -873,16 +877,17 @@ let sayT=0;function tell(t){const e=$('say'),stay=!!aim||!!rep||((m.phase==='set
 // the Call set button moves to the other corner when a cork or the ball is under it
 function dodge(){const e=$('set'),r=e.offsetWidth/2;if(!r)return;const y=e.offsetTop+r,x=W-(H-e.offsetTop-2*r)-r;e.classList.toggle('l',m.world.bodies.some(b=>{const q=at(b.x,b.y);return Math.hypot(q[0]-x,q[1]-y)<r+S*b.r+6}))}
 function wallSay(){const t=m.free.by,k=Match.movesLeft(m),moved=Match.FREE-k,more=k?`${k} more ${k>1?'corks':'cork'} can move.`:'No more corks can move.';
+  if(pad.on&&!moved)return t!==m.turn?`${NAMES[t]}: build a wall. ${pad.key.l} and ${pad.key.r} choose a cork, the left stick moves it. Up to ${Match.FREE}, and your keeper.`:`${NAMES[t]}: put a cork behind the ball. ${pad.key.l} and ${pad.key.r} choose, the left stick moves. Up to ${Match.FREE}.`;
   if(t!==m.turn)return moved?`${more} Leave gaps the ball can fit through, then press Ready.`:`${NAMES[t]}: drag up to ${Match.FREE} corks in front of the ball to build a wall. You can move your keeper too.`;
   return moved?`${more} Press Ready when you are happy.`:`${NAMES[t]}: drag a cork behind the ball to take the kick. You can move up to ${Match.FREE}.`}
 function hud(){
   for(const i of[0,1]){set('n'+i,String(m.score[i]));$('s'+i).classList.toggle('on',m.phase==='over'||(placer()<0?m.turn:placer())===i)}
   clock();dots();
   const n=NAMES[m.turn];let t;
-  if(rep)t='Replay, slowed down';else if(net&&net.say())t=net.say();else if(botTurn())t=m.phase==='wall'?`Free kick to ${n}. ${NAMES[1]} are ${m.free.by===m.turn?'placing their kicker':'building a wall'}.`:m.phase==='set'?`${NAMES[1]} are placing their keeper.`:m.free?`Free kick. ${n} to shoot.`:m.called?`Set! ${n} to shoot.`:/score|kick|corner|Penalty|line|box|goal/.test(note)&&!aim?note:`${n} are choosing a flick.`;else if(m.phase==='over')t='Match over';else if(m.phase==='wall')t=wallSay();else if(m.phase==='set'&&m.mode==='pens')t='They have picked their spot. Drag your keeper where you expect the ball, then press Ready.';else if(m.phase==='set')t=`${NAMES[1-m.turn]}: drag your keeper in the yellow box, then press Ready.`;else if(aim&&aim.p>0&&aim.view&&aim.view.foul&&opt.guide==='full')t=aim.view.foul==='cover'?'Too hard: the cork will cover the ball. Foul!':'Too hard: that cork will flip over. Foul!';else if(aim)t=aim.p>0?`Power ${Math.round(aim.p*100)}%. Let go to flick.`:'Pull back to aim. Let go here to cancel.';
+  if(rep)t='Replay, slowed down';else if(net&&net.say())t=net.say();else if(botTurn())t=m.phase==='wall'?`Free kick to ${n}. ${NAMES[1]} are ${m.free.by===m.turn?'placing their kicker':'building a wall'}.`:m.phase==='set'?`${NAMES[1]} are placing their keeper.`:m.free?`Free kick. ${n} to shoot.`:m.called?`Set! ${n} to shoot.`:/score|kick|corner|Penalty|line|box|goal/.test(note)&&!aim?note:`${n} are choosing a flick.`;else if(m.phase==='over')t='Match over';else if(m.phase==='wall')t=wallSay();else if(m.phase==='set'&&m.mode==='pens')t=pad.on?`They have picked their spot. Move your keeper with the left stick, then press ${pad.key.x}.`:'They have picked their spot. Drag your keeper where you expect the ball, then press Ready.';else if(m.phase==='set')t=pad.on?`${NAMES[1-m.turn]}: move your keeper with the left stick, then press ${pad.key.x}.`:`${NAMES[1-m.turn]}: drag your keeper in the yellow box, then press Ready.`;else if(aim&&aim.p>0&&aim.view&&aim.view.foul&&opt.guide==='full')t=aim.view.foul==='cover'?'Too hard: the cork will cover the ball. Foul!':'Too hard: that cork will flip over. Foul!';else if(aim&&pad.on)t=`Power ${Math.round(aim.p*100)}%. ${pad.key.a} flicks, ${pad.key.b} cancels.`;else if(aim)t=aim.p>0?`Power ${Math.round(aim.p*100)}%. Let go to flick.`:'Pull back to aim. Let go here to cancel.';
   else if(m.phase==='moving')t=note||' ';else if(m.called)t=m.mode==='pens'?`${n} to shoot. Pull back and find the gap.`:m.penalty?`Penalty. ${n} to shoot.`:m.free?`Free kick. ${n} to shoot.`:`Set! ${n} to shoot.`;else if(sel>=0)t='Pull back from anywhere on the pitch.';
-  else if(!m.flicks)t=`${n} to flick. Press a cork, pull back, let go.`;else t=note&&note.includes(n)&&!/score/.test(note)?note:`${note} ${n} to flick.`.trim();
-  if(m.phase==='aim'&&!aim&&!rep&&sel<0&&Match.canCall(m)){const x=m.world.bodies[nB()].x;if(m.turn?x<P.L*.42:x>P.L*.58)t=`${n} to flick. Shooting? Call set first.`}
+  else if(!m.flicks)t=pad.on?`${n} to flick. Point with the left stick. ${pad.key.l} and ${pad.key.r} change cork.`:`${n} to flick. Press a cork, pull back, let go.`;else t=note&&note.includes(n)&&!/score/.test(note)?note:`${note} ${n} to flick.`.trim();
+  if(m.phase==='aim'&&!aim&&!rep&&sel<0&&Match.canCall(m)){const x=m.world.bodies[nB()].x;if(m.turn?x<P.L*.42:x>P.L*.58)t=`${n} to flick. Shooting? ${pad.on?`Press ${pad.key.x} to call set first.`:'Call set first.'}`}
   if(onb.on&&!aim)t=' ';
   tell(t);
   const lay=m.phase==='set'||m.phase==='wall';$('set').hidden=m.phase==='over'||(m.mode==='pens'?m.phase!=='set':m.rules.set!=='need'&&m.phase!=='wall');$('set').disabled=!(lay||Match.canCall(m))||!!rep||botTurn()||onb.frozen;set('set',lay?'Ready':'Call set');$('set').classList.toggle('go',lay);if(m.phase!=='moving'&&!aim)dodge();
@@ -939,6 +944,22 @@ cv.addEventListener('keydown',e=>{
   else return;
   e.preventDefault();const d=dirBack(Math.cos(ka),Math.sin(ka)*K);setAim(d[0],d[1],kp)});
 
+/* ---------- a game controller: see pad.js ---------- */
+const pad=Pad({calm,wake,get m(){return m},view:()=>view,get training(){return onb.on},pause,hud:()=>hud(),
+  busy:()=>near0()||!!rep||!!tw||!!ptr||!!mv||grab,own:()=>[...Array(nB()).keys()].filter(may),movable:()=>[...Array(nB()).keys()].filter(i=>Match.canPlace(m,i)),
+  get sel(){return sel},set sel(i){sel=i},get aiming(){return!!aim},
+  toBall(i){const b=m.world.bodies[i],o=m.world.bodies[nB()],p=at(b.x,b.y),q=at(o.x,o.y);return Math.atan2((q[1]-p[1])/K,q[0]-p[0])},angle:(x,y)=>Math.atan2(y/K,x),
+  aim(a,p){const d=dirBack(Math.cos(a),Math.sin(a)*K);setAim(d[0],d[1],p)},cancel(){sel=-1;drop()},shoot(){if(!aim||!(aim.p>0))return false;shoot(aim.id,aim.dx,aim.dy,aim.p);return true},
+  ground(i,x,y){const was=sel;sel=i;const d=dirBack(x,y);sel=was;return d},
+  keeper:()=>keeper(),keep:(x,y)=>Sim.moveKeeper(m.world,1-m.turn,x,y,m.penalty),place(i,x,y){if(Match.placeNear(m,i,x,y))hud()},settle(i){Match.putBack(m,i);hud()},
+  yellow(){if(!$('set').hidden&&!$('set').disabled)$('set').click()},
+  // the controller was put down, picked up, or is a different make
+  changed(){padText();if(view==='match'&&m){if(aim&&!ptr)drop();hud()}onb.retell()},
+  lost(){if(view==='match'&&!net&&m.started&&m.phase!=='over')pause()}});
+function padText(){const k=pad.key;$('set').dataset.key=k.x;const h=(b,t)=>{const s=document.createElement('span'),i=document.createElement('i');i.textContent=b;s.append(i,t);return s};$('padh').replaceChildren(h(k.a,'Select'),h(k.b,'Back'));
+  set('padk',`Connect it by cable or Bluetooth, then press any button. On the pitch, ${k.l} and ${k.r} choose a cork and the left stick points it. Left and right on the D-pad turn the aim a little at a time. Up and down, or ${k.lt} and ${k.rt}, set the power. ${k.a} flicks, ${k.b} cancels, ${k.x} calls set and is Ready, ${k.menu} pauses. When you place a keeper or a wall, the left stick moves the cork.`)}
+padText();
+
 /* ---------- buttons and panel ---------- */
 $('replay').onclick=()=>{if(!last)return;shut();wake();const w=Sim.clone(last.pre);twinTo(last.pre,w);flickW(w,last.id,last.dx,last.dy,last.p,last.T);rep={world:w,id:last.id,T:last.T,wait:.35};{const b=last.pre.bodies[last.id],d=Math.hypot(last.dx,last.dy)||1;flk={t:9,src:{x:b.x,y:b.y,dx:last.dx/d,dy:last.dy/d,p:last.p,band:teams[b.team].c1}}}trail=[];acc=0;aim=null;hud();
   setTimeout(()=>play('flick',Sim.speedFor(last?last.p:.5,T)),350)};
@@ -959,7 +980,7 @@ addEventListener('keydown',e=>{if(view!=='match'||!$('panel').hidden||e.ctrlKey|
   else if(!$('pause').hidden&&(k==='arrowdown'||k==='arrowup')){e.preventDefault();const all=[...$('pause').querySelectorAll('.it:not([hidden]):enabled')],i=all.indexOf(document.activeElement);all[(i+(k==='arrowdown'?1:all.length-1))%all.length].focus()}});
 $('open').onclick=()=>{$('panel').hidden=false;$('close').focus()};
 // the sound page takes the place of the other settings until you go back
-let from='';const mixer=on=>{$('panel').classList.toggle('mixing',on);$('panel').scrollTop=0;set('ptitle',on?'Sounds':'Settings');set('close',on&&from==='tune'?'Back':'Done');$('panel').setAttribute('aria-label',on?'Sounds':'Settings');snd.edit(on,$('mixer'))};
+let from='';const mixer=on=>{$('panel').classList.toggle('mixing',on);$('panel').scrollTop=0;set('ptitle',on?'Sounds':'Settings');padText();set('close',on&&from==='tune'?'Back':'Done');$('panel').setAttribute('aria-label',on?'Sounds':'Settings');snd.edit(on,$('mixer'))};
 $('tune').onclick=()=>{from='tune';mixer(true);$('close').focus()};$('setb').onclick=()=>{$('panel').hidden=false;$('close').focus()};$('sounds').onclick=$('psnd').onclick=e=>{from=e.currentTarget.id;$('panel').hidden=false;mixer(true);$('close').focus()};
 $('close').onclick=()=>{const was=from;from='';if(was)mixer(false);if(was==='tune'){$('tune').focus();return}$('panel').hidden=true;$(was||(view==='home'?'setb':'open')).focus()};snd.pick($('mix'));
 $('panel').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();$('close').click()}});
@@ -1196,7 +1217,7 @@ const narrow=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(
 // the Full screen line in Settings and in the pause menu. Leaving with Esc lasts until the next visit; this line is remembered.
 {const l=[...document.querySelectorAll('[data-full]')],say=()=>{for(const b of l){b.hidden=!canFull;b.querySelector('small').textContent=document.fullscreenElement?'On. Press to leave it':'Off. Press to fill the screen'}};
 for(const b of l)b.onclick=()=>{if(document.fullscreenElement){opt.full='off';narrow()}else{opt.full='on';asked=false;wide()}save()};document.addEventListener('fullscreenchange',say);say()}
-const onb=Onboard({wide,words,home,page:only,opt,save,calm,wake,play,layout,go,hud,callSet(){callSet();banner('')},at,picks,corks,pitches,scale:()=>S,get club(){return club},set club(v){club=v;dress(club)},
+const onb=Onboard({pad:()=>pad.on?pad.key:null,wide,words,home,page:only,opt,save,calm,wake,play,layout,go,hud,callSet(){callSet();banner('')},at,picks,corks,pitches,scale:()=>S,get club(){return club},set club(v){club=v;dress(club)},
   stand(w,rules,turn){extra=rules;force='medium';opt.foe='ai';opt.mode='match';if(gl)gl.touch();fresh();m.world=w;m.turn=turn;ready()},
   // a match left half way is put back when training ends
   begin(){kept=m.started&&m.phase!=='over'&&!extra?{m:safe,foe:opt.foe,mode:opt.mode}:null;had=[opt.foe,opt.mode]},
@@ -1222,6 +1243,6 @@ const flat=()=>{glDead=true;layout();Boot.ready()};
   const g=await View3D.create($('c3'),{base:'tex/',face:(k,z,t,n)=>{k.translate(z/2,z/2);L.capPrint(k,z/2,teams[t],n)},ads:L.floorAds,banners:L.BANNERS.map(b=>(k,w,h)=>{k.translate(w/2,h/2);L.adPanel(k,w,h,b);k.strokeStyle=b.k;k.lineWidth=10;k.strokeRect(14-w/2,14-h/2,w-28,h-28)})});await g.setPlace(theme().id);$('c3').addEventListener('webglcontextlost',e=>{e.preventDefault();gl=null;flat()});gl=g;gl.setPlace(theme().id);layout();Boot.ready()}catch(e){console.warn('3D view',e);flat()}};document.head.append(s)}
 if(hot&&hot.snapshot)hot.snapshot(()=>({m:safe,view:onb.on||extra?'home':view}));
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
-window.__mc={film,get net(){return net},pal,cupL,get cup(){return cup},twin,snd,onb,said:snd.said,get clips(){return Object.fromEntries(snd.loaded.filter(k=>k.startsWith("voice/")).map(k=>[k,1]))},get m(){return m},set m(v){m=v;hud()},at,get S(){return S},get rep(){return rep},get bot(){return bot},get view(){return view},opt,get gl(){return gl}};
+window.__mc={film,get net(){return net},pal,cupL,get cup(){return cup},twin,snd,onb,said:snd.said,get clips(){return Object.fromEntries(snd.loaded.filter(k=>k.startsWith("voice/")).map(k=>[k,1]))},get m(){return m},set m(v){m=v;hud()},at,get S(){return S},get rep(){return rep},get aim(){return aim},get bot(){return bot},get view(){return view},opt,get gl(){return gl}};
 }
 </script></body></html>

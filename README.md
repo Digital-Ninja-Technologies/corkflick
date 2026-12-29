@@ -24,6 +24,7 @@ The game itself has no server and no accounts. Clubs, settings and players' own 
 | `looks.js` | Clubs, neighbourhood and special teams, cork brands, prize corks, pitches, adverts |
 | `sounds.js` | Sound playback and the Sounds page |
 | `onboard.js` | First visit: title, team set-up, training lessons, prize cork and first match |
+| `pad.js` | Playing with a game controller: menus, aiming, placing corks, button names |
 | `menu.js` | The word animation: a cork flicks the letters into place |
 | `cup.js` | Tournament rules: draw, groups, tables, knockout rounds |
 | `tournament.js` | Draws the tournament page |
