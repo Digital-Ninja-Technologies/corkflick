@@ -1,5 +1,6 @@
 /* The plain pages: privacy, terms and advertising. */
-:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#2a1512;color:#fbf0dc;font:500 18px/1.55 Barlow,system-ui,sans-serif}
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#2a1512;text-shadow:0 1px 3px #1c0c0ae6;color:#fbf0dc;font:500 18px/1.55 Barlow,system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#1c0c0acc,#1c0c0acc),url(page-pitch.webp) center/cover}.play,.play *{text-shadow:none}
 header{display:flex;align-items:center;justify-content:space-between;gap:20px;max-width:1040px;margin:0 auto;padding:20px}header img{display:block;width:150px;height:auto}
 main{max-width:42em;margin:0 auto;padding:12px 20px 40px}h1,h2{font-family:"Passion One",Impact,sans-serif;font-weight:400;text-wrap:balance}h1{font-size:clamp(44px,8vw,68px);line-height:.95;font-weight:700;margin:.3em 0 .25em}h2{font-size:29px;line-height:1.1;margin:34px 0 6px}
 p,ul,ol{margin:8px 0 14px}li{margin:4px 0}ul,ol{padding-left:22px}a{color:#ffd23f}.soft{color:#dcc7ab}
