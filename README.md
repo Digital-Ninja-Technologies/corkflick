@@ -50,7 +50,7 @@ To change an advert, edit `ADS` (painted on the floor) or `BANNERS` (standing be
 ## Still placeholder
 
 - Rule details such as the 30 second turn and next-goal-wins are assumptions, not confirmed rules.
-- Spoken lines were made with the open Kokoro voice model and do not have Nigerian accents.
+- Spoken lines were made with the open Kokoro voice model and do not have Nigerian accents. The goal calls in Yoruba, Igbo and Hausa come from `source/goal-voices.py`; recordings by real speakers can replace them, file for file.
 - Street sounds are generated in code, not recorded.
 
 ## Credits

@@ -9,7 +9,7 @@
   const STREET = [['traffic', 'Road traffic'], ['generator', 'Generator'], ['speaker', 'Music from next door'], ['market', 'Market crowd'], ['rain', 'Rain on zinc roof'], ['birds', 'Birds'], ['crickets', 'Night crickets'],
     ['danfo', 'Danfo horn'], ['horns', 'Two cars hooting'], ['bus', 'Conductor banging the bus'], ['okada', 'Okada passing'], ['plane', 'Plane overhead'], ['bell', 'Ice-cream bell'], ['bulb', 'Hawker’s rubber horn'], ['nepa', 'Cheer when light comes back'], ['drum', 'Talking drum'], ['cock', 'Cock crow'], ['goat', 'Goat'], ['dog', 'Dog barking']];
   const FX = [['flick', 'Flick', 60], ['cap', 'Cork hits cork', 60], ['ball', 'Cork hits ball', 60], ['kerb', 'Hitting the edge', 40], ['net', 'Ball in the goal', 60], ['slide', 'Corks scraping', 70], ['whistle', 'Whistle', 2], ['goal', 'Goal cheer', 0]];
-  const VOICE = [['set-orange', 'Set! (your side)'], ['set-blue', 'Set! (other side)'], ['ready-orange', 'Ready! (your side)'], ['ready-blue', 'Ready! (other side)'], ['goal', 'Goal, first call'], ['goal2', 'Goal, second call'], ['nogoal', 'No goal, set not called'], ['cover', 'Foul, ball covered'], ['flip', 'Foul, cork flipped'], ['freekick', 'Free kick'], ['penalty', 'Penalty'], ['out', 'Ball out'], ['corner', 'Corner'], ['close', 'Near miss'], ['half', 'Half-time'], ['golden', 'Next goal wins'], ['late', 'Turn ran out'], ['you-win', 'You win'], ['computer-wins', 'Computer wins'], ['orange-wins', 'First side wins'], ['blue-wins', 'Second side wins'], ['draw', 'Draw'], ['full-time', 'Full time']];
+  const VOICE = [['set-orange', 'Set! (your side)'], ['set-blue', 'Set! (other side)'], ['ready-orange', 'Ready! (your side)'], ['ready-blue', 'Ready! (other side)'], ['goal-yo', 'Goal in Yoruba'], ['goal-ig', 'Goal in Igbo'], ['goal-ha', 'Goal in Hausa'], ['nogoal', 'No goal, set not called'], ['cover', 'Foul, ball covered'], ['flip', 'Foul, cork flipped'], ['freekick', 'Free kick'], ['penalty', 'Penalty'], ['out', 'Ball out'], ['corner', 'Corner'], ['close', 'Near miss'], ['half', 'Half-time'], ['golden', 'Next goal wins'], ['late', 'Turn ran out'], ['you-win', 'You win'], ['computer-wins', 'Computer wins'], ['orange-wins', 'First side wins'], ['blue-wins', 'Second side wins'], ['draw', 'Draw'], ['full-time', 'Full time']];
   // how loud each street sound is, 0 to 100, in each background. Loops always play; the rest come and go.
   const PLACE = {
     street: { traffic: 45, generator: 35, speaker: 30, market: 15, danfo: 65, horns: 45, bus: 40, okada: 50, bell: 40, dog: 25, cock: 20, plane: 25, nepa: 25 },
@@ -146,13 +146,14 @@
     document.addEventListener('visibilitychange', music);
 
     /* ---------- voices ---------- */
-    let talk = null, queue = [];
+    let talk = null, now1 = '', queue = [];
     function next() {
       talk = null; const k = queue.shift(); if (!k) { levels(); return; } const b = bufs[ID('voice', k)], v = loud(level('voice', k)); if (!b || !v) { next(); return; }
-      const n = shot('voice', k, b, v * .95).s; n.onended = () => { if (talk === n) next(); }; talk = n; levels(); host.said.push(k);
+      const n = shot('voice', k, b, v * .95).s; n.onended = () => { if (talk === n) next(); }; talk = n; now1 = k; levels(); host.said.push(k);
     }
     // speak now, replacing whatever is being said; pass add=true to follow on instead
-    function speak(k, add) { if (!ac || !host.on('voice')) return; if (add) { queue.push(k); if (!talk) next(); return; } queue = [k]; if (talk) { const t = talk; talk = null; try { t.stop(); } catch (e) { } } next(); }
+    // a goal is called to the end: a quick Set! or Ready! keeps quiet meanwhile
+    function speak(k, add) { if (!ac || !host.on('voice')) return; if (/^(set|ready)-/.test(k) && talk && [now1, ...queue].some(q => q.startsWith('goal-'))) return; if (add) { queue.push(k); if (!talk) next(); return; } queue = [k]; if (talk) { const t = talk; talk = null; try { t.stop(); } catch (e) { } } next(); }
 
     function hush() { queue = []; if (talk) try { talk.stop(); } catch (e) { } }
 
