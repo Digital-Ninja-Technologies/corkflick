@@ -73,7 +73,7 @@ Each side picks a formation before a match and keeps it until full time. The lin
 
 - Put the room online: `cd rooms && npx wrangler deploy`
 - Then set `ROOMS` in `index.html` to its address. While `ROOMS` is blank, the "Play a friend by link" button stays hidden.
-- Only `https://corkflick.vercel.app` may use the room. To test on your own computer, run `npx wrangler dev --var EXTRA_SITES:http://localhost:8000` and set `ROOMS` to `http://localhost:8787`.
+- Only the addresses in `SITES` (`rooms/worker.js`) may use the room. To test on your own computer, run `npx wrangler dev --var EXTRA_SITES:http://localhost:8000` and set `ROOMS` to `http://localhost:8787`.
 - If you change `sim.js` or `match.js`, put the room online again so both sides agree.
 
 ## Tournaments

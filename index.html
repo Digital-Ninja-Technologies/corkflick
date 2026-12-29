@@ -425,6 +425,7 @@ window.Boot={ready:rest,title(f){then=f;check()},off(){then=null;off()},get on()
    <div class="list">
     <button class="it" id="youb" hidden><b>Your account</b><small id="yousub"></small></button>
     <button class="it" id="sounds"><b>Sounds</b><small>Music, street, voices and your own recordings</small></button>
+    <button class="it" data-full hidden><b>Full screen</b><small></small></button>
     <button class="it" id="setb"><b>Game settings</b><small>View, aim guide and match rules</small></button>
     <button class="it" id="feedb" hidden><b>Send feedback</b><small>Tell us on WhatsApp</small></button>
     <a class="it ad" id="adb" href="advertise.html" target="_blank" rel="noopener"><b>Advertise with us</b><small>Put your brand on the pitch</small></a>
@@ -521,6 +522,7 @@ window.Boot={ready:rest,title(f){then=f;check()},off(){then=null;off()},get on()
    <button class="it main" id="cont"><b>Resume</b><small></small></button>
    <button class="it" id="replay"><b>Replay</b><small>Watch the last flick again, slowly</small></button>
    <button class="it" id="psnd"><b>Sounds</b><small>Music, street, voices and effects</small></button>
+   <button class="it" data-full hidden><b>Full screen</b><small></small></button>
    <button class="it" id="open"><b>Settings</b><small>View, aim guide and match rules</small></button>
    <button class="it" id="fresh"><b>Restart match</b><small id="fsub"></small></button>
    <button class="it" id="quit"><b>Main menu</b><small id="qsub"></small></button>
@@ -558,7 +560,7 @@ const cv=$('cv'),c=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 
 /* ---------- settings ---------- */
-let T={...Sim.TUNE},opt={guide:'full',sound:'on',mode:'match',ball:'paper',voice:'on',foe:'ai',level:'medium',pitch:'street',rival:0,look:'low',hand:'on',street:'on',music:'on',stage:'new',champ:false,won:'',nick:'',rec:'',dev:'',f8:'2-3-2',f11:'4-4-2',g8:'2-3-2',g11:'4-4-2'},club=L.clean(),R={...Match.RULES};
+let T={...Sim.TUNE},opt={guide:'full',sound:'on',mode:'match',ball:'paper',voice:'on',foe:'ai',level:'medium',pitch:'street',rival:0,look:'low',hand:'on',street:'on',music:'on',full:'on',stage:'new',champ:false,won:'',nick:'',rec:'',dev:'',f8:'2-3-2',f11:'4-4-2',g8:'2-3-2',g11:'4-4-2'},club=L.clean(),R={...Match.RULES};
 const KEY='mineral-cork-p1';
 const merge=(d,s)=>{for(const k in d)if(s&&typeof s[k]===typeof d[k])d[k]=s[k]};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s){merge(T,s.T);merge(R,s.R);merge(opt,s.opt);club=L.clean(s.club)}}catch(e){}
@@ -1158,11 +1160,16 @@ $('cucopy').onclick=async()=>{try{await navigator.clipboard.writeText($('culk').
 const KEPT=['nick','rec','won','champ','rival','level','pitch','f8','f11','g8','g11'];
 /* ---------- first visit: see onboard.js ---------- */
 let first=false,kept=null,had=['ai','match'];
-/* Where the browser allows it (Android, mostly), fill the screen and hold it sideways, so the phone's own rotation lock doesn't matter. */
-let asked=false;/* ---------- save your progress: see account.js ---------- */
+/* Where the browser allows it (not on iPhones), fill the screen from the first press of Play. Phones are also held sideways, so their own rotation lock doesn't matter. */
+let asked=false,covered=false;/* ---------- save your progress: see account.js ---------- */
 /* The game's Google client ID (public, not a secret). While it is blank, nothing about accounts is shown. */
 const GOOGLE='125510522689-h3ieeugmnv9mo0s4hmhdglv54mn27f13.apps.googleusercontent.com';
-const wide=()=>{const e=document.documentElement;if(asked||window.claude||!e.requestFullscreen||!matchMedia('(pointer:coarse)').matches||Math.min(screen.width,screen.height)>600)return;asked=true;e.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation.lock('landscape')).catch(()=>{})};
+const canFull=!window.claude&&!!document.documentElement.requestFullscreen&&document.fullscreenEnabled;
+const wide=()=>{if(asked||!canFull||opt.full==='off'||document.fullscreenElement)return;asked=true;document.documentElement.requestFullscreen({navigationUI:'hide'}).then(()=>{if(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=600)return screen.orientation.lock('landscape').catch(()=>{})},()=>{asked=false})};
+const narrow=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})};
+// the Full screen line in Settings and in the pause menu. Leaving with Esc lasts until the next visit; this line is remembered.
+{const l=[...document.querySelectorAll('[data-full]')],say=()=>{for(const b of l){b.hidden=!canFull;b.querySelector('small').textContent=document.fullscreenElement?'On. Press to leave it':'Off. Press to fill the screen'}};
+for(const b of l)b.onclick=()=>{if(document.fullscreenElement){opt.full='off';narrow()}else{opt.full='on';asked=false;wide()}save()};document.addEventListener('fullscreenchange',say);say()}
 const onb=Onboard({wide,words,home,page:only,opt,save,calm,wake,play,layout,go,hud,callSet(){callSet();banner('')},at,picks,corks,pitches,scale:()=>S,get club(){return club},set club(v){club=v;dress(club)},
   stand(w,rules,turn){extra=rules;force='medium';opt.foe='ai';opt.mode='match';if(gl)gl.touch();fresh();m.world=w;m.turn=turn;ready()},
   // a match left half way is put back when training ends
@@ -1178,7 +1185,7 @@ if(GOOGLE&&ROOMS&&!window.claude){acct=Account({rooms:ROOMS,google:GOOGLE,words,
   // signed out: the record is safe online, so the next person on this browser starts their own
   left(){opt.rec='';opt.nick='';opt.dev='';save()},
   // the phone's sign-in window can't open over a full screen
-  cover(on){$('home').inert=on;$('home').style.visibility=on?'hidden':'';if(on){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}else{asked=false;wide()}}});$('acb').hidden=$('sin').hidden=false;$('sin').onclick=()=>acct.open(()=>{if(acct.on&&club.name!==L.HOME.name){opt.stage='done';save();go('home')}else $('sname').focus({preventScroll:true})});$('acb').onclick=()=>acct.open(()=>$('acb').focus({preventScroll:true}));$('sout').onclick=()=>acct.open(()=>($('sout').hidden?$('youb'):$('sout')).focus({preventScroll:true}),'bye');acct.pull()}
+  cover(on){$('home').inert=on;$('home').style.visibility=on?'hidden':'';if(on){covered=!!document.fullscreenElement;narrow()}else if(covered){covered=false;asked=false;wide()}}});$('acb').hidden=$('sin').hidden=false;$('sin').onclick=()=>acct.open(()=>{if(acct.on&&club.name!==L.HOME.name){opt.stage='done';save();go('home')}else $('sname').focus({preventScroll:true})});$('acb').onclick=()=>acct.open(()=>$('acb').focus({preventScroll:true}));$('sout').onclick=()=>acct.open(()=>($('sout').hidden?$('youb'):$('sout')).focus({preventScroll:true}),'bye');acct.pull()}
 
 /* ---------- start ---------- */
 const hot=window.claude&&window.claude.hot;
