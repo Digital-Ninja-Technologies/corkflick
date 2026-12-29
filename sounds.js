@@ -8,7 +8,7 @@
   const LOOP = { traffic: 20, generator: 8, speaker: 32 * 60 / 106, market: 20, rain: 12, birds: 18, crickets: 10 };
   const STREET = [['traffic', 'Road traffic'], ['generator', 'Generator'], ['speaker', 'Music from next door'], ['market', 'Market crowd'], ['rain', 'Rain on zinc roof'], ['birds', 'Birds'], ['crickets', 'Night crickets'],
     ['danfo', 'Danfo horn'], ['horns', 'Two cars hooting'], ['bus', 'Conductor banging the bus'], ['okada', 'Okada passing'], ['plane', 'Plane overhead'], ['bell', 'Ice-cream bell'], ['bulb', 'Hawker’s rubber horn'], ['nepa', 'Cheer when light comes back'], ['drum', 'Talking drum'], ['cock', 'Cock crow'], ['goat', 'Goat'], ['dog', 'Dog barking']];
-  const FX = [['flick', 'Flick', 60], ['cap', 'Cork hits cork', 60], ['ball', 'Cork hits ball', 60], ['kerb', 'Hitting the edge', 40], ['net', 'Ball in the goal', 60], ['slide', 'Corks scraping', 70], ['whistle', 'Whistle', 2], ['goal', 'Goal cheer', 0]];
+  const FX = [['flick', 'Flick', 60], ['cap', 'Cork hits cork', 60], ['ball', 'Cork hits ball', 60], ['kerb', 'Hitting the edge', 40], ['net', 'Ball in the goal', 60], ['slide', 'Corks scraping', 70], ['whistle', 'Whistle', 2], ['goal', 'Goal cheer', 0], ['tick', 'Moving through a menu', 60]];
   const VOICE = [['set-orange', 'Set! (your side)'], ['set-blue', 'Set! (other side)'], ['ready-orange', 'Ready! (your side)'], ['ready-blue', 'Ready! (other side)'], ['goal-yo', 'Goal in Yoruba'], ['goal-ig', 'Goal in Igbo'], ['goal-ha', 'Goal in Hausa'], ['nogoal', 'No goal, set not called'], ['cover', 'Foul, ball covered'], ['flip', 'Foul, cork flipped'], ['freekick', 'Free kick'], ['penalty', 'Penalty'], ['out', 'Ball out'], ['corner', 'Corner'], ['close', 'Near miss'], ['half', 'Half-time'], ['golden', 'Next goal wins'], ['late', 'Turn ran out'], ['you-win', 'You win'], ['computer-wins', 'Computer wins'], ['orange-wins', 'First side wins'], ['blue-wins', 'Second side wins'], ['draw', 'Draw'], ['full-time', 'Full time']];
   // how loud each street sound is, 0 to 100, in each background. Loops always play; the rest come and go.
   const PLACE = {
@@ -100,6 +100,7 @@
       else if (key === 'kerb') { ping(to, (kind === 'post' ? 1250 : 760) * r, .05 + k * .25, .12, 'triangle'); hiss(to, 'bandpass', 1000 * r, .05 + k * .3, .05); }
       else if (kind === 'net') hiss(to, 'bandpass', 900 * r, .1 + k * .2, .15);
       else if (kind === 'whistle') for (const w of v > 1 ? [0, .28] : [0]) { ping(to, 2750 * r / q, .09, .2, 'square', w); ping(to, 2830 * r / q, .09, .2, 'square', w); }
+      else if (kind === 'tick') { ping(to, 1750 * r, .13, .035); ping(to, 3300 * r, .05, .02); hiss(to, 'bandpass', 2600 * r, .16, .018); } // a fingernail on a cork
       else if (kind === 'slide') hiss(to, 'bandpass', 2300 * r, .1, .5);
     }
     let scrape = null; // corks sliding, louder the faster they go
@@ -218,7 +219,7 @@
       box.append(el('p', { textContent: 'Tap a sound to change its volume or pitch, or to use a recording of your own. Your files stay in this browser and are not sent anywhere.' }), slider('g-master', 'Overall volume', 0, 100, 1, S.master, v => v ? String(v) : 'off', v => { S.master = v; keep(); street(); }),
         ...group('music', 'Music', 'Plays in the menus, and more quietly in a match.'), ...songs(),
         ...group('street', 'Lagos around you', 'Pick a background, then set each sound the way you like it.'), el('div', { className: 'row' }, el('label', { htmlFor: 'mix2', textContent: 'Background' }), sel), ...STREET.map(e => row('street', ...e)),
-        ...group('fx', 'On the pitch', 'Flicks, knocks, the whistle and the cheer.'), ...FX.map(e => row('fx', ...e)), ...group('voice', 'Voice lines', 'Record yourself or your friends on a phone, then pick the file here.'), ...VOICE.map(e => row('voice', ...e)), el('div', { className: 'btns' }, wipe));
+        ...group('fx', 'Game sounds', 'Flicks, knocks, the whistle, the cheer and the tick in menus.'), ...FX.map(e => row('fx', ...e)), ...group('voice', 'Voice lines', 'Record yourself or your friends on a phone, then pick the file here.'), ...VOICE.map(e => row('voice', ...e)), el('div', { className: 'btns' }, wipe));
       pick(sel); let sure = 0; wipe.onclick = () => { if (!sure) { const n = Object.keys(own).length; wipe.textContent = n ? `Tap again to remove your ${n === 1 ? 'file' : n + ' files'}` : 'Tap again to put them back'; sure = setTimeout(() => { sure = 0; wipe.textContent = 'Put every sound back'; }, 4000); return; } clearTimeout(sure); sure = 0; wipe.textContent = 'Every sound is back';
         for (const id of Object.keys(own)) { delete own[id]; forget(id); put(id, null).catch(() => { }); } Object.assign(S, { master: 100, street: 100, fx: 100, voice: 100, music: 70, song: '', mix: 'place', mine: null, vol: {}, pitch: {}, start: {} }); keep(); song(SONGS[0][0]); street(); mixes(); for (const g of ['master', 'street', 'fx', 'voice', 'music']) { const i = document.getElementById('g-' + g); i.value = S[g]; i.previousElementSibling.textContent = S[g]; } draw(); if (ac && host.on('voice')) for (const [k] of VOICE) load('voice', k); if (ac) load('fx', 'goal'); };
     }

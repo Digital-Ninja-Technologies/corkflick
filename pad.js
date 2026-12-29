@@ -50,9 +50,9 @@
     function focus(e) { e.focus({ preventScroll: true }); if (!e.closest('.end')) face(e).scrollIntoView({ block: 'center', inline: 'nearest' }); }
     function move(r, dx, dy) {
       const all = things(r), me = document.activeElement; if (!all.length) return;
-      if (!all.includes(me)) { focus(all.find(e => e.checked) || all.find(e => e.matches('.main,.go')) || all[0]); return; }
-      if (dx && me.tagName === 'SELECT') { const n = me.selectedIndex + dx; if (n >= 0 && n < me.length) { me.selectedIndex = n; me.dispatchEvent(new Event('change', { bubbles: true })); } return; }
-      if (dx && me.type === 'range') { dx > 0 ? me.stepUp() : me.stepDown(); for (const t of ['input', 'change']) me.dispatchEvent(new Event(t, { bubbles: true })); return; }
+      if (!all.includes(me)) { h.tick(); focus(all.find(e => e.checked) || all.find(e => e.matches('.main,.go')) || all[0]); return; }
+      if (dx && me.tagName === 'SELECT') { const n = me.selectedIndex + dx; if (n >= 0 && n < me.length) { h.tick(); me.selectedIndex = n; me.dispatchEvent(new Event('change', { bubbles: true })); } return; }
+      if (dx && me.type === 'range') { h.tick(); dx > 0 ? me.stepUp() : me.stepDown(); for (const t of ['input', 'change']) me.dispatchEvent(new Event(t, { bubbles: true })); return; }
       const b = box(me); let best = null, s = 1e9, far = null, fs = -1e9;
       for (const e of all) {
         if (e === me) continue; const o = box(e), cx = (o.l + o.r - b.l - b.r) / 2, cy = (o.t + o.b - b.t - b.b) / 2, along = dx ? cx * dx : cy * dy, side = dx ? gap(b.t, b.b, o.t, o.b) : gap(b.l, b.r, o.l, o.r), off = Math.abs(dx ? cy : cx);
@@ -62,7 +62,7 @@
       }
       let to = best || far; if (!to) return;
       const end = to.closest('.end'); if (end && !end.contains(me)) to = all.find(e => end.contains(e) && e.classList.contains('go')) || to; // land on the main button of the bottom row
-      focus(to);
+      h.tick(); focus(to);
     }
     function press(r) {
       const me = document.activeElement; if (!things(r).includes(me)) { move(r, 0, 1); return; }

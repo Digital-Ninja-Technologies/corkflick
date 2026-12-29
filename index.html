@@ -944,8 +944,17 @@ cv.addEventListener('keydown',e=>{
   else return;
   e.preventDefault();const d=dirBack(Math.cos(ka),Math.sin(ka)*K);setAim(d[0],d[1],kp)});
 
+/* ---------- a tick for every option you pass, by mouse, keys, touch or controller ---------- */
+let tickT=0,keyT=-1e9,overE=null;
+const tick=()=>{const t=performance.now();if(t-tickT<45)return;tickT=t;play('tick',60)},option=e=>e.closest&&!e.closest('header,#title')&&e.closest('main .it,main .picks label,main button,main a[href],main select,main summary,main input');
+// the mouse: only when it really moves on to another option, not when a page opens under it
+addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!e.movementX&&!e.movementY||e.buttons)return;const o=option(e.target);if(o===overE)return;overE=o;if(o&&!o.disabled)tick()},true);
+addEventListener('keydown',e=>{if(e.key==='Tab'||e.key.startsWith('Arrow'))keyT=performance.now()},true);
+addEventListener('focusin',e=>{if(performance.now()-keyT<80&&option(e.target))tick()});
+addEventListener('input',e=>{if(/^(radio|range|select-one)$/.test(e.target.type)&&option(e.target))tick()});
+
 /* ---------- a game controller: see pad.js ---------- */
-const pad=Pad({calm,wake,get m(){return m},view:()=>view,get training(){return onb.on},pause,hud:()=>hud(),
+const pad=Pad({calm,wake,tick:()=>tick(),get m(){return m},view:()=>view,get training(){return onb.on},pause,hud:()=>hud(),
   busy:()=>near0()||!!rep||!!tw||!!ptr||!!mv||grab,own:()=>[...Array(nB()).keys()].filter(may),movable:()=>[...Array(nB()).keys()].filter(i=>Match.canPlace(m,i)),
   get sel(){return sel},set sel(i){sel=i},get aiming(){return!!aim},
   toBall(i){const b=m.world.bodies[i],o=m.world.bodies[nB()],p=at(b.x,b.y),q=at(o.x,o.y);return Math.atan2((q[1]-p[1])/K,q[0]-p[0])},angle:(x,y)=>Math.atan2(y/K,x),
