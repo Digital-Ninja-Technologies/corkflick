@@ -16,7 +16,7 @@
     return { ...w, bodies: [...B.slice(n, 2 * n), ...B.slice(0, n), B[2 * n]], lastTouch: other(w.lastTouch), by: other(w.by), cover: w.cover == null ? w.cover : turnId(w.cover, n), result: result(w.result) };
   }
   const swap = a => [a[1], a[0]];
-  const match = m => ({ ...m, world: world(m.world), score: swap(m.score), kicks: swap(m.kicks), form: m.form ? swap(m.form) : null, turn: other(m.turn), first: other(m.first), winner: other(m.winner) });
+  const match = m => ({ ...m, world: world(m.world), score: swap(m.score), kicks: swap(m.kicks), form: m.form ? swap(m.form) : null, free: m.free ? { by: other(m.free.by), moved: m.free.moved.map(([i, x, y]) => [turnId(i, half(m.world)), P.L - x, P.W - y]) } : null, turn: other(m.turn), first: other(m.first), winner: other(m.winner) });
   const say = s => { const o = { ...s }; if ('team' in o) o.team = other(o.team); return o; };
 
   /* ---------- the line to the room ---------- */

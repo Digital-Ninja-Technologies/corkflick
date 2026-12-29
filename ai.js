@@ -57,6 +57,8 @@
       const vx = tx - ball.x, vy = ty - ball.y, v = Math.sqrt(vx * vx + vy * vy) || 1;
       add(b, id, ball.x - vx / v * r, ball.y - vy / v * r, .25 + .75 * rnd());
     }
+    // a free kick: the nearest cork was put behind the ball on purpose, so try it straight
+    if (m.free) for (let i = 0; i < 9; i++) { const b = B[ids[0]]; add(b, ids[0], ball.x, ball.y + (i % 3 - 1) * .25, .5 + .14 * Math.floor(i / 3)); }
     let at = 0, short = null, si = 0, ci = 0, done = null;
     const step = () => {
       if (at < list.length) { const c = list[at++]; c.s = judge(m, T, c, me, lv, 0, 0); return; }
@@ -109,5 +111,42 @@
     return { x, y: P.W / 2 + (ball.y - P.W / 2) * f + ((rnd || Math.random)() - .5) * 2 * lv.keeper };
   }
 
-  root.AI = { LEVELS, think, keeperSpot };
+  // Free kick against us: a wall on the way to the near half of the goal, the keeper in the other half.
+  function wallPlan(m, level, rnd) {
+    const lv = LEVELS[level] || LEVELS.medium, t = m.free.by, c = M.copy(m), B = c.world.bodies, ball = B[S.ballOf(c.world)], gx = t ? P.L : 0, mid = P.W / 2, side = ball.y < mid ? -1 : 1, list = [];
+    rnd = rnd || Math.random;
+    const put = (id, x, y) => { if (M.place(c, id, x, y)) list.push([id, B[id].x, B[id].y]); };
+    const far = Math.abs(gx - ball.x), k = M.keeperOf(m, t);
+    if (far < 42) {
+      const vx = gx - ball.x, vy = mid + side * P.goal / 4 - ball.y, v = Math.sqrt(vx * vx + vy * vy), ux = vx / v, uy = vy / v, D = M.WALL + .3;
+      const n = level === 'easy' ? 2 : M.FREE, slip = (rnd() - .5) * lv.keeper;
+      for (let i = 0; i < n; i++) {
+        const o = (i - (n - 1) / 2) * (2 * S.CAP_R + M.GAP + .05) + slip, x = ball.x + ux * D - uy * o, y = ball.y + uy * D + ux * o; let id = -1, best = 1e9;
+        B.forEach((b, j) => { const d = (b.x - x) * (b.x - x) + (b.y - y) * (b.y - y); if (b.team === t && j !== k && !list.some(a => a[0] === j) && d < best) { best = d; id = j; } });
+        if (id >= 0) put(id, x, y);
+      }
+    }
+    put(k, gx + (t ? -1 : 1) * 2.2, mid - side * (far < 42 ? 1.8 : 0) + (rnd() - .5) * 2 * lv.keeper);
+    return list;
+  }
+  // Our free kick: put the nearest cork behind the ball, on the line that works best. Sliced like think().
+  function kickPlan(m, level, T, rnd) {
+    const lv = LEVELS[level] || LEVELS.medium, me = m.turn, B = m.world.bodies, ball = B[S.ballOf(m.world)], k = M.keeperOf(m, me), gx = me ? 0 : P.L, tries = []; let id = -1, near = 1e9, best = null, at = 0, done = null;
+    rnd = rnd || Math.random; M.sync(m);
+    B.forEach((b, i) => { const d = (b.x - ball.x) * (b.x - ball.x) + (b.y - ball.y) * (b.y - ball.y); if (b.team === me && i !== k && d < near) { near = d; id = i; } });
+    const aims = []; for (let i = 0; i < 9; i++) aims.push([gx, P.W / 2 + (i - 4) * 1.1]);
+    for (const y of [-14, -7, 7, 14]) aims.push([ball.x + (me ? -14 : 14), Math.min(P.W - 3, Math.max(3, ball.y + y))]);
+    const some = level === 'easy' ? [aims[Math.floor(rnd() * 9)]] : aims;
+    for (const [x, y] of some) for (const p of [.5, .64, .78]) tries.push([x, y, p]);
+    const step = () => {
+      if (at >= tries.length) { done = best ? [best.a] : []; return; }
+      const [tx, ty, p] = tries[at++], vx = tx - ball.x, vy = ty - ball.y, v = Math.sqrt(vx * vx + vy * vy) || 1, c = M.copy(m);
+      if (!M.place(c, id, ball.x - vx / v * 4.2, ball.y - vy / v * 4.2)) return;
+      const b = c.world.bodies[id], dx = ball.x - b.x, dy = ball.y - b.y, s = judge(c, T, { id, dx, dy, p }, me, lv, 0, 0) + rnd();
+      if (!best || s > best.s) best = { s, a: [id, b.x, b.y] };
+    };
+    return { work(ms) { const t0 = Date.now(); while (!done && Date.now() - t0 < ms) step(); return !!done; }, get move() { return done; } };
+  }
+
+  root.AI = { LEVELS, think, keeperSpot, wallPlan, kickPlan };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

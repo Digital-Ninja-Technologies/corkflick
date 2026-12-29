@@ -21,7 +21,7 @@ export class Game {
   // Seconds until something happens by itself, or null if nothing will.
   left() {
     const { m } = this; if (!m.started || m.phase === 'over') return null;
-    if (m.phase === 'set') return m.turnLeft;
+    if (m.phase === 'set' || m.phase === 'wall') return m.turnLeft;
     const t = [m.turnLeft == null ? m.rules.turnSeconds : m.turnLeft];
     if (m.rules.minutes && !m.golden && m.clock > 0) t.push(m.clock);
     return Math.min(...t);
@@ -63,6 +63,11 @@ export class Game {
     const { m } = this; if (m.phase !== 'set' || m.turn === seat) return false;
     if (num(x) && num(y)) S.moveKeeper(m.world, seat, x, y, m.penalty);
     M.keeperReady(m); this.since = now; return true;
+  }
+  // Free kick: where this side wants its corks, [cork, x, y] each. A list that breaks the rules leaves them where they were.
+  place(seat, list, now) {
+    const { m } = this; if (m.phase !== 'wall' || m.free.by !== seat) return false;
+    this.pass(now, true); M.placeAll(m, list); M.placed(m); this.since = now; return true;
   }
   // A formation counts from the next kick-off of a new match. True if the corks moved because this one hasn't started.
   line(seat, f) {

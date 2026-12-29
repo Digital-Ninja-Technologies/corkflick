@@ -318,7 +318,7 @@ const count=()=>{const v=Math.floor(want);if(gone||intro||v<=to&&!(v===100&&pace
   bar.setAttribute('aria-valuenow',to);clearTimeout(land);land=setTimeout(check,d)};
 const show=v=>{want=Math.max(want,v);count()};
 /* tips, in a new order each time */
-const TIPS=['Pull back further for a harder flick.','Call set before you shoot, so the other side can place their keeper.','Hit the side of the ball to send it at an angle.','Covering the ball with your cork is a foul.','Flip a cork over and the other side gets a free kick.','You have 30 seconds to flick, so line it up fast.','Pick your formation before kick-off.','Beat a special team to win its cork.','Send a friend a link and play them from anywhere.','Four friends or more? Start a tournament.','No undo here. Think before you flick.'].map(t=>[Math.random(),t]).sort((a,z)=>a[0]-z[0]).map(t=>t[1]);let tn=0;
+const TIPS=['Pull back further for a harder flick.','Call set before you shoot, so the other side can place their keeper.','Hit the side of the ball to send it at an angle.','Covering the ball with your cork is a foul.','Flip a cork over and the other side gets a free kick.','At a free kick, build a wall with up to three corks.','Taking a free kick? Put a cork right behind the ball.','You have 30 seconds to flick, so line it up fast.','Pick your formation before kick-off.','Beat a special team to win its cork.','Send a friend a link and play them from anywhere.','Four friends or more? Start a tournament.','No undo here. Think before you flick.'].map(t=>[Math.random(),t]).sort((a,z)=>a[0]-z[0]).map(t=>t[1]);let tn=0;
 const tip=()=>{if(gone)return;const t=TIPS[tn++%TIPS.length];tipel.classList.remove('fo');if(calm){tipel.textContent=t;setTimeout(tip,4000);return}
   let i=0;tipel.replaceChildren(...t.split(' ').flatMap(w=>{const e=document.createElement('span');for(const l of w){const c=document.createElement('i');c.textContent=l;c.style.setProperty('--i',i++);e.append(c)}return[e,' ']}));
   setTimeout(()=>{tipel.classList.add('fo');setTimeout(tip,i*8+260)},i*15+1500)};
@@ -547,7 +547,7 @@ window.Boot={ready:rest,title(f){then=f;check()},off(){then=null;off()},get on()
   <p id="copied" role="status"></p>
   <h2>Match rules</h2><p>Calling set, the two fouls, a doubled keeper and 11 a side come from people who played it. The rest are guesses to test. Changing the keeper or the number of caps starts a new match.</p>
   <div id="rules"></div></div>
-  <h2>Keyboard</h2><p>Click the pitch first. Q and E choose a cap, left and right turn the aim (hold Shift for fine steps), up and down set power, Enter flicks, Esc cancels. S calls set; then the arrows move the keeper and Enter is Ready. P pauses.</p>
+  <h2>Keyboard</h2><p>Click the pitch first. Q and E choose a cap, left and right turn the aim (hold Shift for fine steps), up and down set power, Enter flicks, Esc cancels. S calls set; then the arrows move the keeper and Enter is Ready. At a free kick, Q and E choose a cork, the arrows move it and Enter is Ready. P pauses.</p>
  </aside>
 </main>
 <script src="sim.js"></script><script src="match.js"></script><script src="ai.js"></script><script src="looks.js"></script><script src="sounds.js"></script><script src="menu.js"></script><script src="logo.js"></script><script src="film.js"></script><script src="onboard.js"></script><script src="friend.js"></script><script src="cup.js"></script><script src="tournament.js"></script><script src="record.js"></script><script src="account.js"></script>
@@ -736,6 +736,11 @@ function draw(now){
   const ready=m.phase==='aim'&&!rep&&!tw&&view==='match'&&!onb.frozen;
   if(ready&&!(g3&&aim&&aim.p>0)){const pulse=calm?0:Math.sin(now/330)*.09;for(let i=0;i<nB();i++)if(may(i)){const[x,y]=pos[i];disc(x,y,2.05+(i===sel?.15:pulse));c.strokeStyle=i===sel?'#fff':'rgba(255,255,255,.8)';c.lineWidth=i===sel?3.5:2;c.stroke()}}
   if(m.phase==='set'&&!rep&&view==='match'){const t=1-m.turn,y0=(P.W-P.boxW)/2,k=B[keeper()];const d0=m.penalty?1.6:P.boxL,xa=t?P.L-d0:0;c.fillStyle='rgba(255,226,122,.3)';c.beginPath();for(const[x,y]of[[xa,y0],[xa+d0,y0],[xa+d0,P.W-y0],[xa,P.W-y0]])c.lineTo(...at(x,y));c.fill();disc(k.x,k.y,2.3);c.strokeStyle='#fff';c.lineWidth=3.5;c.stroke()}
+  // free kick: the ring the wall must stay behind, or the box the kicking side must stay out of, and the corks that can move
+  if(m.phase==='wall'&&!rep&&view==='match'&&!botTurn()&&!tw){const o=B[nB()],t=m.free.by;
+    if(t!==m.turn){disc(o.x,o.y,Match.WALL-Sim.CAP_R);c.fillStyle='rgba(255,226,122,.22)';c.fill();c.setLineDash([S*.9,S*.6]);c.strokeStyle='#ffe27a';c.lineWidth=2.5;c.stroke();c.setLineDash([])}
+    else{const y0=(P.W-P.boxW)/2,xa=t?0:P.L-P.boxL;c.fillStyle='rgba(255,59,48,.2)';c.beginPath();for(const[x,y]of[[xa,y0],[xa+P.boxL,y0],[xa+P.boxL,P.W-y0],[xa,P.W-y0]])c.lineTo(...at(x,y));c.fill()}
+    const pulse=calm?0:Math.sin(now/330)*.09;for(let i=0;i<nB();i++)if(Match.canPlace(m,i)){const been=m.free.moved.some(a=>a[0]===i),on=mv?mv.id===i:sel===i;disc(B[i].x,B[i].y,2.05+(on?.2:pulse));c.strokeStyle=been?'#ffd23f':on?'#fff':'rgba(255,255,255,.8)';c.lineWidth=on?4:been?3:2;c.stroke()}}
   // aim, on the ground under the caps
   // a shootout never shows where the ball will go, or every kick would be a goal
   const guide=m.mode==='pens'&&opt.guide==='full'?'short':opt.guide;
@@ -786,7 +791,7 @@ function finish(){
   const from=m.world.bodies.map(b=>[b.x,b.y]),s=net?net.settle():Match.settle(m),n=NAMES[m.turn],now=m.world.bodies;
   if(now.some((b,i)=>Math.hypot(b.x-from[i][0],b.y-from[i][1])>.05)&&!calm)tw={from,t:0};
   if(s.type==='penalty'||s.type==='freekick'||s.type==='corner')speak(s.type,true);if(m.phase==='over'&&s.period!=='over')result();
-  if(s.type==='penalty')banner('Penalty');if(s.type==='missed'&&!s.foul)banner('No goal');
+  if(s.type==='penalty')banner('Penalty');if(m.phase==='wall')banner('Free kick');if(s.type==='missed'&&!s.foul)banner('No goal');
   note={penalty:`Penalty to ${NAMES[s.team]}.`,freekick:`Free kick to ${NAMES[s.team]}.`,noset:`${NAMES[s.team]} didn't call set, so no goal.`,goal:s.own?`Own goal. ${NAMES[s.team]} score.`:`${NAMES[s.team]} score!`,side:`Ball out. ${n} play it from the line.`,corner:`${n} corner.`,goalkick:`${n} restart from their box.`,scored:`${NAMES[s.team]} score!`,missed:`${NAMES[s.team]} miss.`}[s.type]||'';
   said(s.period);sel=-1;trail=trail.slice(-1);ready();hud();if(onb.on)onb.after()}
 function result(){count();unlock();$('banner').classList.remove('on');speak(m.winner<0?'draw':net?(m.winner?'full-time':'you-win'):opt.foe==='ai'?['you-win','computer-wins'][m.winner]:NAMES[0]==='Orange'&&NAMES[1]==='Blue'?TEAM[m.winner]+'-wins':'full-time',true);}
@@ -803,7 +808,9 @@ function fresh(){m=Match.newMatch(RU(),opt.mode,lineUps());theirs='';last=null;r
 
 /* ---------- the computer's turn: think, call set if it has a shot, pull back in plain sight, flick ---------- */
 const foe=()=>!net&&opt.foe==='ai';
-const botTurn=()=>net?net.waiting():foe()&&(m.phase==='aim'?m.turn===1:m.phase==='set'&&m.turn===0);
+const spots=()=>m.world.bodies.map(b=>[b.x,b.y]),glide=from=>{if(!calm&&m.world.bodies.some((b,i)=>Math.hypot(b.x-from[i][0],b.y-from[i][1])>.05))tw={from,t:0}};
+const placer=()=>m.phase==='wall'?m.free.by:-1;
+const botTurn=()=>net?net.waiting():foe()&&(m.phase==='wall'?m.free.by===1:m.phase==='aim'?m.turn===1:m.phase==='set'&&m.turn===0);
 function callSet(){if(net)return Match.canCall(m)&&net.ask({t:'set'});if(!Match.callSet(m))return false;m.started=true;sel=-1;aim=null;speak('set-'+TEAM[m.turn]);banner(foe()&&m.turn===1?'Set! Move your keeper':'Set!');hud();return true}
 function drive(dt){
   if(onb.frozen||halt)return;
@@ -812,6 +819,10 @@ function drive(dt){
     if(!bot||!bot.to){const k=m.world.bodies[keeper()];bot={t:0,from:[k.x,k.y],to:AI.keeperSpot(m,level())}}
     bot.t+=dt;const u=clamp((bot.t-.45)/.5,0,1);if(u>0)Sim.moveKeeper(m.world,1,bot.from[0]+(bot.to.x-bot.from[0])*u,bot.from[1]+(bot.to.y-bot.from[1])*u,m.penalty);
     if(bot.t>1.3){bot=null;endSet()}return}
+  if(m.phase==='wall'){
+    if(!bot||!bot.w)bot={t:0,w:true,plan:m.turn===1?AI.kickPlan(m,level(),T):null};
+    bot.t+=dt;if(!bot.set){if(bot.plan&&!bot.plan.work(7)||bot.t<.9)return;const from=spots();Match.placeAll(m,bot.plan?bot.plan.move:AI.wallPlan(m,level()));glide(from);bot.set=bot.t;play('kerb',18);return}
+    if(bot.t>bot.set+.9){bot=null;endWall()}return}
   if(!bot||!bot.b){bot={t:0,a:0,b:AI.think(m,level(),T)};hud()}
   bot.t+=dt;const v=bot.b.move;if(!v){bot.b.work(7);return}
   if(bot.t<.8)return;
@@ -853,25 +864,28 @@ const set=(i,t)=>{if($(i).textContent!==t)$(i).textContent=t};
 function clock(){
   const pens=m.mode==='pens',s=Math.ceil(m.clock);
   set('clock',pens?(Match.sudden(m)?'Sudden death':`Kick ${Math.min(Match.KICKS,m.kicks[m.turn].length+(m.phase!=='over'))} of ${Match.KICKS}`):m.golden?'Next goal':m.rules.minutes?`${s/60|0}:${String(s%60).padStart(2,'0')}`:`First to ${m.rules.goals||'?'}`);
-  const tl=m.turnLeft;set('sub',m.phase==='set'?`Keeper, ${Math.ceil(tl)}s`:tl!=null&&tl<=10&&m.phase==='aim'?`Flick within ${Math.ceil(tl)}s`:pens?'Penalties':m.golden?'wins':m.rules.minutes?(m.half===1?'First half':'Second half'):'no clock')}
+  const tl=m.turnLeft;set('sub',m.phase==='wall'?`${m.free.by===m.turn?'Kicker':'Wall'}, ${Math.ceil(tl)}s`:m.phase==='set'?`Keeper, ${Math.ceil(tl)}s`:tl!=null&&tl<=10&&m.phase==='aim'?`Flick within ${Math.ceil(tl)}s`:pens?'Penalties':m.golden?'wins':m.rules.minutes?(m.half===1?'First half':'Second half'):'no clock')}
 function dots(){const on=m.mode==='pens';$('kicks').hidden=!on;if(!on)return;const N=Match.KICKS,k0=Math.max(0,Math.max(...m.kicks.map(k=>k.length+(m.phase!=='over'&&k===m.kicks[m.turn])))-N);
   m.kicks.forEach((k,t)=>{const el=$('p'+t);el.setAttribute('aria-label',`${NAMES[t]}: ${k.map(g=>g?'scored':'missed').join(', ')||'no kicks yet'}`);el.replaceChildren(...Array.from({length:N},(_,i)=>{const e=document.createElement('i'),g=k[i+k0];e.className=g===true?'in':g===false?'no':m.phase!=='over'&&t===m.turn&&i+k0===k.length?'now':'';return e}))})}
 // what to do now: shown for a moment when it changes, and for as long as you are aiming or placing a keeper
-let sayT=0;function tell(t){const e=$('say'),stay=!!aim||!!rep||(m.phase==='set'&&!botTurn())||!!(net&&net.say());
+let sayT=0;function tell(t){const e=$('say'),stay=!!aim||!!rep||((m.phase==='set'||m.phase==='wall')&&!botTurn())||!!(net&&net.say());
   if(e.textContent===t&&!stay)return;const fresh=e.textContent!==t;set('say',t);clearTimeout(sayT);const on=!!t.trim()&&m.phase!=='over'&&!/are choosing a flick/.test(t);e.classList.toggle('on',on&&(stay||fresh));if(on&&!stay)sayT=setTimeout(()=>e.classList.remove('on'),4500)}
 // the Call set button moves to the other corner when a cork or the ball is under it
 function dodge(){const e=$('set'),r=e.offsetWidth/2;if(!r)return;const y=e.offsetTop+r,x=W-(H-e.offsetTop-2*r)-r;e.classList.toggle('l',m.world.bodies.some(b=>{const q=at(b.x,b.y);return Math.hypot(q[0]-x,q[1]-y)<r+S*b.r+6}))}
+function wallSay(){const t=m.free.by,k=Match.movesLeft(m),moved=Match.FREE-k,more=k?`${k} more ${k>1?'corks':'cork'} can move.`:'No more corks can move.';
+  if(t!==m.turn)return moved?`${more} Leave gaps the ball can fit through, then press Ready.`:`${NAMES[t]}: drag up to ${Match.FREE} corks in front of the ball to build a wall. You can move your keeper too.`;
+  return moved?`${more} Press Ready when you are happy.`:`${NAMES[t]}: drag a cork behind the ball to take the kick. You can move up to ${Match.FREE}.`}
 function hud(){
-  for(const i of[0,1]){set('n'+i,String(m.score[i]));$('s'+i).classList.toggle('on',m.phase==='over'||m.turn===i)}
+  for(const i of[0,1]){set('n'+i,String(m.score[i]));$('s'+i).classList.toggle('on',m.phase==='over'||(placer()<0?m.turn:placer())===i)}
   clock();dots();
   const n=NAMES[m.turn];let t;
-  if(rep)t='Replay, slowed down';else if(net&&net.say())t=net.say();else if(botTurn())t=m.phase==='set'?`${NAMES[1]} are placing their keeper.`:m.called?`Set! ${n} to shoot.`:/score|kick|corner|Penalty|line|box|goal/.test(note)&&!aim?note:`${n} are choosing a flick.`;else if(m.phase==='over')t='Match over';else if(m.phase==='set'&&m.mode==='pens')t='They have picked their spot. Drag your keeper where you expect the ball, then press Ready.';else if(m.phase==='set')t=`${NAMES[1-m.turn]}: drag your keeper in the yellow box, then press Ready.`;else if(aim&&aim.p>0&&aim.view&&aim.view.foul&&opt.guide==='full')t=aim.view.foul==='cover'?'Too hard: the cork will cover the ball. Foul!':'Too hard: that cork will flip over. Foul!';else if(aim)t=aim.p>0?`Power ${Math.round(aim.p*100)}%. Let go to flick.`:'Pull back to aim. Let go here to cancel.';
-  else if(m.phase==='moving')t=note||' ';else if(m.called)t=m.mode==='pens'?`${n} to shoot. Pull back and find the gap.`:m.penalty?`Penalty. ${n} to shoot.`:`Set! ${n} to shoot.`;else if(sel>=0)t='Pull back from anywhere on the pitch.';
+  if(rep)t='Replay, slowed down';else if(net&&net.say())t=net.say();else if(botTurn())t=m.phase==='wall'?`Free kick to ${n}. ${NAMES[1]} are ${m.free.by===m.turn?'placing their kicker':'building a wall'}.`:m.phase==='set'?`${NAMES[1]} are placing their keeper.`:m.free?`Free kick. ${n} to shoot.`:m.called?`Set! ${n} to shoot.`:/score|kick|corner|Penalty|line|box|goal/.test(note)&&!aim?note:`${n} are choosing a flick.`;else if(m.phase==='over')t='Match over';else if(m.phase==='wall')t=wallSay();else if(m.phase==='set'&&m.mode==='pens')t='They have picked their spot. Drag your keeper where you expect the ball, then press Ready.';else if(m.phase==='set')t=`${NAMES[1-m.turn]}: drag your keeper in the yellow box, then press Ready.`;else if(aim&&aim.p>0&&aim.view&&aim.view.foul&&opt.guide==='full')t=aim.view.foul==='cover'?'Too hard: the cork will cover the ball. Foul!':'Too hard: that cork will flip over. Foul!';else if(aim)t=aim.p>0?`Power ${Math.round(aim.p*100)}%. Let go to flick.`:'Pull back to aim. Let go here to cancel.';
+  else if(m.phase==='moving')t=note||' ';else if(m.called)t=m.mode==='pens'?`${n} to shoot. Pull back and find the gap.`:m.penalty?`Penalty. ${n} to shoot.`:m.free?`Free kick. ${n} to shoot.`:`Set! ${n} to shoot.`;else if(sel>=0)t='Pull back from anywhere on the pitch.';
   else if(!m.flicks)t=`${n} to flick. Press a cork, pull back, let go.`;else t=note&&note.includes(n)&&!/score/.test(note)?note:`${note} ${n} to flick.`.trim();
   if(m.phase==='aim'&&!aim&&!rep&&sel<0&&Match.canCall(m)){const x=m.world.bodies[nB()].x;if(m.turn?x<P.L*.42:x>P.L*.58)t=`${n} to flick. Shooting? Call set first.`}
   if(onb.on&&!aim)t=' ';
   tell(t);
-  $('set').hidden=m.phase==='over'||(m.mode==='pens'?m.phase!=='set':m.rules.set!=='need');$('set').disabled=!(m.phase==='set'||Match.canCall(m))||!!rep||botTurn()||onb.frozen;set('set',m.phase==='set'?'Ready':'Call set');$('set').classList.toggle('go',m.phase==='set');if(m.phase!=='moving'&&!aim)dodge();
+  const lay=m.phase==='set'||m.phase==='wall';$('set').hidden=m.phase==='over'||(m.mode==='pens'?m.phase!=='set':m.rules.set!=='need'&&m.phase!=='wall');$('set').disabled=!(lay||Match.canCall(m))||!!rep||botTurn()||onb.frozen;set('set',lay?'Ready':'Call set');$('set').classList.toggle('go',lay);if(m.phase!=='moving'&&!aim)dodge();
   $('over').hidden=m.phase!=='over'||!!rep;if(m.phase==='over')set('res',m.winner<0?`Draw, ${m.score[0]}–${m.score[1]}`:`${NAMES[m.winner]} win ${Math.max(...m.score)}⁠–⁠${Math.min(...m.score)}`);
   const end=m.phase==='over',won=end&&prize;$('tip').hidden=!(extra||won);$('uc').hidden=$('uw').hidden=!won;
   if(won){const g=$('uc').getContext('2d');g.setTransform(1,0,0,1,150,150);g.clearRect(-150,-150,300,300);L.capBrand(g,156,won);set('tip',`You won the ${won.name} cork.`)}
@@ -882,29 +896,38 @@ function hud(){
 
 /* ---------- input ---------- */
 const spot=e=>{const r=cv.getBoundingClientRect();return document.documentElement.classList.contains('turn')?[e.clientY-r.top,r.right-e.clientX]:[e.clientX-r.left,e.clientY-r.top]};
-let ptr=null,grab=false;
+let ptr=null,grab=false,mv=null;                                         // mv: the cork being placed for a free kick
 const keeper=()=>m.world.bodies.findIndex(b=>b.team===1-m.turn);
 const near0=()=>botTurn()||view!=='match'||onb.frozen||halt;
 const may=i=>Match.canFlick(m,i)&&onb.only(i);
 const slideK=e=>{const[x,y]=back(...spot(e));Sim.moveKeeper(m.world,1-m.turn,x,y,m.penalty)};
 const endSet=()=>{grab=false;if(net){net.keeper();return}speak('ready-'+TEAM[1-m.turn]);Match.keeperReady(m);onb.ready();ready();hud()};
+const slideW=e=>{const[x,y]=back(...spot(e));if(Match.placeNear(m,mv.id,x+mv.dx,y+mv.dy))mv.went=true};
+const letGo=()=>{if(!mv)return;if(m.phase==='wall'&&mv.went)Match.putBack(m,mv.id);mv=null;hud()};
+const endWall=()=>{letGo();sel=-1;if(net){net.wall();return}const kick=m.free.by===m.turn;speak('ready-'+TEAM[m.free.by]);Match.placed(m);if(!kick&&!foe())banner(`${NAMES[m.turn]} to place`);note='';ready();hud()};
 $('airp').onclick=tuneIn;$('airn').onclick=()=>{wake();snd.skip()};
-$('set').onclick=()=>{wake();if(near0())return;if(m.phase==='set'){endSet();return}if(ptr)drop();if(callSet())cv.focus({preventScroll:true})};
-function near(px,py){let best=-1,bd=1e9;m.world.bodies.forEach((b,i)=>{if(!may(i))return;const q=at(b.x,b.y,.4),d=Math.hypot(q[0]-px,q[1]-py);if(d<bd){bd=d;best=i}});return bd<Math.max(26,Sim.CAP_R*S*1.35)?best:-1}
+$('set').onclick=()=>{wake();if(near0())return;if(m.phase==='wall'){if(!tw)endWall();return}if(m.phase==='set'){endSet();return}if(ptr)drop();if(callSet())cv.focus({preventScroll:true})};
+function near(px,py,can=may){let best=-1,bd=1e9;m.world.bodies.forEach((b,i)=>{if(!can(i))return;const q=at(b.x,b.y,.4),d=Math.hypot(q[0]-px,q[1]-py);if(d<bd){bd=d;best=i}});return bd<Math.max(26,Sim.CAP_R*S*1.35)?best:-1}
 function setAim(dx,dy,p){const d=Math.hypot(dx,dy);if(!(d>0)||p<=0){aim={id:sel,dx:1,dy:0,p:0}}else{dx/=d;dy/=d;Match.sync(m);aim={id:sel,dx,dy,p,view:opt.guide==='off'?null:Sim.preview(m.world,sel,dx,dy,p,FT())}}hud()}
-const drop=()=>{ptr=null;aim=null;cv.classList.remove('aim');hud()};
+const drop=()=>{ptr=null;mv=null;aim=null;cv.classList.remove('aim');hud()};
 cv.addEventListener('pointerdown',e=>{
-  if(near0())return;wake();if(m.phase==='set'&&!rep){grab=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}slideK(e);return}if(ptr){drop();return}if(e.button||rep||tw||m.phase!=='aim')return;
+  if(near0())return;wake();if(m.phase==='set'&&!rep){grab=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}slideK(e);return}
+  if(m.phase==='wall'&&!rep&&!tw&&!mv&&!e.button){const[x,y]=spot(e),i=near(x,y,j=>Match.canPlace(m,j));sel=i;if(i<0){hud();return}const b=m.world.bodies[i],q=back(x,y);mv={id:i,dx:b.x-q[0],dy:b.y-q[1],pid:e.pointerId};try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
+  if(ptr){drop();return}if(e.button||rep||tw||m.phase!=='aim')return;
   const[x,y]=spot(e),i=near(x,y);if(i>=0)sel=i;else if(sel<0||!Match.canFlick(m,sel)){sel=-1;return}
   ptr={id:e.pointerId,x,y};try{cv.setPointerCapture(e.pointerId)}catch(_){}cv.classList.add('aim');setAim(0,0,0)});
-cv.addEventListener('pointermove',e=>{if(grab){if(m.phase==='set')slideK(e);else grab=false;return}if(!ptr||e.pointerId!==ptr.id)return;const[x,y]=spot(e),d=dirBack(ptr.x-x,ptr.y-y),dead=10;setAim(d[0],d[1],clamp((Math.hypot(...d)-dead)/(maxPull-dead),0,1))});
-cv.addEventListener('pointerup',e=>{if(grab){grab=false;return}if(!ptr||e.pointerId!==ptr.id)return;const a=aim;drop();if(a&&a.p>0)shoot(a.id,a.dx,a.dy,a.p)});
-cv.addEventListener('pointercancel',()=>{grab=false;drop()});cv.addEventListener('contextmenu',e=>{e.preventDefault();if(ptr)drop()});
+cv.addEventListener('pointermove',e=>{if(mv){if(e.pointerId!==mv.pid)return;if(m.phase==='wall'&&!botTurn())slideW(e);else mv=null;return}if(grab){if(m.phase==='set')slideK(e);else grab=false;return}if(!ptr||e.pointerId!==ptr.id)return;const[x,y]=spot(e),d=dirBack(ptr.x-x,ptr.y-y),dead=10;setAim(d[0],d[1],clamp((Math.hypot(...d)-dead)/(maxPull-dead),0,1))});
+cv.addEventListener('pointerup',e=>{if(mv){if(e.pointerId===mv.pid)letGo();return}if(grab){grab=false;return}if(!ptr||e.pointerId!==ptr.id)return;const a=aim;drop();if(a&&a.p>0)shoot(a.id,a.dx,a.dy,a.p)});
+cv.addEventListener('pointercancel',()=>{letGo();grab=false;drop()});cv.addEventListener('contextmenu',e=>{e.preventDefault();if(ptr)drop()});
 let ka=0,kp=.5;
 cv.addEventListener('keydown',e=>{
   if(near0())return;
   if(e.key==='Escape'&&(ptr||aim||sel>=0)){e.stopPropagation();sel=-1;drop();return}
   if(m.phase==='set'&&!rep){const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(d){e.preventDefault();const k=m.world.bodies[keeper()],v=dirBack(d[0],d[1]*K);Sim.moveKeeper(m.world,1-m.turn,k.x+v[0]*.5,k.y+v[1]*.5,m.penalty)}else if(e.key==='Enter'){e.preventDefault();endSet()}return}
+  if(m.phase==='wall'&&!rep&&!tw){const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key],k=e.key.toLowerCase(),own=[...Array(nB()).keys()].filter(i=>Match.canPlace(m,i));
+    if((k==='q'||k==='e')&&own.length){sel=own[(own.indexOf(sel)+(k==='e'?1:sel<0?0:-1)+own.length)%own.length];hud()}
+    else if(d&&sel>=0){e.preventDefault();const b=m.world.bodies[sel],v=dirBack(d[0],d[1]*K);Match.place(m,sel,b.x+v[0]*.5,b.y+v[1]*.5);hud()}
+    else if(e.key==='Enter'){e.preventDefault();if(!e.repeat)endWall()}return}
   if(e.key.toLowerCase()==='s'&&!e.ctrlKey&&!e.metaKey&&!ptr){$('set').click();return}
   if(e.ctrlKey||e.metaKey||e.altKey||rep||tw||m.phase!=='aim'||ptr)return;
   const k=e.key.toLowerCase(),mine=[...Array(nB()).keys()].filter(may);wake();if(!mine.length)return;
@@ -1060,18 +1083,19 @@ function friendly(line=pal,tie=null){
   run.counted=false;const before={m:safe,last},box=[];let pull=null,asked=0,mine=false,theirs=false;
   const me={tie,line:false,on:[false,false],clubs:[null,null],votes:[false,false],seat:0,after:null,foe:null,get theirs(){return theirs},
     here:()=>me.line&&me.on[1-me.seat],
-    waiting:()=>!me.here()||asked>0||!!pull||box.length>0||(m.phase==='aim'?m.turn===1:m.phase==='set'&&m.turn===0),
+    waiting:()=>!me.here()||asked>0||!!pull||box.length>0||(m.phase==='wall'?m.free.by===1:m.phase==='aim'?m.turn===1:m.phase==='set'&&m.turn===0),
     say(){return m.phase==='over'?'':!me.line?'No signal. Trying to reconnect.':!me.on[1-me.seat]?`${NAMES[1]} are away. The match waits until they come back.`:''},
     tip(){return tie?m.winner===0?'Well played. Your win is in the table.':'The result is in the tournament.':!me.line?'No signal. Trying to reconnect.':me.votes[me.seat]?`Waiting for ${NAMES[1]} to say yes.`:me.votes[1-me.seat]?`${NAMES[1]} want to play again.`:!me.on[1-me.seat]?`${NAMES[1]} have left.`:''},
     ask(v){if(!me.here()||!line.send(v))return false;asked=4;hud();return true},
     keeper(){if(asked>0||m.turn!==1||m.phase!=='set')return;const k=m.world.bodies[0],s=me.seat;me.ask({t:'ready',x:s?P.L-k.x:k.x,y:s?P.W-k.y:k.y})},
+    wall(){if(asked>0||m.phase!=='wall'||m.free.by!==0)return;const s=me.seat;me.ask({t:'place',at:m.free.moved.map(([i])=>{const b=m.world.bodies[i];return s?[FR.turnId(i,nB()/2),P.L-b.x,P.W-b.y]:[i,b.x,b.y]})})},
     again(){if(!tie&&line.send({t:'again',form:Sim.formOr(8,opt.f8)}))me.votes[me.seat]=true;hud()},
     flick(id,dx,dy,p){const s=me.seat;me.after=null;mine=me.here()&&line.send({t:'flick',f:s?{id:FR.turnId(id,nB()/2),dx:-dx,dy:-dy,p}:{id,dx,dy,p}});return mine},
     start(id,dx,dy,p){const c=twin.get(m.world);if(c){c.fouls=m.world.fouls;Sim.flick(c,FR.turnId(id,nB()/2),-dx,-dy,p,FT())}},
     settle(){const a=me.after;me.after=null;mine=false;adopt(a.m);return me.seat?FR.say(a.say):a.say},
     hear(v){
       if(v.t==='state'){Object.assign(me,{seat:v.seat,on:v.on,votes:v.again,line:true,after:null});const lost=mine;asked=0;mine=false;pull=null;box.length=0;who(v.clubs);
-        adopt(v.m);hold=0;tw=null;rep=null;sel=-1;trail=[];last=null;$('banner').classList.remove('on');note=lost?'That flick came too late.':'';if(ptr||aim)drop();enter();hud();return}
+        adopt(v.m);hold=0;tw=null;rep=null;sel=-1;trail=[];last=null;$('banner').classList.remove('on');note=lost?'That flick came too late.':'';if(ptr||aim||mv)drop();enter();hud();return}
       if(v.t==='peer'){const back=!me.on[1-me.seat]&&v.on[1-me.seat];me.on=v.on;me.votes=v.again;who(v.clubs);if(!me.here()&&ptr)drop();enter();if(back&&view==='match'&&m.started)note=`${NAMES[1]} are back.`;hud();return}
       if(v.t==='flick'&&v.by===me.seat&&mine){me.after=v;return}
       box.push(v)},
@@ -1081,16 +1105,17 @@ function friendly(line=pal,tie=null){
       if(pull){pull.t+=dt;const f=pull.f,u=clamp((pull.t-.15)/.6,0,1);sel=f.id;if(u>0)setAim(f.dx,f.dy,f.p*(1-(1-u)**2));if(pull.t>1){me.after=pull.v;pull=null;theirs=true;shoot(f.id,f.dx,f.dy,f.p);theirs=false}return}
       const v=box.shift();if(v){asked=0;
         if(v.t==='flick'){const f=v.f;pull={t:0,v,f:me.seat?{id:FR.turnId(f.id,nB()/2),dx:-f.dx,dy:-f.dy,p:f.p}:f};return}
-        if(ptr||aim)drop();grab=false;sel=-1;adopt(v.m);
+        if(ptr||aim||mv)drop();grab=false;sel=-1;const from=spots();adopt(v.m);
         if(v.t==='new'){me.votes=[false,false];run.counted=false;last=null;trail=[];note='';banner('New match')}
         else if(v.what==='set'){speak('set-'+TEAM[m.turn]);banner(m.turn===1?'Set! Move your keeper':'Set!')}
         else if(v.what==='ready')speak('ready-'+TEAM[1-m.turn]);
+        else if(v.what==='placed'){speak('ready-'+TEAM[m.phase==='wall'?1-m.turn:m.turn]);note='';glide(from)}
         else said(v.what);
         hud();return}
       // the clock on this phone only keeps time with the room's
       if(!me.here()||!m.started||m.phase==='over')return;
       if(m.phase==='aim'){if(m.rules.minutes&&!m.golden)m.clock=Math.max(0,m.clock-dt);m.turnLeft=Math.max(0,(m.turnLeft??m.rules.turnSeconds)-dt)}
-      else{m.turnLeft=Math.max(0,m.turnLeft-dt);if(m.turnLeft===0&&m.turn===1&&!asked)me.keeper()}},
+      else{m.turnLeft=Math.max(0,m.turnLeft-dt);if(m.turnLeft===0&&!asked){if(m.phase==='wall')endWall();else if(m.turn===1)me.keeper()}}},
     leave(){net=null;run.counted=false;line.close();if(tie)cupL.send({t:'idle'});document.body.classList.remove('friend');m=before.m;last=null;rep=null;hold=0;tw=null;sel=-1;aim=null;trail=[];note='';if(gl)gl.touch();ready();dress(club);if(location.search)history.replaceState(null,'',location.pathname)}};
   function adopt(s){m=me.seat?FR.match(s):Match.copy(s);if(me.seat)twin.set(m.world,Sim.clone(s.world));if(gl)gl.touch();ready()}
   function who(c){me.clubs=c;const o=c[1-me.seat],t=o?L.clean(o):null,k=JSON.stringify(t);if(!t||me.key===k)return;me.key=k;t.friend=true;t.alt=[t.c2,...L.COLOURS.map(c=>c[0])].find(c=>L.gap(c,club.c1)>=170);if(t.name===club.name)t.name=t.name.slice(0,16)+' 2';me.foe=t;dress(club)}

@@ -19,7 +19,7 @@ The game itself has no server and no accounts. Clubs, settings and players' own 
 | --- | --- |
 | `index.html` | Page, input, menus, flat 2D drawing |
 | `sim.js` | Physics. No drawing code |
-| `match.js` | Rules, turns, fouls, clock, penalty shootout |
+| `match.js` | Rules, turns, fouls, free kicks, clock, penalty shootout |
 | `ai.js` | Computer opponent |
 | `looks.js` | Clubs, neighbourhood and special teams, cork brands, prize corks, pitches, adverts |
 | `sounds.js` | Sound playback and the Sounds page |

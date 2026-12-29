@@ -267,5 +267,28 @@
     a.x = x; a.y = y; return true;
   }
 
-  root.Sim = { PITCH, CAP_R, BALL_R, DT, TUNE, ballOf, moveKeeper, POSTS, NETS, g0, g1, formsOf, formOr, newWorld, clone, step, flick, preview, speedFor, still, placeBall, setPenalty };
+  // Is there room for cork `id` at this spot?
+  function room(w, id, x, y, gap) {
+    const a = w.bodies[id], near = (ox, oy, r) => (ox - x) * (ox - x) + (oy - y) * (oy - y) < r * r;
+    return !w.bodies.some((b, i) => i !== id && near(b.x, b.y, a.r + b.r + gap)) && !POSTS.some(p => near(p[0], p[1], a.r + PITCH.post + 0.05));
+  }
+
+  // Free kick: move a team's corks at least `dist` from the ball, straight back if there is room, or else a little to the side.
+  function clearBall(w, team, dist) {
+    const ball = w.bodies[ballOf(w)], P = PITCH, C = 0.98, D = 0.198997487421324; // one turn of about 11 degrees
+    w.bodies.forEach((b, i) => {
+      if (b.team !== team) return;
+      let ux = b.x - ball.x, uy = b.y - ball.y, d = Math.sqrt(ux * ux + uy * uy);
+      if (d >= dist) return;
+      if (d < 1e-6) { ux = team ? 1 : -1; uy = 0; d = 1; }
+      ux /= d; uy /= d; let lx = ux, ly = uy, rx = ux, ry = uy;
+      for (let n = 0; n < 60; n++) {
+        const left = n % 2, R = dist + 0.01 + (n > 33 ? 3.2 : 0), x = ball.x + (left ? lx : rx) * R, y = ball.y + (left ? ly : ry) * R;
+        if (x >= b.r && x <= P.L - b.r && y >= b.r && y <= P.W - b.r && room(w, i, x, y, 0.1)) { b.x = x; b.y = y; return; }
+        if (left) { const t = lx * C - ly * D; ly = ly * C + lx * D; lx = t; } else { const t = rx * C + ry * D; ry = ry * C - rx * D; rx = t; }
+      }
+    });
+  }
+
+  root.Sim = { room, clearBall, PITCH, CAP_R, BALL_R, DT, TUNE, ballOf, moveKeeper, POSTS, NETS, g0, g1, formsOf, formOr, newWorld, clone, step, flick, preview, speedFor, still, placeBall, setPenalty };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

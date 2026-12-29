@@ -101,6 +101,7 @@ export class Room extends DurableObject {
       if (v.t === 'flick') { const o = g.flick(seat, v.f, now); if (o) out = { t: 'flick', by: seat, ...o, m: g.m }; }
       else if (v.t === 'set') { if (g.set(seat, now)) out = { t: 'step', what: 'set', m: g.m }; }
       else if (v.t === 'ready') { if (g.ready(seat, v.x, v.y, now)) out = { t: 'step', what: 'ready', m: g.m }; }
+      else if (v.t === 'place') { if (g.place(seat, v.at, now)) out = { t: 'step', what: 'placed', m: g.m }; }
     }
     // a move that can't be made any more, such as one that came too late: show that player where the match really is
     if (!out) { ws.send(JSON.stringify(this.state(seat))); return; }
