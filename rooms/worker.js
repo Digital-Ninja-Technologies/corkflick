@@ -12,7 +12,7 @@ import { me, Player } from './player.js';
 import { cups } from './cup.js';
 export { Player };
 
-const KEEP = 7 * 24 * 3600e3, SITES = ['https://counterssoccer.vercel.app', 'https://corkflick.vercel.app'];
+const KEEP = 7 * 24 * 3600e3, SITES = ['https://www.counterssoccer.com', 'https://counterssoccer.com', 'https://counterssoccer.vercel.app', 'https://corkflick.vercel.app'];
 const allowed = (o, env) => SITES.includes(o) || (env.EXTRA_SITES || '').split(',').includes(o) && o;
 const LETTERS = 'abcdefghjkmnpqrstuvwxyz23456789';
 const code = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), b => LETTERS[b % LETTERS.length]).join('');
