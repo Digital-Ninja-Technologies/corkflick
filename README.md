@@ -35,6 +35,8 @@ The game itself has no server and no accounts. Clubs, settings and players' own 
 | `advertise.html`, `privacy.html`, `terms.html`, `page.css` | The plain pages, opened from Settings |
 | `account.js` | Optional Google sign-in that saves the team and corks online |
 | `privacy.html` | What the save keeps, and how to delete it |
+| `live.js` | Counts visits and matches, and loads the adverts put up from the dashboard |
+| `admin/` | The owner's dashboard at `/admin`: player numbers and advert uploads |
 | `view3d.js` | **Built file.** Edit `source/view3d.js`, then run `npm run build` |
 | `sound/`, `voice/`, `tex/` | Street sounds, spoken lines, textures |
 | `music/` | The game's two songs, made by `source/music.py`. Only add a song we made or have written permission to use, then list it in `SONGS` in `sounds.js` |
@@ -46,7 +48,9 @@ The feedback button opens WhatsApp. Its number is `FEEDBACK` in `index.html`; le
 
 If the 3D view cannot start, the game falls back to the flat drawing.
 
-To change an advert, edit `ADS` (painted on the floor) or `BANNERS` (standing beside the pitch) in `looks.js`.
+Put adverts up from the dashboard at `/admin`. `rooms/desk.js` keeps them, the counts and the owner's sign-in. The first Google account to open `/admin#setup=CODE` owns the dashboard; `DESK_CODE` in `rooms/wrangler.jsonc` is the SHA-256 of that code, and a new value hands the dashboard to the next account that uses the new code.
+
+To change an advert that is built in, edit `ADS` (painted on the floor) or `BANNERS` (standing beside the pitch) in `looks.js`.
 
 ## Still placeholder
 

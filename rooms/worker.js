@@ -5,12 +5,14 @@
    GET  /room/CODE      who is waiting there: { state: 'open' | 'full' | 'gone', host }
    GET  /room/CODE/ws   the live connection. ?k= is the player's own secret, kept in their browser
    /cup/…               tournaments, see cup.js
-   /me                  saved progress for signed-in players, see player.js */
+   /me                  saved progress for signed-in players, see player.js
+   /hit /ads /ad /desk  the owner's numbers and adverts, see desk.js */
 import { DurableObject } from 'cloudflare:workers';
 import { Game } from './game.js';
 import { me, Player } from './player.js';
 import { cups } from './cup.js';
-export { Player };
+import { desk, Desk } from './desk.js';
+export { Player, Desk };
 
 const KEEP = 7 * 24 * 3600e3, SITES = ['https://www.counterssoccer.com', 'https://counterssoccer.com', 'https://counterssoccer.vercel.app', 'https://corkflick.vercel.app'];
 const allowed = (o, env) => SITES.includes(o) || (env.EXTRA_SITES || '').split(',').includes(o) && o;
@@ -26,6 +28,7 @@ export default {
     const room = c => env.ROOMS.get(env.ROOMS.idFromName(c));
     if (url.pathname === '/new' && req.method === 'POST') { const c = code(); await room(c).open(); return json({ code: c }); }
     if (/^\/me(\/|$)/.test(url.pathname)) return me(req, env, url.pathname, json, status => new Response(null, { status, headers: head }));
+    if (/^\/(hit|ads|ad\/\w+|desk\/.*)$/.test(url.pathname)) return desk(req, env, url, head);
     const cup = c => env.CUPS.get(env.CUPS.idFromName(c));
     if (url.pathname === '/cup/new' && req.method === 'POST') { const c = code(); await cup(c).open(c); return json({ code: c }); }
     const [, kind, c, ws] = url.pathname.match(/^\/(room|cup)\/([a-z0-9]{10})(\/ws)?$/) || [], to = kind === 'cup' ? cup : room;

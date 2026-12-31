@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Dashboard · Counters Soccer</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="/icon.svg"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600&amp;family=Passion+One:wght@400;700&amp;display=swap"><link rel="stylesheet" href="/admin/admin.css"></head>
+<body>
+<header><a href="/" aria-label="Open the game"><img src="/logo.svg" alt="Counters Soccer" width="120" height="56"></a>
+ <nav id="tabs" hidden><button data-tab="stats" aria-pressed="true">Players</button><button data-tab="ads" aria-pressed="false">Adverts</button></nav>
+ <button id="out" hidden>Sign out</button></header>
+<main>
+ <section id="in"><h1>Dashboard</h1><p id="insay">Sign in with the Google account that owns this dashboard.</p><div id="gbtn"></div><p id="inmsg" role="status"></p></section>
+ <section id="stats" hidden>
+  <div class="bar"><h1>Players</h1><div class="seg" id="range" role="group" aria-label="Dates"><button data-d="1">Today</button><button data-d="7">7 days</button><button data-d="30" aria-pressed="true">30 days</button><button data-d="90">90 days</button></div></div>
+  <p class="soft" id="since"></p>
+  <div id="tiles"></div>
+  <div class="two"><figure id="c1"></figure><figure id="c2"></figure></div>
+  <div class="four"><figure id="b1"></figure><figure id="b2"></figure><figure id="b3"></figure><figure id="b4"></figure></div>
+  <div class="two lists"><section><h2>What just happened</h2><ul id="news"></ul></section><section><h2>Most active players</h2><p class="soft">Players are anonymous. Each code is one browser.</p><div class="scroll"><table id="top"></table></div></section></div>
+  <label class="check"><input type="checkbox" id="mine"> Don’t count my own playing in this browser</label>
+ </section>
+ <section id="ads" hidden>
+  <div class="bar"><h1>Adverts</h1></div>
+  <p class="soft">Press a space on the pitch to put an advert there. Changes reach players the next time they open the game.</p>
+  <div class="work"><div><div id="map"><canvas id="pitch" width="1400" height="1140" aria-hidden="true"></canvas></div></div>
+  <form id="form" autocomplete="off"><h2 id="fh">New advert</h2>
+   <label>Space<select id="spot"></select></label>
+   <label>Advertiser<input id="name" maxlength="60" required></label>
+   <div id="drop"><label class="file" for="file"><canvas id="shot" hidden></canvas><span id="fsay">Choose a picture, or drop it here</span></label><input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif"></div>
+   <p class="soft" id="size"></p>
+   <label class="line" id="bgl" hidden>Background behind the picture<input type="color" id="bg" value="#ffffff"></label>
+   <div class="pair"><label>First day<input type="date" id="from"></label><label>Last day<input type="date" id="to"></label></div>
+   <p class="soft">Leave the days empty to run it until you stop it.</p>
+   <div class="end"><button class="go" id="send">Put it on the pitch</button><button type="button" id="cancel" hidden>Cancel</button></div><p id="fmsg" role="status"></p>
+  </form></div>
+  <h2>Your adverts</h2><div id="list"></div>
+ </section>
+</main>
+<div id="tipbox" role="status" hidden></div>
+<script src="/looks.js"></script><script src="/admin/admin.js"></script>
+</body></html>

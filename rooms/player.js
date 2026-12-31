@@ -15,8 +15,8 @@ import '../record.js';
 const Rec = globalThis.Rec;
 
 const KEEP = 180 * 24 * 3600e3, DAY = 24 * 3600e3, GOOGLE = 'https://www.googleapis.com/oauth2/v3/certs';
-const hex = b => Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join('');
-const hash = async t => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)));
+export const hex = b => Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join('');
+export const hash = async t => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)));
 const bytes = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 const read = t => JSON.parse(new TextDecoder().decode(bytes(t)));
 
@@ -32,7 +32,7 @@ async function certFor(kid, url) {
   return have();
 }
 /* The account's own id if the token is really from Google, for this game, and still fresh. Otherwise null. */
-async function whoIs(token, env) {
+export async function whoIs(token, env) {
   try {
     if (!env.GOOGLE_ID || typeof token !== 'string' || token.length > 4000) return null;
     const [h, p, s, more] = token.split('.'); if (!s || more !== undefined) return null;
@@ -63,7 +63,8 @@ export async function me(req, env, path, json, no) {
   if (path === '/me/in' && req.method === 'POST') {
     const b = await body(); let sub; try { sub = await whoIs(b && b.credential, env); } catch (e) { return no(503); }
     if (!sub) return no(401); const uid = await hash('google:' + sub), secret = hex(crypto.getRandomValues(new Uint8Array(24)));
-    return json({ key: `${uid}.${secret}`, ...await at(uid).enter(await hash(secret)) });
+    const { first, ...r } = await at(uid).enter(await hash(secret)); if (first && env.DESK) await env.DESK.get(env.DESK.idFromName('main')).account().catch(() => { });
+    return json({ key: `${uid}.${secret}`, ...r });
   }
   const [, uid, secret] = /^Bearer ([0-9a-f]{64})\.([0-9a-f]{48})$/.exec(req.headers.get('authorization') || '') || []; if (!uid) return no(401);
   const it = at(uid), k = await hash(secret); let r = null;
@@ -79,8 +80,8 @@ export class Player extends DurableObject {
   constructor(ctx, env) { super(ctx, env); ctx.blockConcurrencyWhile(async () => { this.p = await ctx.storage.get('player') || null; }); }
   write() { return this.ctx.storage.put('player', this.p); }
   async enter(k) {
-    const now = Date.now(); this.p ||= { save: null, rev: 0, keys: [] };
-    this.p.keys = [{ k, at: now }, ...this.p.keys.filter(x => now - x.at < KEEP)].slice(0, 10); await this.write(); return { save: this.p.save, rev: this.p.rev };
+    const now = Date.now(), first = !this.p; this.p ||= { save: null, rev: 0, keys: [] };
+    this.p.keys = [{ k, at: now }, ...this.p.keys.filter(x => now - x.at < KEEP)].slice(0, 10); await this.write(); return { first, save: this.p.save, rev: this.p.rev };
   }
   async known(k) { const x = this.p && this.p.keys.find(x => x.k === k), now = Date.now(); if (!x || now - x.at > KEEP) return false; if (now - x.at > DAY) { x.at = now; await this.write(); } return true; }
   async load(k) { return await this.known(k) && { save: this.p.save, rev: this.p.rev }; }
