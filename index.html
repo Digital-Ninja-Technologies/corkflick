@@ -45,9 +45,9 @@ canvas{display:block}
 [hidden]{display:none!important}
 /* on the match screen: the score, Pause and Call set. Words come and go at the near edge of the pitch. */
 header{position:relative;padding-inline:76px}#pausb{position:absolute;right:max(14px,1.6cqw);top:50%;translate:0 -50%;width:48px;height:48px;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--ink);color:var(--wall);border:0}#pausb:hover{background:#fff}#pausb svg{width:24px;fill:currentColor}
-#say{position:absolute;left:50%;bottom:10px;translate:-50% 0;width:max-content;max-width:min(560px,calc(100% - 24px));padding:7px 16px;border-radius:20px;background:#2a1512e6;font-size:17px;line-height:1.3;font-weight:600;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s}#say.on{opacity:1}
+#hint{display:flex;align-items:center;gap:8px;position:absolute;left:50%;bottom:10px;translate:-50% 0;width:max-content;max-width:min(560px,calc(100% - 24px));padding:7px 16px;border-radius:20px;background:#2a1512e6;font-size:17px;line-height:1.3;font-weight:600;text-align:center;pointer-events:none;opacity:0;transition:opacity .25s}#hint.on{opacity:1}#hint>button{position:relative;flex:none;display:grid;place-items:center;width:26px;height:26px;min-height:0;margin-right:-8px;padding:0;border-radius:50%;visibility:hidden}#hint>button::after{content:"";position:absolute;inset:-9px}#hint.on:not(.bye)>button{visibility:visible;pointer-events:auto}#hint.bye>button{display:none}#hint svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 #set{position:absolute;right:max(14px,1.6cqw);bottom:max(14px,1.6cqw);width:92px;height:92px;padding:0 18px;border-radius:50%;background:var(--ink);color:var(--wall);border:3px solid var(--wall);font:400 23px/.95 "Passion One",Impact,sans-serif}#set:hover:enabled{background:#fff}#set:disabled{opacity:1;background:#2a1512cc;color:#fbf0dc8c;border-color:#fbf0dc2e}#set.go{background:#ffd23f}
-#set.l{right:auto;left:max(14px,1.6cqw)}#set:disabled{pointer-events:none}.home :is(#say,#set){display:none}main:has(>#pause:not([hidden]))>:is(#say,#set){visibility:hidden}
+#set.l{right:auto;left:max(14px,1.6cqw)}#set:disabled{pointer-events:none}.home :is(#hint,#set){display:none}main:has(>#pause:not([hidden]))>:is(#hint,#set){visibility:hidden}
 /* paused */
 #pause{position:absolute;inset:0;z-index:1;display:flex;align-items:safe center;overflow-y:auto;padding:20px max(24px,6cqw);background:linear-gradient(90deg,#1c0c0ac7 0,#1c0c0ab3 44%,#1c0c0a4d 84%);text-shadow:0 1px 3px #1c0c0ae6}#pause>div{width:min(420px,100%)}
 #pause h2{font-size:60px;font-weight:700;line-height:.92;outline:0}#pause p{margin:4px 0 10px;font-size:18px;color:var(--soft)}#pause .it{min-height:54px;padding-block:6px}#pause .it b{font-size:28px}#pause .it.main b{font-size:44px}#pause .it:disabled{opacity:.4}
@@ -106,13 +106,13 @@ input[type=text]{font:500 17px Barlow,system-ui,sans-serif;color:var(--ink);back
 .id{display:grid;grid-template-columns:96px 1fr;gap:18px;align-items:start}
 .id canvas{width:96px;height:96px}
 @container (max-width:900px) and (orientation:portrait){
- #say{bottom:auto;top:10px}
+ #hint{bottom:auto;top:10px}
  #home{inset:36% 0 0 0;width:100%;padding:16px 16px 24px}
  #home h1{font-size:44px;margin-bottom:12px}
 }
 @container (max-width:620px) and (orientation:portrait){
  header{padding:4px 12px;gap:4px}.side{font-size:18px;gap:6px}.side canvas{width:26px;height:26px}.nm.f{display:none}.nm.s{display:block;font-size:17px}.side .score{font-size:34px;min-width:20px}.mid{min-width:78px}.mid .big{font-size:25px}
- header{padding-right:58px}#pausb{right:8px;width:44px;height:44px}#say{font-size:16px}#set{width:80px;height:80px;font-size:20px}
+ header{padding-right:58px}#pausb{right:8px;width:44px;height:44px}#hint{font-size:16px}#set{width:80px;height:80px;font-size:20px}
  #panel{top:auto;width:100%;height:72%;border-left:0;border-top:1px solid var(--line)}
 }
 
@@ -220,7 +220,7 @@ button.call{background:#ffd23f;color:var(--wall);border-color:#ffd23f;animation:
 #agoogle{min-height:44px;width:320px;max-width:100%;color-scheme:light}#acct .btns{margin:0}#acct :is(#aold,#anew,#acopy,#alater.go){min-height:54px;font:400 24px "Passion One",Impact,sans-serif}
 /* a phone held sideways: wide and short */
 @container (max-height:500px) and (orientation:landscape){
- header{padding:2px 60px;min-height:46px}#pausb{width:40px;height:40px;right:10px}#pausb::after{content:"";position:absolute;inset:-4px}#say{bottom:6px;font-size:15px;padding:4px 14px;max-width:calc(100% - 210px)}#set{width:78px;height:78px;right:10px;bottom:10px;font-size:20px;padding:0 14px}#set.l{right:auto;left:10px}
+ header{padding:2px 60px;min-height:46px}#pausb{width:40px;height:40px;right:10px}#pausb::after{content:"";position:absolute;inset:-4px}#hint{bottom:6px;font-size:15px;padding:4px 14px;max-width:calc(100% - 210px)}#set{width:78px;height:78px;right:10px;bottom:10px;font-size:20px;padding:0 14px}#set.l{right:auto;left:10px}
  #pause{padding:8px 24px}#pause>div{width:min(520px,100%)}#pause h2{font-size:34px}#pause p{margin:0 0 4px;font-size:15px}#pause .it{min-height:0;padding-block:5px}#pause .it b{font-size:23px}#pause .it.main b{font-size:34px}#pause .it small{font-size:14px;line-height:1.15}#pause .list{gap:0 12px}
  .side{font-size:20px;gap:8px}.side canvas{width:26px;height:26px}.side .score{font-size:30px}.mid{display:flex;align-items:baseline;gap:10px;justify-content:center}.mid .big{font-size:24px}
  #kicks{padding:0 14px 4px}#kicks i{width:16px;height:16px}
@@ -363,7 +363,7 @@ window.Boot={ready:rest,title(f){then=f;check()},off(){then=null;off()},get on()
  <div id="load"><!--lcork--><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M61.68 32L60.8 33.44L59.03 34.7L58.03 35.92L58.62 37.38L59.95 39.12L60.36 40.75L59.1 41.86L57.03 42.55L55.71 43.42L55.85 44.99L56.61 47.04L56.52 48.72L54.99 49.41L52.81 49.46L51.29 49.9L50.96 51.44L51.08 53.62L50.51 55.2L48.84 55.42L46.74 54.82L45.16 54.79L44.39 56.17L43.86 58.29L42.84 59.63L41.19 59.34L39.36 58.14L37.86 57.66L36.72 58.75L35.59 60.62L34.22 61.6L32.72 60.83L31.32 59.15L30.03 58.25L28.62 58.95L26.99 60.4L25.4 60.94L24.19 59.76L23.35 57.75L22.38 56.5L20.83 56.76L18.84 57.66L17.16 57.7L16.35 56.23L16.15 54.05L15.59 52.58L14.03 52.36L11.86 52.65L10.24 52.19L9.91 50.54L10.35 48.4L10.25 46.83L8.82 46.16L6.67 45.79L5.26 44.88L5.42 43.2L6.48 41.29L6.85 39.76L5.68 38.7L3.73 37.71L2.65 36.42L3.3 34.87L4.87 33.35L5.68 32L4.87 30.65L3.3 29.13L2.65 27.58L3.73 26.29L5.68 25.3L6.85 24.24L6.48 22.71L5.42 20.8L5.26 19.12L6.67 18.21L8.82 17.84L10.25 17.17L10.35 15.6L9.91 13.46L10.24 11.81L11.86 11.35L14.03 11.64L15.59 11.42L16.15 9.95L16.35 7.77L17.16 6.3L18.84 6.34L20.83 7.24L22.38 7.5L23.35 6.25L24.19 4.24L25.4 3.06L26.99 3.6L28.62 5.05L30.03 5.75L31.32 4.85L32.72 3.17L34.22 2.4L35.59 3.38L36.72 5.25L37.86 6.34L39.36 5.86L41.19 4.66L42.84 4.37L43.86 5.71L44.39 7.83L45.16 9.21L46.74 9.18L48.84 8.58L50.51 8.8L51.08 10.38L50.96 12.56L51.29 14.1L52.81 14.54L54.99 14.59L56.52 15.28L56.61 16.96L55.85 19.01L55.71 20.58L57.03 21.45L59.1 22.14L60.36 23.25L59.95 24.88L58.62 26.62L58.03 28.08L59.03 29.3L60.8 30.56Z" fill="#f0641c"/><circle cx="32" cy="32" r="22.4" fill="#ff8a3d"/><path d="M49.36 25.66L37.08 34.36L38.34 49.36L29.64 37.08L14.64 38.34L26.92 29.64L25.66 14.64L34.36 26.92Z" fill="#0c1712"/><circle cx="32" cy="32" r="2.8" fill="#ff8a3d"/></svg><!--/lcork-->Setting up the pitch</div>
  <canvas id="cv" tabindex="0" role="application" aria-label="Pitch. Q and E choose a cap, left and right arrows turn the aim, up and down set power, Enter flicks." aria-describedby="say"></canvas>
  <div id="banner" class="big" aria-hidden="true"></div>
- <div id="say" role="status"></div><button id="set">Call set</button>
+ <div id="hint"><div id="say" role="status"></div><button id="sayx" type="button" aria-label="Close guide messages"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 1l8 8M9 1L1 9"/></svg></button></div><button id="set">Call set</button>
  <div id="over" hidden><canvas id="uc" width="300" height="300" aria-hidden="true" hidden></canvas><h2 id="res"></h2><p id="tip" hidden></p><div id="next" hidden></div><div class="btns"><button class="go" id="again">Play again</button><button id="uw" hidden>Wear it</button><button id="leave">Home</button></div></div>
  <section id="home" aria-label="Home">
   <div id="menu">
@@ -536,6 +536,7 @@ window.Boot={ready:rest,title(f){then=f;check()},off(){then=null;off()},get on()
   <div class="row"><label for="level">Computer level</label><select id="level"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></div>
   <div class="row"><label for="guide">Aim guide</label><select id="guide"><option value="full">Path and first hit</option><option value="short">Short line</option><option value="off">Off</option></select></div>
   <div class="row"><label for="look">View</label><select id="look"><option value="low">Sitting beside it</option><option value="top">From above</option><option value="flat">Flat drawing, fastest</option></select></div>
+  <div class="row"><label for="tips">Guide messages</label><select id="tips"><option value="on">Show</option><option value="off">Hide</option></select></div>
   <div class="row"><label for="hand">Flicking hand</label><select id="hand"><option value="on">Show</option><option value="off">Hide</option></select></div>
   <div class="row"><label for="ball">Ball looks like</label><select id="ball"><option value="paper">Paper ball</option><option value="button">Shirt button</option></select></div>
   <div class="row"><label for="voice">Voices</label><select id="voice"><option value="on">On</option><option value="off">Off</option></select></div>
@@ -564,7 +565,7 @@ const cv=$('cv'),c=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 
 /* ---------- settings ---------- */
-let T={...Sim.TUNE},opt={guide:'full',sound:'on',mode:'match',ball:'paper',voice:'on',foe:'ai',level:'medium',pitch:'street',rival:0,look:'low',hand:'on',street:'on',music:'on',full:'on',stage:'new',champ:false,won:'',nick:'',rec:'',dev:'',f8:'2-3-2',f11:'4-4-2',g8:'2-3-2',g11:'4-4-2'},club=L.clean(),R={...Match.RULES};
+let T={...Sim.TUNE},opt={guide:'full',sound:'on',mode:'match',ball:'paper',voice:'on',foe:'ai',level:'medium',pitch:'street',rival:0,look:'low',hand:'on',tips:'on',street:'on',music:'on',full:'on',stage:'new',champ:false,won:'',nick:'',rec:'',dev:'',f8:'2-3-2',f11:'4-4-2',g8:'2-3-2',g11:'4-4-2'},club=L.clean(),R={...Match.RULES};
 const KEY='mineral-cork-p1';
 const merge=(d,s)=>{for(const k in d)if(s&&typeof s[k]===typeof d[k])d[k]=s[k]};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s){merge(T,s.T);merge(R,s.R);merge(opt,s.opt);if(opt.mode==='practice')opt.mode='match';club=L.clean(s.club)}}catch(e){}
@@ -873,8 +874,10 @@ function clock(){
 function dots(){const on=m.mode==='pens';$('kicks').hidden=!on;if(!on)return;const N=Match.KICKS,k0=Math.max(0,Math.max(...m.kicks.map(k=>k.length+(m.phase!=='over'&&k===m.kicks[m.turn])))-N);
   m.kicks.forEach((k,t)=>{const el=$('p'+t);el.setAttribute('aria-label',`${NAMES[t]}: ${k.map(g=>g?'scored':'missed').join(', ')||'no kicks yet'}`);el.replaceChildren(...Array.from({length:N},(_,i)=>{const e=document.createElement('i'),g=k[i+k0];e.className=g===true?'in':g===false?'no':m.phase!=='over'&&t===m.turn&&i+k0===k.length?'now':'';return e}))})}
 // what to do now: shown for a moment when it changes, and for as long as you are aiming or placing a keeper
-let sayT=0;function tell(t){const e=$('say'),stay=!!aim||!!rep||((m.phase==='set'||m.phase==='wall')&&!botTurn())||!!(net&&net.say());
-  if(e.textContent===t&&!stay)return;const fresh=e.textContent!==t;set('say',t);clearTimeout(sayT);const on=!!t.trim()&&m.phase!=='over'&&!/are choosing a flick/.test(t);e.classList.toggle('on',on&&(stay||fresh));if(on&&!stay)sayT=setTimeout(()=>e.classList.remove('on'),4500)}
+let sayT=0;function tell(t){const e=$('hint'),stay=!!aim||!!rep||((m.phase==='set'||m.phase==='wall')&&!botTurn())||!!(net&&net.say());
+  if(e.classList.contains('bye'))return;const was=$('say').textContent;if(was===t&&!stay)return;const fresh=was!==t;set('say',t);clearTimeout(sayT);const on=!!t.trim()&&(opt.tips!=='off'||!!(net&&net.say()))&&m.phase!=='over'&&!/are choosing a flick/.test(t);e.classList.toggle('on',on&&(stay||fresh));$('sayx').hidden=opt.tips==='off';if(on&&!stay)sayT=setTimeout(()=>e.classList.remove('on'),4500)}
+// closed by the player: say once how to get it back, then keep quiet. News about a friend's connection still shows.
+$('sayx').onclick=()=>{const e=$('hint');opt.tips=$('tips').value='off';save();clearTimeout(sayT);set('say','Guide is off. Turn it back on in Settings.');e.classList.add('on','bye');sayT=setTimeout(()=>{e.classList.remove('on');setTimeout(()=>{e.classList.remove('bye');hud()},260)},2600);cv.focus({preventScroll:true})};
 // the Call set button moves to the other corner when a cork or the ball is under it
 function dodge(){const e=$('set'),r=e.offsetWidth/2;if(!r)return;const y=e.offsetTop+r,x=W-(H-e.offsetTop-2*r)-r;e.classList.toggle('l',m.world.bodies.some(b=>{const q=at(b.x,b.y);return Math.hypot(q[0]-x,q[1]-y)<r+S*b.r+6}))}
 function wallSay(){const t=m.free.by,k=Match.movesLeft(m),moved=Match.FREE-k,more=k?`${k} more ${k>1?'corks':'cork'} can move.`:'No more corks can move.';
@@ -998,10 +1001,10 @@ const SL=[['power','Flick strength',60,200,5],['capSlide','Cap grip on the groun
 $('sliders').innerHTML=SL.map(([k,l,a,b,s])=>`<div class="sl"><label for="t-${k}">${l}</label><output id="o-${k}"></output><input type="range" id="t-${k}" min="${a}" max="${b}" step="${s}"></div>`).join('');
 const RL=[['set','Before a shot at goal',[['need','Must call set'],['off','Just shoot']]],['keeper','Keeper',[['double','Doubled cork, heavier'],['same','Same as the others']]],['fouls','Covering and flipping fouls',[['on','On'],['off','Off']]],['caps','Caps a side',[[8,'8'],[11,'11']]],['goals','Goals to win',[[1,'1'],[3,'3'],[5,'5'],[0,'No limit']]],['minutes','Match length',[[3,'3 minutes'],[5,'5 minutes'],[10,'10 minutes'],[20,'20 minutes'],[0,'No clock']]],['clock','Match clock',[['aiming','Stops while things move'],['always','Never stops']]],['turnSeconds','Time per turn',[[15,'15 seconds'],[30,'30 seconds'],[60,'60 seconds'],[0,'No limit']]],['boundary','Ball over the line',[['restart','Out, then restart'],['kerb','Play on off the kerb']]],['draw','Level at full time',[['golden','Next goal wins'],['draw','Draw stands']]]];
 $('rules').innerHTML=RL.map(([k,l,o])=>`<div class="row"><label for="r-${k}">${l}</label><select id="r-${k}">${o.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div>`).join('');
-function fill(){for(const[k]of SL){$('t-'+k).value=T[k];$('o-'+k).textContent=T[k]}for(const[k]of RL)$('r-'+k).value=R[k];for(const k of['level','guide','sound','ball','voice','look','hand','street','music'])$(k).value=opt[k]}
+function fill(){for(const[k]of SL){$('t-'+k).value=T[k];$('o-'+k).textContent=T[k]}for(const[k]of RL)$('r-'+k).value=R[k];for(const k of['level','guide','sound','ball','voice','look','hand','tips','street','music'])$(k).value=opt[k]}
 for(const[k]of SL)$('t-'+k).oninput=e=>{T[k]=+e.target.value;$('o-'+k).textContent=T[k];save()};
 for(const[k]of RL)$('r-'+k).onchange=e=>{const v=e.target.value;R[k]=typeof Match.RULES[k]==='number'?+v:v;if(net){save();return}m.rules=RU();if(k==='minutes'){m.clock=R.minutes*30;m.golden=false}if(k==='turnSeconds'&&m.phase!=='set')m.turnLeft=null;if(k==='set'&&m.phase==='set'&&m.mode==='match')Match.keeperReady(m);if(k==='caps'||k==='keeper'){theirs='';fresh()}save();hud()};
-for(const k of['level','guide','sound','ball','voice','look','hand','street','music'])$(k).onchange=e=>{opt[k]=e.target.value;save();if(k==='level'){bot=null;menu()}if(k==='look')layout();if(gl)gl.touch();if(k==='street'||k==='sound')around();if(k==='sound'||k==='voice')wake();if(k==='voice'&&opt.voice==='off')snd.hush();if(k==='music'){wake();snd.music();air()}};
+for(const k of['level','guide','sound','ball','voice','look','hand','tips','street','music'])$(k).onchange=e=>{opt[k]=e.target.value;save();if(k==='level'){bot=null;menu()}if(k==='look')layout();if(k==='tips')hud();if(gl)gl.touch();if(k==='street'||k==='sound')around();if(k==='sound'||k==='voice')wake();if(k==='voice'&&opt.voice==='off')snd.hush();if(k==='music'){wake();snd.music();air()}};
 $('reset').onclick=()=>{T={...Sim.TUNE};fill();save()};
 $('copy').onclick=async()=>{const t=JSON.stringify({feel:T,rules:R});try{await navigator.clipboard.writeText(t);set('copied','Copied. Paste it in the chat to keep these settings.')}catch(e){set('copied',t)}};
 
